@@ -151,6 +151,17 @@ stops Pages trying to run the file through Jekyll.
 - Colors are CSS custom properties defined once on `:root`, with dark-mode
   values redefined in two blocks below. Never hard-code a hex value in a
   component rule or it will be unreadable in one of the two themes.
+- The palette is COF's: **NAVY #1D2F5D, BLUE #235DAB, GOLD #A18958**, held in
+  `--cof-navy`, `--cof-blue` and `--cof-gold` and used as given for every fill
+  and swatch. Two deliberate departures, both commented in the CSS. `--gold` is
+  the gold darkened for small text, because #A18958 on white is 3.4:1 against a
+  4.5:1 readable minimum. `--brick` is a red that is not a brand color, because
+  a correction list needs one signal that cannot be mistaken for another, and
+  critical is it.
+- Every foreground/background pair in both themes clears 4.5:1. If you change a
+  token, check the pair before shipping it.
+- The favicon is an inline SVG data URI: CF in white on COF navy. It is in the
+  `<link rel="icon">` at the top of the file, not a separate .ico.
 - Rounded corners, soft shadows and tinted card headers come from `--r`, `--sh`
   and `--sunk`. Change those three and the whole page changes with them.
 - The page must not scroll horizontally at 400px wide. Tables are wrapped in
