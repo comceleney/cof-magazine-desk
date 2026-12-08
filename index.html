@@ -299,6 +299,10 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
 .ex .no{color:var(--brick);font-weight:600} .ex .yes{color:var(--blue);font-weight:600}
 .ex div{margin-bottom:5px} .ex div:last-child{margin-bottom:0}
 .hide{display:none!important}
+.boot{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--brick);
+  border-radius:var(--r);box-shadow:var(--sh);padding:18px 22px 20px;margin-bottom:22px;max-width:70ch}
+.boot h2{font-size:20px;margin:0 0 10px}
+.build{font-size:11px;color:var(--muted);margin-top:14px;font-variant-numeric:tabular-nums}
 .h2row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:6px 0 14px}
 .btn.small{font-size:13px;padding:7px 13px}
 .days.editing .day{opacity:1}
@@ -372,6 +376,28 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
   </aside>
 
   <main>
+
+  <noscript>
+    <div class="boot">
+      <h2 style="margin-top:0">JavaScript is switched off</h2>
+      <p>This page is a working tool, so it needs JavaScript to run. If you are on a
+      COF machine and cannot switch it on, ask IT, or tell Connor and he will send
+      the content as a document instead.</p>
+    </div>
+  </noscript>
+
+  <div class="boot" id="boot">
+    <h2 style="margin-top:0">This did not start up</h2>
+    <p>You are seeing this because the page loaded but could not run. That is worth
+    reporting rather than working around.</p>
+    <p><b>Send Connor this whole box</b>, or a photo of it, and say which browser you
+    are using.</p>
+    <pre id="bootErr" style="white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:13px;
+      background:var(--sunk);padding:12px 14px;border-radius:8px;margin-top:10px">No error was captured, which usually means the browser is too old to run the page, or an extension or network filter blocked part of it.</pre>
+    <p class="note">If the page is blank apart from this box, try a different browser
+    first. Chrome or Edge, fully updated.</p>
+  </div>
+
 
   <!-- ============ TODAY ============ -->
   <section class="view" id="v-today">
@@ -1073,8 +1099,22 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
 </div>
 <div class="toast" id="toast"></div>
 <script>
+/* Everything below runs inside one guard. If any of it throws, the page shows
+   the boot panel with the real error instead of rendering nothing, because a
+   blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
+var BUILD='2026-12-08c';
+function boot(msg){
+  try{
+    var el=document.getElementById('boot'); if(!el) return;
+    el.classList.remove('hide');
+    var pre=document.getElementById('bootErr');
+    if(pre && msg) pre.textContent = msg + '\n\n' + navigator.userAgent + '\nbuild ' + BUILD;
+  }catch(e){}
+}
+window.addEventListener('error', function(e){ boot('Error: ' + (e && e.message ? e.message : 'unknown')); });
+try{
 
 /* ====================================================================
    DATA. Edit here when a new issue starts, or use Issue settings on
@@ -1452,6 +1492,7 @@ function renderCarried(){
   box.appendChild(add);
 }
 
+function two(n){ return (n<10?'0':'')+n; }
 /* build a blank Mon-Fri week ending on the ship date */
 function weekFromShip(){
   var ship=parseD(S.ship); if(!ship) return null;
@@ -1460,7 +1501,7 @@ function weekFromShip(){
     var w=d.getDay();
     if(w!==0 && w!==6){
       days.unshift({
-        d: d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),
+        d: d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate()),
         l: d.toLocaleDateString('en-US',{weekday:'short'})+' '+(d.getMonth()+1)+'/'+d.getDate(),
         t: '', items: []
       });
@@ -1855,6 +1896,11 @@ $('designFind').addEventListener('input', function(){
   $('designNone').classList.toggle('hide', hits>0);
 });
 
+/* started cleanly: take the fallback panel away */
+$('boot').classList.add('hide');
+var bn=document.querySelector('.sidenote');
+if(bn){ var bd=el('div','build','build '+BUILD); bn.parentNode.appendChild(bd); }
+
 /* keep the clock honest if the tab is left open overnight */
 setInterval(renderToday, 10*60*1000);
 
@@ -1887,6 +1933,10 @@ iBtn.addEventListener('click', function(){
 window.addEventListener('appinstalled', function(){
   iBtn.classList.add('hide'); toast('Installed. Open it from your dock or Start menu.');
 });
+}catch(err){
+  boot('Error: ' + (err && err.message ? err.message : String(err)) +
+       (err && err.stack ? '\n\n' + String(err.stack).split('\n').slice(0,4).join('\n') : ''));
+}
 })();
 </script>
 </body>
