@@ -17,7 +17,7 @@ linkable and the back button works.
 
 | View | What it does |
 |---|---|
-| Today | Live ship banner and working-day countdown, the current issue's day-by-day week, what carried over from the last proof, and the issue settings that drive every other view. |
+| Today | Live ship banner and working-day countdown, an editable day-by-day week, what carried over from the last proof, and the issue settings that drive every other view. |
 | Flat plan | All pages laid out in spreads. Click a page to set status, owner and what's on it. Progress bar across the top, copyable as text. |
 | Corrections | Build the numbered correction list the house rule requires. Add by page and severity, sorted front to back, copy as a ticked list ready to paste into email. |
 | Checklist | Twenty-seven standing checks in five groups, with per-group progress and a round selector. Copy what's still unchecked. |
@@ -74,13 +74,18 @@ ship date, the copy freeze date and the page count, then press **Reset for a
 new issue** (twice, it asks). That clears the flat plan, the checklist and the
 corrections, and rebuilds the banner, the countdown and the page grid.
 
-Two things still live in `index.html` because they are prose, not settings:
+**The week is editable in the page.** Press *Edit the week* on the Today view
+and every day becomes a set of fields: label, tag, date, and one box per task,
+with buttons to add or remove tasks and days. The carried-over list at the foot
+edits the same way. Wrap text in `**stars**` to bold it. The date on each card
+is what decides which one highlights as today, so keep it honest.
 
-1. **The week.** The `WEEK` array at the top of the `<script>` holds the five
-   day cards. Each entry is `['YYYY-MM-DD', 'Mon 12/7', 'Day 1', ['task', ...]]`.
-   The date drives which card highlights as today; `<b>` works inside a task.
-2. **Carried over.** The brick-bordered box at the foot of the Today view is
-   plain HTML. Replace its list or delete the whole `<div class="open">`.
+*Rebuild from ship date* throws away the tasks and lays out five blank weekdays
+ending on the ship date, which is the fastest way to start a new issue's week.
+
+Nothing about the week lives in the HTML any more. `SEED_WEEK` and
+`SEED_CARRIED` near the top of the `<script>` are only the starting data for a
+browser that has never opened the page.
 
 ## State and handoff
 

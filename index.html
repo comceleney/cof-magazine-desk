@@ -266,6 +266,22 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
 .ex .no{color:var(--brick);font-weight:600} .ex .yes{color:var(--green);font-weight:600}
 .ex div{margin-bottom:5px} .ex div:last-child{margin-bottom:0}
 .hide{display:none!important}
+.h2row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:6px 0 14px}
+.btn.small{font-size:13px;padding:7px 13px}
+.days.editing .day{opacity:1}
+.dh.edit{display:flex;gap:8px;align-items:center;background:var(--sunk);border-bottom:1px solid var(--hair);padding:9px 12px}
+.mini{font-size:14px;font-weight:600;padding:6px 9px;border:1px solid var(--rule);border-radius:var(--r3);
+  background:var(--card);color:var(--ink);min-width:0;flex:1}
+.mini:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 2px var(--navy-soft)}
+.mini.tag{flex:0 1 112px;font-weight:500;color:var(--ink2);text-overflow:ellipsis}
+.mini.date{flex:0 0 150px;font-weight:500}
+.dbody{padding:11px 12px 13px}
+.drow{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.minilab{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);flex:none}
+.trow{display:flex;gap:7px;align-items:flex-start;margin-bottom:7px}
+textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize:none;overflow:hidden}
+#carried .trow{max-width:74ch}
+.open h3{margin-top:16px}
 .step{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);box-shadow:var(--sh);
   padding:4px 20px 18px;margin-bottom:14px}
 .step h3{margin-top:18px}
@@ -334,17 +350,20 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
 
     <div class="statrow" id="stats"></div>
 
-    <h2 style="margin-top:6px">The week</h2>
+    <div class="h2row">
+      <h2 style="margin:0">The week</h2>
+      <button class="btn" id="weekEditBtn" type="button">Edit the week</button>
+    </div>
+    <div class="btnrow hide" id="weekTools" style="margin:0 0 14px">
+      <button class="btn small" id="weekAddDay" type="button">Add a day</button>
+      <button class="btn small dim" id="weekRebuild" type="button">Rebuild from ship date</button>
+      <span class="note" style="margin:0;align-self:center">Wrap text in <code>**stars**</code> to bold it.</span>
+    </div>
     <div class="days" id="days"></div>
 
-    <div class="open">
-      <h3>Carried over from the second proof</h3>
-      <ul class="plain">
-        <li><b>Three attribution lines</b> that have survived two rounds. They claim reporting, and nobody has confirmed the reporting happened. Unresolved by Wednesday, they come out. A line that overstates how a piece was reported is the one error in this book that cannot be fixed after it mails.</li>
-        <li><b>Three of four graphics unplaced.</b> Each was drawn to replace a stock photo that means nothing. Place them or cut them, but decide.</li>
-        <li><b>Eighteen pull quotes unused.</b> They exist for exactly the pages that run short. Any page with a hole should take one before anything is bought or invented.</li>
-      </ul>
-      <p class="note">These three are why this section exists. Everything else on the list is a normal correction and will take care of itself.</p>
+    <div class="open" id="carriedWrap">
+      <h3>Carried over from the last proof</h3>
+      <div id="carried"></div>
     </div>
 
     <h2>Issue settings</h2>
@@ -1016,31 +1035,36 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
    the Today page, which is easier and saves itself.
    ==================================================================== */
 
-var WEEK = [
-  ['2026-12-07','Mon 12/7','Day 1', [
+var SEED_WEEK = [
+  {d:'2026-12-07', l:'Mon 12/7', t:'Day 1', items:[
     'Second proof read and marked. Twenty criticals logged.',
-    'Correction list sent to Amanda and Jakeel.']],
-  ['2026-12-08','Tue 12/8','Day 2', [
-    '<b>Connor:</b> settle the three attribution lines. Confirm with Tim Powers and Matt Korienek whether those two pieces were actually reported. If nobody was interviewed, the lines come out today.',
-    '<b>Connor:</b> walk the twenty criticals with Amanda and Jakeel on a call, in page order, not over email.',
-    '<b>Design:</b> contents, folios and the edition line first. Those are the errors a reader sees without reading.',
-    '<b>Design:</b> decide on the three unused graphics. Placed or cut, in writing, today.']],
-  ['2026-12-09','Wed 12/9','Freeze', [
-    '<b>Design:</b> all twenty criticals cleared. Correction list returned ticked.',
-    '<b>Design:</b> pull quotes set on any page running short.',
-    '<b>Connor:</b> compliance sign-off on every sentence whose wording changed since the last pass. Changed wording means no sign-off.',
-    '<b>Connor:</b> contents rebuilt against the actual folios, line by line.',
-    '<b>Copy freezes at close of business.</b> Anything that is not an error waits for the next volume.']],
-  ['2026-12-10','Thu 12/10','Third proof', [
-    '<b>Design:</b> third proof out by midday.',
-    '<b>Connor:</b> re-check only the ticked items. Do not re-read the book for style.',
+    'Correction list sent to Amanda and Jakeel.']},
+  {d:'2026-12-08', l:'Tue 12/8', t:'Day 2', items:[
+    '**Connor:** settle the three attribution lines. Confirm with Tim Powers and Matt Korienek whether those two pieces were actually reported. If nobody was interviewed, the lines come out today.',
+    '**Connor:** walk the twenty criticals with Amanda and Jakeel on a call, in page order, not over email.',
+    '**Design:** contents, folios and the edition line first. Those are the errors a reader sees without reading.',
+    '**Design:** decide on the three unused graphics. Placed or cut, in writing, today.']},
+  {d:'2026-12-09', l:'Wed 12/9', t:'Freeze', items:[
+    '**Design:** all twenty criticals cleared. Correction list returned ticked.',
+    '**Design:** pull quotes set on any page running short.',
+    '**Connor:** compliance sign-off on every sentence whose wording changed since the last pass. Changed wording means no sign-off.',
+    '**Connor:** contents rebuilt against the actual folios, line by line.',
+    '**Copy freezes at close of business.** Anything that is not an error waits for the next volume.']},
+  {d:'2026-12-10', l:'Thu 12/10', t:'Third proof', items:[
+    '**Design:** third proof out by midday.',
+    '**Connor:** re-check only the ticked items. Do not re-read the book for style.',
     'Whole book read start to finish on paper by someone who has not been editing it.',
-    'Final corrections back to design by end of day. Friday is not an editing day.']],
-  ['2026-12-11','Fri 12/11','Ship', [
+    'Final corrections back to design by end of day. Friday is not an editing day.']},
+  {d:'2026-12-11', l:'Fri 12/11', t:'Ship', items:[
     'Morning: last corrections in, preflight clean, cover and masthead edition line read one more time.',
     'Press-ready PDF/X-1a to the printer.',
     'Mail file and quantity confirmed with distribution.',
-    'Archive the final file, the approved proof and every release in one folder before anyone leaves.']]
+    'Archive the final file, the approved proof and every release in one folder before anyone leaves.']}
+];
+var SEED_CARRIED = [
+  '**Three attribution lines** that have survived two rounds. They claim reporting, and nobody has confirmed the reporting happened. Unresolved by Wednesday, they come out. A line that overstates how a piece was reported is the one error in this book that cannot be fixed after it mails.',
+  '**Three of four graphics unplaced.** Each was drawn to replace a stock photo that means nothing. Place them or cut them, but decide.',
+  '**Eighteen pull quotes unused.** They exist for exactly the pages that run short. Any page with a hole should take one before anything is bought or invented.'
 ];
 
 var CHECKS = [
@@ -1146,18 +1170,25 @@ var KEY='cof-desk-v2';
 var S = {
   title:'Catholic Agent & Advisor, Vol. III',
   ship:'2026-12-11', freeze:'2026-12-09', pages:24,
-  round:'3', fp:{}, checks:{}, corr:[], seq:1
+  round:'3', fp:{}, checks:{}, corr:[], seq:1, week:null, carried:null
 };
 function load(){
   var raw=null;
   try{ raw=localStorage.getItem(KEY); }catch(e){}
-  if(raw){ try{ var o=JSON.parse(raw); for(var k in o){ if(o.hasOwnProperty(k)) S[k]=o[k]; } return; }catch(e){} }
+  if(raw){ try{
+    var o=JSON.parse(raw); for(var k in o){ if(o.hasOwnProperty(k)) S[k]=o[k]; }
+    if(!S.week) S.week=JSON.parse(JSON.stringify(SEED_WEEK));
+    if(!S.carried) S.carried=JSON.parse(JSON.stringify(SEED_CARRIED));
+    return;
+  }catch(e){} }
   applySeed();           /* first visit on this browser: start from the real issue */
 }
 function applySeed(){
   S.fp=JSON.parse(JSON.stringify(SEED.fp));
   S.corr=JSON.parse(JSON.stringify(SEED.corr));
   S.seq=S.corr.length+1;
+  S.week=JSON.parse(JSON.stringify(SEED_WEEK));
+  S.carried=JSON.parse(JSON.stringify(SEED_CARRIED));
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 load();
@@ -1242,15 +1273,8 @@ function renderToday(){
   else if(ship){ chip.textContent='Shipped'; $('topChip').className='chip'; }
   else { chip.textContent='No ship date'; $('topChip').className='chip'; }
 
-  /* day cards */
-  var d=$('days'); d.innerHTML='';
-  WEEK.forEach(function(w){
-    var dt=parseD(w[0]);
-    var cls='day' + (dt.getTime()===t.getTime() ? ' now' : (dt<t ? ' past' : ''));
-    var li=w[3].map(function(x){ return '<li>'+x+'</li>'; }).join('');
-    d.appendChild(el('div',cls,
-      '<div class="dh"><span class="dd">'+esc(w[1])+'</span><span class="dt">'+esc(w[2])+'</span></div><ul>'+li+'</ul>'));
-  });
+  renderWeek();
+  renderCarried();
 
   /* stats */
   var total=S.pages|0, done=0, laid=0;
@@ -1281,6 +1305,124 @@ function navBadges(corrOpen, ckLeft, pgLeft){
   set('corrections', corrOpen, true);
   set('checklist', ckLeft, false);
   set('flatplan', pgLeft, false);
+}
+
+
+/* ==================== the week ==================== */
+var weekEdit=false;
+function rich(s){ return esc(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>'); }
+function autosize(ta){ ta.style.height='auto'; ta.style.height=(ta.scrollHeight+2)+'px'; }
+function weekSave(){ save(); renderToday(); }
+
+function renderWeek(){
+  var d=$('days'); d.innerHTML='';
+  var t=today();
+  $('weekEditBtn').textContent = weekEdit ? 'Done editing' : 'Edit the week';
+  $('weekEditBtn').className = weekEdit ? 'btn pri' : 'btn';
+  $('weekTools').classList.toggle('hide', !weekEdit);
+  d.classList.toggle('editing', weekEdit);
+
+  (S.week||[]).forEach(function(w, wi){
+    var dt=parseD(w.d);
+    var cls='day' + (!weekEdit && dt && dt.getTime()===t.getTime() ? ' now'
+                   : (!weekEdit && dt && dt<t ? ' past' : ''));
+    var card=el('div',cls);
+
+    if(!weekEdit){
+      var li=(w.items||[]).map(function(x){ return '<li>'+rich(x)+'</li>'; }).join('');
+      card.innerHTML='<div class="dh"><span class="dd">'+esc(w.l||'')+'</span>'+
+        '<span class="dt">'+esc(w.t||'')+'</span></div><ul>'+(li||'<li style="color:var(--muted)">Nothing listed.</li>')+'</ul>';
+      d.appendChild(card); return;
+    }
+
+    var hd=el('div','dh edit');
+    var lab=el('input','mini'); lab.value=w.l||''; lab.placeholder='Mon 12/7'; lab.setAttribute('aria-label','Day label');
+    lab.addEventListener('input', function(){ w.l=lab.value; weekSave(); });
+    var tag=el('input','mini tag'); tag.value=w.t||''; tag.placeholder='Day 1'; tag.setAttribute('aria-label','Day tag');
+    tag.addEventListener('input', function(){ w.t=tag.value; weekSave(); });
+    var x=el('button','xbtn','\u00d7'); x.type='button'; x.title='Remove this day';
+    x.addEventListener('click', function(){ S.week.splice(wi,1); save(); renderWeek(); renderToday(); });
+    hd.appendChild(lab); hd.appendChild(tag); hd.appendChild(x);
+    card.appendChild(hd);
+
+    var body=el('div','dbody');
+    var dateRow=el('div','drow');
+    var dte=el('input','mini date'); dte.type='date'; dte.value=w.d||''; dte.setAttribute('aria-label','Date');
+    dte.addEventListener('change', function(){ w.d=dte.value; weekSave(); });
+    dateRow.appendChild(el('span','minilab','Date'));
+    dateRow.appendChild(dte);
+    body.appendChild(dateRow);
+
+    (w.items||[]).forEach(function(it, ii){
+      var row=el('div','trow');
+      var ta=el('textarea','inp task'); ta.value=it; ta.rows=1;
+      ta.addEventListener('input', function(){ w.items[ii]=ta.value; autosize(ta); weekSave(); });
+      var tx=el('button','xbtn','\u00d7'); tx.type='button'; tx.title='Remove';
+      tx.addEventListener('click', function(){ w.items.splice(ii,1); save(); renderWeek(); });
+      row.appendChild(ta); row.appendChild(tx);
+      body.appendChild(row);
+      setTimeout(function(){ autosize(ta); },0);
+    });
+    var add=el('button','btn small','Add a task'); add.type='button';
+    add.addEventListener('click', function(){
+      w.items=w.items||[]; w.items.push(''); save(); renderWeek();
+      var tas=d.children[wi].querySelectorAll('textarea'); if(tas.length) tas[tas.length-1].focus();
+    });
+    body.appendChild(add);
+    card.appendChild(body);
+    d.appendChild(card);
+  });
+
+  if(weekEdit && !(S.week||[]).length){
+    d.appendChild(el('div','empty','No days yet. Add one, or rebuild the week from the ship date.'));
+  }
+}
+
+function renderCarried(){
+  var box=$('carried'); box.innerHTML='';
+  if(!weekEdit){
+    if(!(S.carried||[]).length){ $('carriedWrap').classList.add('hide'); return; }
+    $('carriedWrap').classList.remove('hide');
+    var ul=el('ul','plain');
+    S.carried.forEach(function(c){ ul.appendChild(el('li',null,rich(c))); });
+    box.appendChild(ul);
+    return;
+  }
+  $('carriedWrap').classList.remove('hide');
+  (S.carried||[]).forEach(function(c, i){
+    var row=el('div','trow');
+    var ta=el('textarea','inp task'); ta.value=c; ta.rows=1;
+    ta.addEventListener('input', function(){ S.carried[i]=ta.value; autosize(ta); save(); });
+    var x=el('button','xbtn','\u00d7'); x.type='button';
+    x.addEventListener('click', function(){ S.carried.splice(i,1); save(); renderCarried(); });
+    row.appendChild(ta); row.appendChild(x); box.appendChild(row);
+    setTimeout(function(){ autosize(ta); },0);
+  });
+  var add=el('button','btn small','Add an item'); add.type='button';
+  add.addEventListener('click', function(){
+    S.carried=S.carried||[]; S.carried.push(''); save(); renderCarried();
+    var tas=box.querySelectorAll('textarea'); if(tas.length) tas[tas.length-1].focus();
+  });
+  box.appendChild(add);
+}
+
+/* build a blank Mon-Fri week ending on the ship date */
+function weekFromShip(){
+  var ship=parseD(S.ship); if(!ship) return null;
+  var days=[], d=new Date(ship.getTime()), guard=0;
+  while(days.length<5 && guard++<20){
+    var w=d.getDay();
+    if(w!==0 && w!==6){
+      days.unshift({
+        d: d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),
+        l: d.toLocaleDateString('en-US',{weekday:'short'})+' '+(d.getMonth()+1)+'/'+d.getDate(),
+        t: '', items: []
+      });
+    }
+    d.setDate(d.getDate()-1);
+  }
+  if(days.length){ days[days.length-1].t='Ship'; days[0].t='Day 1'; }
+  return days;
 }
 
 /* ==================== flat plan ==================== */
@@ -1557,23 +1699,45 @@ $('btnImportGo').addEventListener('click', function(){
     if(!o || typeof o!=='object') throw 0;
     for(var k in S){ if(o.hasOwnProperty(k)) S[k]=o[k]; }
     save(); $('importBox').classList.add('hide'); $('importTxt').value='';
-    renderFP(); renderChecks(); renderCorr(); renderToday(); renderEmails();
+    renderFP(); renderChecks(); renderCorr(); renderToday(); renderEmails(); renderWeek(); renderCarried();
     toast('Loaded');
   }catch(e){ toast('That does not look like desk data'); }
 });
 $('btnSeed').addEventListener('click', function(){
-  applySeed(); save(); renderFP(); renderCorr(); renderToday();
-  toast('Volume III flat plan and 80 proof items loaded');
+  applySeed(); save(); renderFP(); renderCorr(); renderToday(); renderWeek(); renderCarried();
+  toast('Volume III week, flat plan and 80 proof items loaded');
 });
 $('btnNewIssue').addEventListener('click', function(){
   if(this.getAttribute('data-arm')){
     S.fp={}; S.checks={}; S.corr=[]; S.seq=1; S.round='1';
-    save(); renderFP(); renderChecks(); renderCorr(); renderToday();
+    S.week=weekFromShip()||[]; S.carried=[];
+    save(); renderFP(); renderChecks(); renderCorr(); renderToday(); renderWeek(); renderCarried();
     this.removeAttribute('data-arm'); this.textContent='Reset for a new issue'; this.classList.remove('pri');
     toast('Flat plan, checklist and corrections cleared');
   } else {
     this.setAttribute('data-arm','1'); this.textContent='Press again to clear everything'; this.classList.add('pri');
     var b=this; setTimeout(function(){ if(b.getAttribute('data-arm')){ b.removeAttribute('data-arm'); b.textContent='Reset for a new issue'; b.classList.remove('pri'); } }, 5000);
+  }
+});
+
+/* the week */
+$('weekEditBtn').addEventListener('click', function(){
+  weekEdit=!weekEdit; renderWeek(); renderCarried();
+  if(!weekEdit) toast('Saved');
+});
+$('weekAddDay').addEventListener('click', function(){
+  S.week=S.week||[]; S.week.push({d:'',l:'New day',t:'',items:['']}); save(); renderWeek();
+});
+$('weekRebuild').addEventListener('click', function(){
+  var w=weekFromShip();
+  if(!w){ toast('Set a ship date first'); return; }
+  if(this.getAttribute('data-arm')){
+    S.week=w; save(); renderWeek(); renderToday();
+    this.removeAttribute('data-arm'); this.textContent='Rebuild from ship date';
+    toast('Five blank weekdays ending on the ship date');
+  } else {
+    this.setAttribute('data-arm','1'); this.textContent='This clears the tasks. Press again.';
+    var b=this; setTimeout(function(){ b.removeAttribute('data-arm'); b.textContent='Rebuild from ship date'; },5000);
   }
 });
 
