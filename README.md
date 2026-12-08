@@ -12,16 +12,23 @@ is a standing reference, not a document to read front to back.
 
 ## What's in it
 
-| Section | What it does |
+Nine views, routed on the URL hash, so `#corrections` and `#flatplan` are
+linkable and the back button works.
+
+| View | What it does |
 |---|---|
-| 1. This week | The current issue's final-week plan, one card per day. The current day highlights itself. |
-| 2. The schedule | Backward-schedule calculator. Enter an in-home date, get all fourteen milestones in business days. |
-| 3. House style | Ten rule cards. Each rule traces to a specific proof error. |
-| 4. Proof checklist | Twenty-seven standing checks with boxes. Run on every round. |
-| 5. Photography | The workflow, including the interview-closing photo ask. |
-| 6. Specs | Trim, bleed, stock, ad sizes, file formats. Shaded cells still need confirming with the printer. |
-| 7. Who does what | Roles and the correction loop. |
-| 8. Standard emails | Four templates: interview request, case study request, advertiser specs, archive pull. |
+| Today | Live ship banner and working-day countdown, the current issue's day-by-day week, what carried over from the last proof, and the issue settings that drive every other view. |
+| Flat plan | All pages laid out in spreads. Click a page to set status, owner and what's on it. Progress bar across the top, copyable as text. |
+| Corrections | Build the numbered correction list the house rule requires. Add by page and severity, sorted front to back, copy as a ticked list ready to paste into email. |
+| Checklist | Twenty-seven standing checks in five groups, with per-group progress and a round selector. Copy what's still unchecked. |
+| Schedule | Backward-schedule calculator. Enter an in-home date, get fourteen milestones in business days. |
+| House style | Ten rule cards with a live filter. Each rule traces to a specific proof error. |
+| Photography | The workflow, including the interview-closing photo ask as a copyable line. |
+| Specs & roles | Printer specs, who does what, and the correction loop. |
+| Emails | Four templates. Fill the highlighted fields and the draft fills itself in, then copy. |
+
+The sidebar carries live counts: corrections still open, checks still unchecked,
+pages not yet approved.
 
 ## Running it
 
@@ -43,38 +50,40 @@ python3 -m http.server 8000
 The page makes no outside requests at all. Open it on a plane and it looks the
 same.
 
-## Updating for a new issue
+## Starting a new issue
 
-Four edits, all in `index.html`.
+No code. On the **Today** view, under Issue settings, change the title, the
+ship date, the copy freeze date and the page count, then press **Reset for a
+new issue** (twice, it asks). That clears the flat plan, the checklist and the
+corrections, and rebuilds the banner, the countdown and the page grid.
 
-1. **Ship date.** In the `<script>` at the bottom, find the block marked
-   `EDIT HERE WHEN A NEW ISSUE STARTS` and change `SHIP`. Months are
-   zero-indexed: December is `11`.
-2. **Day cards.** In section 1, there are five `<div class="day"
-   data-date="YYYY-MM-DD">` blocks. Change the dates, the headings
-   (`Mon 12/7`) and the task lists. The `data-date` must match the heading or
-   the wrong card highlights.
-3. **Band text.** The `<div class="band">` just under the masthead carries the
-   ship date and the freeze rule in prose. Change both dates.
-4. **Carried-over list.** The brick-bordered box at the foot of section 1 holds
-   what survived the last proof round. Replace it or delete the whole
-   `<div class="open">`.
+Two things still live in `index.html` because they are prose, not settings:
 
-The schedule calculator in section 2 needs nothing: change the in-home date in
-the field and it recomputes.
+1. **The week.** The `WEEK` array at the top of the `<script>` holds the five
+   day cards. Each entry is `['YYYY-MM-DD', 'Mon 12/7', 'Day 1', ['task', ...]]`.
+   The date drives which card highlights as today; `<b>` works inside a task.
+2. **Carried over.** The brick-bordered box at the foot of the Today view is
+   plain HTML. Replace its list or delete the whole `<div class="open">`.
 
-## Checkbox state
+## State and handoff
 
-The proof checklist saves ticks to `localStorage` under the key
-`caa-proof-check-v1`, in each person's own browser. It does not sync. That is
-deliberate: three people running the same checks independently catches more
-than one person running them once.
+Everything you tick, type or set lives in `localStorage` under the single key
+`cof-desk-v2`, in that one browser. There is no server, so nothing syncs by
+itself.
 
-Two consequences worth knowing. Opening the file straight off disk
-(`file://`) makes some browsers refuse `localStorage`, so ticks may not survive
-a reload; serve it over http if that matters. And bumping the version suffix on
-that key in the script is a clean way to force everyone's list to clear at the
-start of an issue.
+That is fine for the checklist, where three people running the same checks
+independently is the point. It is a problem for the flat plan and the
+correction list, which are shared objects. The handoff for those is manual and
+deliberate: **Copy all data** on the Today view puts the whole state on your
+clipboard as JSON, and **Paste data in** loads someone else's. Send it in a
+message, or keep a copy in the issue folder as a save point before a big
+change.
+
+The flat plan and the correction list also copy out as plain text, which is
+usually what you actually want to send.
+
+Opening the file straight off disk (`file://`) makes some browsers refuse
+`localStorage`. Over http, including GitHub Pages, it works normally.
 
 ## Hosting
 
