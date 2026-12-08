@@ -160,8 +160,12 @@ stops Pages trying to run the file through Jekyll.
   critical is it.
 - Every foreground/background pair in both themes clears 4.5:1. If you change a
   token, check the pair before shipping it.
-- The favicon is an inline SVG data URI: CF in white on COF navy. It is in the
-  `<link rel="icon">` at the top of the file, not a separate .ico.
+- The favicon is CF in white on COF navy, shipped as real files rather than a
+  data URI: `favicon.svg`, `favicon-32.png`, `favicon-192.png`,
+  `favicon-512.png`, `apple-touch-icon.png` and `site.webmanifest`. A data URI
+  worked but browsers kept showing the cached `/favicon.ico` from the parent
+  domain; concrete files at declared paths displace it. Edit `favicon.svg` and
+  re-rasterize the PNGs from it if the mark ever changes.
 - Rounded corners, soft shadows and tinted card headers come from `--r`, `--sh`
   and `--sunk`. Change those three and the whole page changes with them.
 - The page must not scroll horizontally at 400px wide. Tables are wrapped in
