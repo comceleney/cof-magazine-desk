@@ -25,7 +25,9 @@ is a standing reference, not a document to read front to back.
 
 ## Running it
 
-One file, no build step, no dependencies.
+One file, no build step, no dependencies, no network. Roboto is embedded in
+the page as a variable-weight WOFF2 data URI, so the type is right on a machine
+that has never installed it and on a network that blocks Google Fonts.
 
 ```
 open index.html
@@ -38,8 +40,8 @@ python3 -m http.server 8000
 # then http://localhost:8000
 ```
 
-The only outside request is the Google Fonts stylesheet. Without a connection
-the page falls back to Georgia and a system sans and still works.
+The page makes no outside requests at all. Open it on a plane and it looks the
+same.
 
 ## Updating for a new issue
 
@@ -92,10 +94,15 @@ stops Pages trying to run the file through Jekyll.
 
 - One file. No framework, no bundler, no npm. A graphic designer should be able
   to fix a typo without installing anything.
+- The first `<style>` block is the embedded Roboto, about 120KB of base64. Scroll
+  past it; nothing in there needs editing. Licensed under the SIL Open Font
+  License 1.1, text in `FONT-LICENSE.txt`.
 - Styles live in `<style>` blocks next to the section they belong to, not in one
   stylesheet at the top. Find the section, find its CSS.
 - Colors are CSS custom properties defined once on `:root`, with dark-mode
   values redefined in two blocks below. Never hard-code a hex value in a
   component rule or it will be unreadable in one of the two themes.
+- Rounded corners, soft shadows and tinted card headers come from `--r`, `--sh`
+  and `--sunk`. Change those three and the whole page changes with them.
 - The page must not scroll horizontally at 400px wide. Tables are wrapped in
   `.wrapx` for that reason.
