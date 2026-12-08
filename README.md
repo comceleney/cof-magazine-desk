@@ -12,7 +12,7 @@ is a standing reference, not a document to read front to back.
 
 ## What's in it
 
-Nine views, routed on the URL hash, so `#corrections` and `#flatplan` are
+Ten views, routed on the URL hash, so `#corrections` and `#flatplan` are
 linkable and the back button works.
 
 | View | What it does |
@@ -21,10 +21,11 @@ linkable and the back button works.
 | Flat plan | All pages laid out in spreads. Click a page to set status, owner and what's on it. Progress bar across the top, copyable as text. |
 | Corrections | Build the numbered correction list the house rule requires. Add by page and severity, sorted front to back, copy as a ticked list ready to paste into email. |
 | Checklist | Twenty-seven standing checks in five groups, with per-group progress and a round selector. Copy what's still unchecked. |
-| Schedule | Backward-schedule calculator. Enter an in-home date, get fourteen milestones in business days. |
-| House style | Ten rule cards with a live filter. Each rule traces to a specific proof error. |
-| Photography | The workflow, including the interview-closing photo ask as a copyable line. |
-| Specs & roles | Printer specs, who does what, and the correction loop. |
+| Schedule | Backward-schedule calculator. Enter an in-home date, get fourteen milestones in business days. Printer lead defaults to 10, Sheridan's documented 9-10 business days from approved press files. |
+| House style | Nineteen rule cards with a live filter, tagged by source: the COF Magazine & Writing Style Guide of January 4 2024, or additions settled for the agent book. |
+| Design | The InDesign build in thirteen filterable steps: file prep, InCopy, paragraph styles, columns and fitting, color, photos and captions, galleries, Court News and Matching Funds, contents, standing pages, QR codes, approvals, stock. |
+| Publishing | Proof books, DSC export, InSite upload and approval, the `_R1` rule, PagePro, postage statements, Library of Congress, the insert card. |
+| Specs & roles | Printer specs and file naming, outside contacts by name and role, who does what, the correction loop. |
 | Emails | Four templates. Fill the highlighted fields and the draft fills itself in, then copy. |
 
 The sidebar carries live counts: corrections still open, checks still unchecked,
@@ -100,6 +101,24 @@ usually what you actually want to send.
 
 Opening the file straight off disk (`file://`) makes some browsers refuse
 `localStorage`. Over http, including GitHub Pages, it works normally.
+
+## What is deliberately not here
+
+This page is served over the public web, so two categories of content from the
+internal process documents were left out on purpose.
+
+**Every login.** `Important Magazine Information.docx` carries live credentials
+for Postal One, Quad list services, the Sheridan SFTP and copyright.gov,
+including security-question answers. None of them are in this repo, in any
+commit, and they must never be. They stay in that document on the share drive.
+
+**Vendor and staff contact details.** Names and roles are on the Specs page
+because knowing who to go to is the useful part. Direct phone numbers and email
+addresses are not, because they belong to people who did not agree to be listed
+on a public page. They are in the same internal document.
+
+If the repo is ever made private, or the page moves to SharePoint, the contact
+details can be added. The credentials still should not be.
 
 ## Hosting
 

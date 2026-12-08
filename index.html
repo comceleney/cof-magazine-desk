@@ -266,6 +266,20 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
 .ex .no{color:var(--brick);font-weight:600} .ex .yes{color:var(--green);font-weight:600}
 .ex div{margin-bottom:5px} .ex div:last-child{margin-bottom:0}
 .hide{display:none!important}
+.step{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);box-shadow:var(--sh);
+  padding:4px 20px 18px;margin-bottom:14px}
+.step h3{margin-top:18px}
+.step code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;background:var(--sunk2);
+  padding:1px 6px;border-radius:5px;color:var(--ink)}
+.callout{border-radius:var(--r);padding:15px 18px;margin:16px 0;font-size:15px;line-height:1.6}
+.callout code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;padding:1px 5px;border-radius:4px;background:rgba(127,117,100,.18)}
+.warnbox{background:var(--brick-soft);color:var(--ink2);border-left:4px solid var(--brick)}
+.infobox{background:var(--navy-soft);color:var(--ink2);border-left:4px solid var(--navy)}
+.src{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;
+  border-radius:999px;vertical-align:middle;margin-left:7px;white-space:nowrap}
+.src.off{background:var(--navy-soft);color:var(--navy)}
+.src.caa{background:var(--gold-soft);color:var(--gold)}
+.lede .src{margin-left:0}
 
 /* ---------- people ---------- */
 .people{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:14px}
@@ -443,10 +457,10 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
     <div class="card pad" style="margin-bottom:18px">
       <div class="frow">
         <div class="fld"><label class="fl" for="inhome">In-home date</label><input class="inp" type="date" id="inhome" style="width:178px" value="2027-05-14"></div>
-        <div class="fld"><label class="fl" for="lead">Printer days</label><input class="inp" type="number" id="lead" style="width:98px" value="15" min="1" max="60"></div>
+        <div class="fld"><label class="fl" for="lead">Printer days</label><input class="inp" type="number" id="lead" style="width:98px" value="10" min="1" max="60"></div>
         <div class="fld"><label class="fl" for="rounds">Proof rounds</label><input class="inp" type="number" id="rounds" style="width:98px" value="3" min="1" max="5"></div>
       </div>
-      <p class="note">Printer days are business days from files delivered to mail drop. Confirm the real number with <span class="fill">printer rep</span> once and this is accurate forever.</p>
+      <p class="note">Default is 10. Sheridan's normal print schedule is <b>9 to 10 business days from approved press files</b>, so this is the documented number rather than a guess. Raise it for an issue with a bound insert card, which is printed separately a month ahead and has to reach the binder in time.</p>
     </div>
     <div class="wrapx"><table class="tb"><thead><tr><th>Date</th><th>Milestone</th><th>Owner</th><th></th></tr></thead><tbody id="schedbody"></tbody></table></div>
     <div class="btnrow"><button class="btn" id="schedCopy">Copy schedule</button></div>
@@ -457,14 +471,16 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
   <section class="view" id="v-style">
     <div class="vhead">
       <h1>House style</h1>
-      <p class="lede">These are settled so none of us has to re-decide them at 4pm on a deadline. If a rule here is wrong or makes a page harder to set, say so and we will change it.</p>
-      <input class="inp" id="styleFind" placeholder="Filter rules: quotes, numbers, credentials, folio&hellip;" style="max-width:440px;margin-top:4px">
+      <p class="lede">COF runs on <b>AP style</b> plus the rules below. Cards marked <span class="src off">COF guide</span> come from the COF Magazine &amp; Writing Style Guide dated January 4, 2024, and are the organization standard. Cards marked <span class="src caa">CA&amp;A</span> are additions for the agent book, settled during Volume III. If one of them is wrong or makes a page harder to set, say so and we will change it.</p>
+      <input class="inp" id="styleFind" placeholder="Filter: quotes, court, agent, credits, numbers, hyphens, bishop&hellip;" style="max-width:460px;margin-top:4px">
     </div>
     <div class="rule-grid" id="styleGrid">
 
       <div class="rulecard">
-        <h3>The organization's name</h3>
-        <p>Catholic Order of Foresters on first reference in any article. COF after that.</p>
+        <h3>Naming the organization <span class="src off">COF guide</span></h3>
+        <p>Write out <b>Catholic Order of Foresters</b> on first mention in every article, with the abbreviation in parentheses if it is used later. COF after that.</p>
+        <p><b>Do not put &ldquo;the&rdquo; in front of Catholic Order of Foresters.</b></p>
+        <p>Never call COF a company, a non-profit or a not-for-profit. It is an <b>organization</b>, <b>The Order</b>, <b>The Society</b>, or a <b>fraternal benefit society</b>. It is a 501(c)(8) tax-exempt organization.</p>
         <div class="ex">
           <div><span class="no">Never:</span> &ldquo;Foresters gets his first look.&rdquo;</div>
           <div><span class="yes">Always:</span> &ldquo;COF gets his first look.&rdquo;</div>
@@ -473,8 +489,108 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
       </div>
 
       <div class="rulecard">
-        <h3>Product names</h3>
-        <p>Spell out on first reference with the abbreviation in parentheses. Abbreviation on every reference after.</p>
+        <h3>Other names <span class="src off">COF guide</span></h3>
+        <ul class="plain">
+          <li>Capitalize <b>Home Office</b>: COF Home Office.</li>
+          <li>Customer service is <b>Member Services</b>, never Insurance Services.</li>
+          <li>AFIS is <b>The Agency</b> or <b>American Fraternal Insurance Services</b>.</li>
+          <li><b>Fraternal Outreach</b> is capitalized for the team and for Fraternal Outreach Workshop. Lowercase for an event: a fraternal outreach event in Minnesota. Plain &ldquo;workshop&rdquo; is lowercase.</li>
+          <li><b>Spirituality Tap-in</b>, lowercase i in &ldquo;in&rdquo;.</li>
+          <li>Spell out <b>Feeding God's Children</b> on first mention, FGC after.</li>
+        </ul>
+      </div>
+
+      <div class="rulecard">
+        <h3>Courts <span class="src off">COF guide</span></h3>
+        <p>Avoid the word &ldquo;court&rdquo; when naming one.</p>
+        <div class="ex">
+          <div><span class="yes">Yes:</span> St. Mary 1234</div>
+          <div><span class="no">No:</span> St. Mary's court 1234</div>
+        </div>
+        <p>Jurisdiction courts carry <b>no number</b>.</p>
+        <div class="ex">
+          <div><span class="yes">Yes:</span> John Smith, Minnesota Jurisdiction Court, hosted&hellip;</div>
+          <div><span class="no">No:</span> John Smith, Minnesota Jurisdiction Court 5522&hellip;</div>
+        </div>
+        <p class="note">A court is a subordinate membership group at local or state level, usually tied to a parish. Local courts, state courts, High Court.</p>
+      </div>
+
+      <div class="rulecard">
+        <h3>Members, agents and officers <span class="src off">COF guide</span></h3>
+        <ul class="plain">
+          <li>Members: <b>full name</b> first mention, <b>first name</b> after. In press releases, last name after.</li>
+          <li>Agents: <b>Agent</b> or <b>General Agent</b> before the full name on first mention, then first name. Capitalize &ldquo;COF Agent&rdquo;. In the magazine you need not write COF before a named agent.</li>
+          <li>Capitalize court titles spelled out before a full name: High Chief Ranger Dave Huber, Chief Ranger Donna Roederer, Treasurer Louise Kraft.</li>
+          <li>Identify an officer immediately, and on first mention of any member give <b>court name, number and location</b>: Chief Ranger John Smith, St. Mary 594, McHenry, Ill.</li>
+          <li>Comma after the state inside a sentence.</li>
+          <li>Officer titles <b>written out</b> in the magazine, <b>abbreviated in captions</b>.</li>
+        </ul>
+        <p class="note">CR Chief Ranger &middot; VCR Vice Chief Ranger &middot; FS Financial Secretary &middot; RS Recording Secretary &middot; Treasurer &middot; YD Youth Director &middot; CWA Court Web Admin</p>
+      </div>
+
+      <div class="rulecard">
+        <h3>Clergy and religious <span class="src off">COF guide</span></h3>
+        <ul class="plain">
+          <li><b>Cardinal, Archbishop, Bishop</b> before the full name on first reference. &ldquo;The Most Rev.&rdquo; where the context suits it. After that, surname or &ldquo;the bishop&rdquo;.</li>
+          <li><b>Sister</b> before a nun's full name on first mention. Surname alone after, unless she uses a religious name, in which case Sister stays on every mention.</li>
+          <li><b>Deacon</b> before a deacon's full name.</li>
+          <li>St. Vincent de Paul, lowercase <b>de</b>.</li>
+        </ul>
+      </div>
+
+      <div class="rulecard">
+        <h3>Children <span class="src off">COF guide</span></h3>
+        <p><b>Anyone 18 or younger:</b> first name and the first initial of the last name only.</p>
+        <p>On social media, do not identify where the child is from. No court, no city, no state.</p>
+      </div>
+
+      <div class="rulecard">
+        <h3>Punctuation and spacing <span class="src off">COF guide</span></h3>
+        <ul class="plain">
+          <li>A space before and after an <b>ellipsis</b>: &ldquo;&hellip; experience being the only one speaking &hellip; makes the priesthood less intimidating,&rdquo; he said.</li>
+          <li>Capitalize after a colon only if what follows is a complete sentence, the headline version of one, or a proper name.</li>
+          <li><b>One space after a period.</b> Not two.</li>
+          <li><b>PO box</b>: no periods when addressing an envelope, periods when writing copy.</li>
+        </ul>
+      </div>
+
+      <div class="rulecard">
+        <h3>Hyphens and word forms <span class="src off">COF guide</span></h3>
+        <ul class="plain">
+          <li><b>Long-term</b> hyphenated only as a compound modifier.</li>
+          <li><b>Login</b> the noun, <b>log in</b> the verb. Same pattern for sign-up, clean-up.</li>
+          <li><b>Online</b> and <b>email</b> are not hyphenated.</li>
+          <li>&ldquo;A historic&rdquo;, not &ldquo;an historic&rdquo;.</li>
+          <li><b>Insure</b> only in a financial sense.</li>
+          <li><b>Lay</b> is to put. <b>Lie</b> is to rest.</li>
+        </ul>
+      </div>
+
+      <div class="rulecard">
+        <h3>Story furniture <span class="src off">COF guide</span></h3>
+        <ul class="plain">
+          <li><b>Write a subtitle for every story.</b> It runs in the magazine, online, or both.</li>
+          <li>Pick one tense per story and hold it.</li>
+          <li>Pull quotes: if cutting the quote from the article damages the story, leave it in the text. If not, pull it. Label them <b>pull quote</b> in the Word document.</li>
+          <li>Make web and email addresses live hyperlinks.</li>
+          <li>Extended version online or a video: flag it in the magazine with the <b>Scan the Deer</b> QR code.</li>
+          <li>Write in the <b>Story Template_2022</b> file and save it under the article name in the magazine folder.</li>
+        </ul>
+      </div>
+
+      <div class="rulecard">
+        <h3>Glossary <span class="src off">COF guide</span></h3>
+        <ul class="plain">
+          <li><b>Court:</b> a subordinate membership group at local or state level, usually linked to a parish.</li>
+          <li><b>Fraternalism:</b> acts of service that improve our Catholic communities; social gatherings or events.</li>
+          <li><b>Fraternalist:</b> a member giving considerable selfless service to the Church, community or people in need.</li>
+          <li><b>Member:</b> a person insured by a COF life insurance certificate, or the named annuitant of a COF annuity certificate.</li>
+        </ul>
+      </div>
+
+      <div class="rulecard">
+        <h3>Product names <span class="src caa">CA&amp;A</span></h3>
+        <p>Spell out on first reference with the abbreviation in parentheses. Abbreviation every time after. This is the COF abbreviation rule applied to products.</p>
         <div class="ex">
           <div><span class="yes">First:</span> Flexible Premium Life (FPL)</div>
           <div><span class="yes">After:</span> FPL</div>
@@ -484,15 +600,15 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
       </div>
 
       <div class="rulecard">
-        <h3>Quotations</h3>
+        <h3>Quotations <span class="src caa">CA&amp;A</span></h3>
         <p>Never change a word inside quotation marks. No global find-and-replace may run through quoted speech.</p>
-        <p>Trim with an ellipsis or not at all. Cover quotes are quotations too.</p>
+        <p>Trim with an ellipsis, spaced either side per the COF guide, or not at all. Cover quotes are quotations too.</p>
         <div class="ex"><div><span class="no">Never:</span> expanding an abbreviation a source actually said.</div></div>
       </div>
 
       <div class="rulecard">
-        <h3>Numbers</h3>
-        <p>One style per sentence. Numerals with a percent sign in charts and data copy; spell out under ten in running prose.</p>
+        <h3>Numbers <span class="src caa">CA&amp;A</span></h3>
+        <p>One style per sentence. Numerals with a percent sign in charts and data copy; spell out under ten in running prose, per AP.</p>
         <div class="ex">
           <div><span class="no">Never:</span> &ldquo;three in 10 &hellip; roughly half &hellip; about 44%&rdquo;</div>
           <div><span class="yes">Pick one:</span> &ldquo;30% &hellip; 51% &hellip; 44%&rdquo;</div>
@@ -501,115 +617,354 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
       </div>
 
       <div class="rulecard">
-        <h3>People and credentials</h3>
-        <p>Full name and title on first reference, surname after. One form per person across the whole issue, body copy and contact pages alike.</p>
+        <h3>Credentials <span class="src caa">CA&amp;A</span></h3>
+        <p>One form per person across the whole issue, body copy and contact pages alike.</p>
         <p>Credentials carry no periods: FIC, FLMI, FICF, CLU, ChFC, ASA, MAAA, MA, JD.</p>
         <div class="ex"><div><span class="no">Never:</span> Matthew T. Korienek, Matt Korienek and Matthew Korienek in one issue.</div></div>
       </div>
 
       <div class="rulecard">
-        <h3>Sourcing</h3>
+        <h3>Sourcing <span class="src caa">CA&amp;A</span></h3>
         <p>Every article built on outside data carries its own source line at the foot of its last page. The line belongs to the article, so it moves when the article moves.</p>
         <p><b>Never claim reporting that did not happen.</b> No &ldquo;we see at the office&rdquo; or &ldquo;advisors tell us&rdquo; unless someone was interviewed and can be named.</p>
       </div>
 
       <div class="rulecard">
-        <h3>Headlines, decks and contents</h3>
+        <h3>Headlines, decks and contents <span class="src caa">CA&amp;A</span></h3>
         <p>Title case for headlines, sentence case for decks. A deck may never contradict its article.</p>
-        <p>Contents titles match page headlines word for word. Retitle an article and the contents changes in the same pass.</p>
+        <p>Contents titles match page headlines word for word. Retitle an article and the contents, the Word document, its folder and the laydown all change in the same pass.</p>
       </div>
 
       <div class="rulecard">
-        <h3>Typography</h3>
+        <h3>Typography <span class="src caa">CA&amp;A</span></h3>
         <ul class="plain">
-          <li>Drop caps: navy, the same on every feature.</li>
-          <li>Headlines: navy.</li>
+          <li>Drop caps: the same color on every feature, from the issue palette.</li>
           <li>Bylines: &ldquo;By Connor McEleney&rdquo;, capital B, every time.</li>
-          <li>Typographer&rsquo;s quotes and apostrophes everywhere, covers included.</li>
+          <li>Typographer's quotes and apostrophes everywhere, covers included.</li>
           <li>Real small caps, never scaled capitals.</li>
           <li>One sans family across the whole book.</li>
         </ul>
       </div>
 
       <div class="rulecard">
-        <h3>Edition line</h3>
-        <p>The cover date, all interior folios, the masthead line and the copyright notice say the same thing. That is twenty-five surfaces in a 24-page book.</p>
+        <h3>Edition line <span class="src caa">CA&amp;A</span></h3>
+        <p>The cover date, all interior folios, the masthead line and the copyright notice say the same thing. That is twenty-five surfaces in a 24-page book, and it is the error that opened the Volume III critical list.</p>
         <p>One volume scheme. If the cover says VOL. III the masthead does not say VOLUME 3 | NUMBER 1.</p>
       </div>
 
       <div class="rulecard">
-        <h3>Compliance</h3>
+        <h3>Compliance <span class="src caa">CA&amp;A</span></h3>
         <p>Any sentence stating a dollar figure, a tax treatment, a rate class or a product benefit goes to compliance before it goes to design.</p>
-        <p>Advertiser copy runs as submitted; disclosures are the advertiser&rsquo;s to supply and must sit inside the trim.</p>
+        <p>Advertiser copy runs as submitted; disclosures are the advertiser's to supply and must sit inside the trim.</p>
       </div>
 
     </div>
     <p class="note hide" id="styleNone">No rule matches that. Try a shorter word.</p>
   </section>
 
-  <!-- ============ PHOTOGRAPHY ============ -->
-  <section class="view" id="v-photos">
+  <!-- ============ DESIGN ============ -->
+  <section class="view" id="v-design">
     <div class="vhead">
-      <h1>Photography</h1>
-      <p class="lede">Photography runs short every issue for one reason: it gets planned after the copy rather than alongside it. Three habits fix that.</p>
+      <h1>Design</h1>
+      <p class="lede">The InDesign build, start to finish, from the <i>Catholic Forester</i> design process documents. Follow it in order. Most of it applies to <i>Catholic Agent &amp; Advisor</i> too, with the anchors swapped out.</p>
+      <input class="inp" id="designFind" placeholder="Filter: captions, columns, drop cap, QR, bylaws, galleries&hellip;" style="max-width:460px;margin-top:4px">
+    </div>
+    <div id="designWrap">
+
+    <div class="step"><h3>1. File preparation</h3>
+      <ul class="plain">
+        <li>Open the template and update the <b>master page footer</b> to the current issue and year.</li>
+        <li>Update issue and year on the <b>cover</b>.</li>
+        <li>Rebuild <b>page 3</b> from the template: issue, year, volume and number.</li>
+        <li>Update issue and year on <b>page 4</b>.</li>
+        <li>Add story names from the laydown to their assigned pages.</li>
+        <li>Load the new palette. <b>Delete every swatch left over from the previous issue.</b> A stray old swatch is how last issue's blue ends up on one drop cap.</li>
+      </ul>
+      <div class="ex"><div><b>Volume numbering by issue:</b> Winter = 1, Spring = 2, Summer = 3, Fall = 4, Service = 5, Special = 6. The volume number itself changes by year.</div></div>
     </div>
 
-    <h3>Ask during the interview, not after</h3>
-    <p>Every interview ends with the same sentence, and it goes in the interview guide so it cannot be forgotten:</p>
-    <div class="card pad" style="border-left:4px solid var(--navy)">
-      <p style="margin:0;color:var(--ink2)" id="photoAsk">Last thing. Send me three photos from your phone: you at your desk, your team, and your office or a job site. Nothing posed. I have attached a release; sign it and send it back with the pictures.</p>
-      <div class="btnrow" style="margin-top:12px"><button class="btn" id="photoCopy">Copy that line</button></div>
+    <div class="step"><h3>2. Import content</h3>
+      <ul class="plain">
+        <li>Import from the magazine project folder using the <b>laydown</b> as the guide for page order.</li>
+        <li>Story titles should match the Word document name. If a title changes, change it in all four places: the Word doc, its folder, the laydown and the InDesign file.</li>
+        <li>Check the Word doc for subtitles and for any special formatting the author asked for.</li>
+      </ul>
     </div>
-    <p class="note">A modern phone shoots well past the resolution a cover needs, so a real photo from a source beats bought stock on almost every page.</p>
 
-    <h3>Build the shot list with the flat plan</h3>
+    <div class="step"><h3>3. Paragraph styles and InCopy</h3>
+      <ul class="plain">
+        <li>Check out the InCopy file before editing. Double-click and type, or Window &rarr; Editorial &rarr; Assignments &rarr; Check out, or Edit &rarr; InCopy &rarr; Check out, or <b>Ctrl+F9</b>.</li>
+        <li>Select all, apply the <b>body</b> paragraph style.</li>
+        <li>Replace paragraph breaks with a forced line break and a tab. Find and replace: <b>find <code>^p</code>, change to <code>^n^t</code></b>.</li>
+        <li>Title block: title, single line break, subtitle, single line break, &ldquo;By Fname Lname&rdquo;. Apply Title, Subtitle and Author styles. Check the laydown for the author.</li>
+        <li><b>Anchors Title</b> style goes on the HCR Message, most internal ads, Faces of Fraternalism and Agents in Action.</li>
+        <li>Every line break breaks the applied paragraph style. Put the line break in before you apply a new style, and select each paragraph you mean to change.</li>
+        <li><b>Check every InCopy file back in</b> before you save and close the InDesign document.</li>
+      </ul>
+    </div>
+
+    <div class="step"><h3>4. Columns and fitting</h3>
+      <ul class="plain">
+        <li>Column count follows the text box: a small box gets one, a medium box about two, a box spanning margin to margin about three. <b>Never more than four.</b></li>
+        <li>Start at four on the Spiritual Message and judge how the page fills.</li>
+        <li>Check for overset text every time you resize anything.</li>
+        <li>Where text breaks across boxes, wraps or unusual columns, read it through and make sure the breaks do not fight the flow of the story.</li>
+      </ul>
+      <p class="sublab">Fitting problems, worst first</p>
+      <ul class="plain">
+        <li>Overset text.</li>
+        <li>A section title cut off between columns or pages.</li>
+        <li>A column or page ending on nothing but a section title.</li>
+        <li>A column or page starting with one line or less of the previous column.</li>
+        <li>A sentence continuing onto the next spread, then page, then column.</li>
+      </ul>
+      <p class="note">Fix these only after the text is final. Work front to back, because every change trickles forward. Tighten with tracking one point at a time, the least compression that works, and use a column break rather than a run of line breaks so vertical justification can do its job.</p>
+    </div>
+
+    <div class="step"><h3>5. Color</h3>
+      <ul class="plain">
+        <li>Title color and drop cap color come from the current issue's palette.</li>
+        <li>Agent stories: dark COF blue.</li>
+        <li>Feeding God's Children stories: light blue, or the closest match to that year's t-shirt color.</li>
+        <li>Court News and Matching Funds: the brighter palette colors.</li>
+        <li>Spiritual Message: take the lead from the main photo so the spread stays harmonious.</li>
+      </ul>
+    </div>
+
+    <div class="step"><h3>6. Photos and captions</h3>
+      <ul class="plain">
+        <li>Right click the photo &rarr; Captions &rarr; <b>Generate static caption</b>.</li>
+        <li>Caption color is set by <b>paragraph shading</b> in paragraph options, matched to the story title color. That is not the background color, which stays blank.</li>
+        <li>If you adjust a photo afterward, regenerate the caption from the original file.</li>
+        <li>End story note goes after the last word. Do not resize it. Its bottom curve sits about 0p.25 below the text bounding box.</li>
+        <li>Contributing author byline sits .125in below the last line: &ldquo;Story by [name and court]&rdquo;, body-no-drop-cap style with an italic override.</li>
+      </ul>
+      <p class="sublab">Photo credit rules</p>
+      <ul class="plain">
+        <li>Several photos on a page: <b>Courtesy photos</b>. One photo: <b>Courtesy photo</b>.</li>
+        <li>All photos by a Home Office employee: credit the employee <b>by name</b>, never &ldquo;COF&rdquo;. A copyright logo precedes the credit.</li>
+        <li>Mixed outside and Home Office: employee name, then courtesy photo, in the order the photos appear.</li>
+        <li>Stock photos also carry the copyright logo.</li>
+      </ul>
+    </div>
+
+    <div class="step"><h3>7. Galleries, Court News and Matching Funds</h3>
+      <ul class="plain">
+        <li>Import the Matching Funds and Court News title graphics. Give the two titles separate colors from the issue palette.</li>
+        <li>Photos run in <b>ascending court number</b>. Home Office events go first (Holy Family 1). Anything with no court number goes last.</li>
+        <li><b>13pt</b> of white space on every side between photos. 6pt is allowed if the pictures carry no stroke. No space needed between photos of the same court.</li>
+        <li>Align the bottom of the caption's colored box with the bottom of the picture's bounding box.</li>
+        <li>4pt stroke on the picture's bounding box, aligned inside, matching the caption shading color.</li>
+      </ul>
+      <p class="sublab">Court News only</p>
+      <ul class="plain">
+        <li>Court name, number, town and state in the caption paragraph style, 10pt down from the top of the bounding box, center justified, 10pt in from either side.</li>
+        <li>Text box inset 0.0625in all round, vertical justification top, fit frame to content.</li>
+        <li>Remove paragraph shading; set the text box background to the title color, or a darker harmonious color from the palette.</li>
+      </ul>
+      <p class="sublab">Matching Funds only</p>
+      <ul class="plain">
+        <li>Total the amount raised this issue and build a call-out shape at the start or end of the spread, background matching the title. Opening it reads &ldquo;The following courts raised&hellip;&rdquo;.</li>
+        <li>Add this issue's total to the running total in the summary paragraph, subtitle style, title color.</li>
+        <li>Add the <b>Officer Legend</b> graphic to the foot of any page carrying an abbreviated officer title, trimmed to only the abbreviations used on that spread.</li>
+        <li>In captions, set the court information and the labels Event, Recipient, Pictured and Raised in <b>semibold</b>.</li>
+      </ul>
+    </div>
+
+    <div class="step"><h3>8. Table of contents</h3>
+      <ul class="plain">
+        <li>Pick the template that suits the number of call-outs and photos. Combining templates is fine; inventing styling is a last resort.</li>
+        <li>Styling: <code>[tab] [page number] [tab] [story title] [line break]</code>.</li>
+        <li>Multi-line titles: <code>[tab] [tab] [part of title] [forced line break] [tab] [page number] [tab] [rest of title] [forced line break]</code>. First line leading <b>23pt</b>, second line <b>16pt</b>.</li>
+        <li>Anchors: Spiritual Message, Product Message, Court News, Matching Funds, Agents in Action, Faces of Fraternalism.</li>
+        <li>Recolor graphic elements, call-outs, contents numbers, &ldquo;What's Inside&rdquo;, &ldquo;Anchors&rdquo; and the issue name and year to the current palette.</li>
+        <li>New hires get a short bio if the role is member-facing.</li>
+      </ul>
+    </div>
+
+    <div class="step"><h3>9. Standing pages</h3>
+      <ul class="plain">
+        <li><b>Page 2, HCR Message.</b> Title is the InCopy document name; &ldquo;A Message from the High Chief Ranger&rdquo; is the subtitle. Large die-cut photo of the High Chief Ranger at left, signature and name to the right of it, under the last line. If the copy runs long, swap to the standard headshot background at 1.25&Prime; &times; 1.75&Prime;.</li>
+        <li><b>Page 3, staff and financials.</b> Issue, year, volume and number. Staff changes. Copyright year once a year. Financials come from John H: copy exactly, parentheses included, no highlights, &ldquo;Income Statement Year vs Year&rdquo; only, current year only. Check the figures even when they have not been updated. Update the about paragraph with current member stats and licensed states. KBRA and AM Best ratings once a year.</li>
+        <li><b>Ad-type pages</b> do not have to follow story styling. Treat them as an ad and build hierarchy with type.</li>
+        <li><b>Back ad</b> picture changes every issue. Proof it before the content deadline. It lives in a separate InDesign file linked into the magazine.</li>
+        <li>If you change a template page, update the template once the change is approved.</li>
+      </ul>
+    </div>
+
+    <div class="step"><h3>10. QR codes</h3>
+      <ul class="plain">
+        <li>Build at <b>qrcode-monkey.com</b>, add the URL, add the <b>Scan the Deer</b> logo from the standing elements folder.</li>
+        <li>Download, save to the magazine photos folder, rename to describe where it goes.</li>
+        <li>Any story with an extended version online or a video gets one, flagged in the magazine.</li>
+      </ul>
+    </div>
+
+    <div class="step"><h3>11. Who approves what</h3>
+      <ul class="plain">
+        <li>Forms and legal articles, including the Constitution and Bylaws: <b>Chris</b> reviews before any edit is made.</li>
+        <li>Resolutions, legal notices, calls for applications: the project owner.</li>
+        <li>Courts, scholarships, fraternal matters: <b>Judy</b>.</li>
+        <li>Changes to an already-approved ad: product goes to <b>Brendan or Chris</b>, fraternal scholarships to <b>Judy</b>.</li>
+      </ul>
+    </div>
+
+    <div class="step"><h3>12. Stock, and when there is no photograph</h3>
+      <ul class="plain">
+        <li>No photo supplied: read the story, find its theme, pick a stock image for that theme, then set title and drop cap from the photo's mood.</li>
+        <li>Turn on the generative-AI exclusion filter. It fails visibly on hands, rosaries and church architecture.</li>
+        <li>Search &ldquo;roman catholic&rdquo;, not &ldquo;catholic&rdquo;, which surfaces a great deal of Orthodox and Eastern imagery.</li>
+        <li>Vertical for covers, minimum 2,550 &times; 3,300 px at 300 dpi plus bleed.</li>
+        <li>Skip anything flagged editorial use only. Both books carry product pages and ads.</li>
+        <li>Never run two images of the same concept on facing pages.</li>
+        <li>A service piece with no photographable subject is better served by a diagram, a data graphic or a pull quote set large.</li>
+      </ul>
+    </div>
+
+    <div class="step"><h3>13. Photo filing</h3>
+      <ul class="plain">
+        <li>Save spread photos to the matching Magazine Images folder in DigitalAssets on the share drive.</li>
+        <li>Several photos from one event: put a shortcut in the story folder pointing at the rest in Digital Assets.</li>
+        <li>Rename every file properly and add keywords and descriptions in <b>Bridge</b> before copying or moving anything.</li>
+        <li>Ask for photos during the interview, not after. The line is on the Emails page.</li>
+      </ul>
+    </div>
+
+    </div>
+    <p class="note hide" id="designNone">Nothing matches that. Try a shorter word.</p>
+  </section>
+
+  <!-- ============ PUBLISHING ============ -->
+  <section class="view" id="v-publishing">
+    <div class="vhead">
+      <h1>Publishing</h1>
+      <p class="lede">Proof books through to the post office. This is the part where a mistake costs money rather than embarrassment, so the order matters.</p>
+    </div>
+
+    <h3>1. Proof books</h3>
     <ul class="plain">
-      <li>Every named person, business, school and place in the issue goes on the list the day the flat plan is set.</li>
-      <li>Named businesses and schools photograph well, and their communications offices usually say yes to a story that mentions them.</li>
-      <li>Check our own archive before buying anything: award presentations, court projects, service days, past conferences, cleared scholarship photos.</li>
-      <li>Anything already released for <i>Catholic Forester</i> can run in the agent book with a new caption at no cost.</li>
+      <li>Share digitally with the editor first and make those edits before anything prints.</li>
+      <li>Export to PDF, print <b>double sided, stapled on the side</b>.</li>
+      <li>Print one extra copy of <b>page 3 for John H</b>.</li>
+      <li>Print a <b>proof tag for every reviewer</b>, updated with the current issue and dates. Tags live in the Style Guides and Proof Tags folder on the share drive.</li>
+      <li>Distribute, and email the PDF proof to Rod and anyone else out of the office.</li>
+      <li>Make the changes from the proofs and get the editor's approval before exporting.</li>
     </ul>
 
-    <h3>If we buy stock</h3>
+    <h3>2. Export</h3>
     <ul class="plain">
-      <li>Turn on the generative-AI exclusion filter. It fails visibly on hands, rosaries and church architecture.</li>
-      <li>Vertical orientation for anything going on a cover; minimum 2,550 &times; 3,300 px at 300 dpi plus bleed.</li>
-      <li>Search &ldquo;roman catholic&rdquo;, not &ldquo;catholic&rdquo;, which surfaces a great deal of Orthodox and Eastern imagery.</li>
-      <li>Skip anything flagged editorial use only. This book carries product pages and recruiting ads.</li>
-      <li>Never run two images of the same concept on facing pages.</li>
-      <li>Unsplash and Pexels are free for commercial use and often cleaner than paid stock at this tier.</li>
+      <li>Create a <b>RED</b> folder in the magazine project folder.</li>
+      <li>Export with the <b>DSC export preset</b> (DSC_Export_PDFx-1a-2001), saved in Templates_Standing Elements &rarr; Magazine Presets.</li>
+      <li>Save as pages. Tick <b>Create Separate PDF Files</b> and use the <b>_^P</b> suffix.</li>
+      <li>Include crop marks, bleed marks, registration marks and page information.</li>
+      <li>Export file name must match the folder name in InSite: <code>COF[Mo][Mo][year]</code>. Pages follow as <code>COF[Mo][Mo][year]_[page]</code>, e.g. <code>COFSeptOct24_13</code>.</li>
     </ul>
 
-    <h3>When there is no photograph</h3>
-    <p>A service piece with no photographable subject gets a diagram, a data graphic or a pull quote set large. All three carry a page better than a stock photo that means nothing, and a reader can use them.</p>
+    <h3>3. Upload and approve</h3>
+    <ul class="plain">
+      <li>Log in to InSite, find the job with the current issue months in its name, open it and upload.</li>
+      <li>Drop the PDFs into the uploader and upload.</li>
+      <li>Use <b>smart review</b> on every page before approving. Errors appear in the preflight panel; read each one and decide whether it can be fixed.</li>
+      <li><b>Reject</b> a page if the error is fixable. Re-export under the same name, re-upload, review again.</li>
+      <li>Finish by confirming the page count and that <b>100% are approved with none awaiting approval</b>.</li>
+    </ul>
+    <div class="callout warnbox">
+      <b>An approved page cannot be rejected or replaced.</b> If something is wrong after approval, save a separate file with <code>_R1</code> on the end, upload and approve it, then email the rep to say the <code>_R1</code> version is the one to use. Do this the same day.
+    </div>
+
+    <h3>4. After it goes</h3>
+    <ul class="plain">
+      <li>An error spotted in <b>PagePro</b>: send the corrected page to PagePro support naming the issue and page number, and ask them to swap it. Then check with Jill Seal and Jamie Jones whether printing has begun; if it has not, the corrected page can still go to print.</li>
+      <li>The rep contacts you about problems and low-resolution member photos. If nothing needs changing, reply that it is good to print as is. If it does, upload <code>_R1</code>, approve, and reply saying which pages have an <code>_R1</code>.</li>
+      <li>Standing in for the usual designer, or about to be: tell the rep who to email about file issues.</li>
+      <li>Send the Postage Statement for Periodicals forms to <b>Gloria Hernandez</b> in accounting. They tie to the USPS disbursements. Download from Postal One: Mailing Services &rarr; Mailing Reports &rarr; View Transactions.</li>
+      <li>Any issue carrying the constitution or bylaws: <b>40 copies to Chris Nowotarski</b> in legal, who files one with every state we are licensed in plus Washington, D.C.</li>
+      <li>Register the issue with the <b>Library of Congress</b> at copyright.gov/registration, eCO, Register a New Claim, no to all three boxes on the first screen, type of work &ldquo;single serial issue&rdquo;. Several issues can be registered at once.</li>
+      <li>Create a <b>ServiceDesk Plus</b> work order for each print order so IT knows what is needed and when. This can be done once a year for the whole run.</li>
+      <li>On the supplemental mailing list, every address must be marked <b>Individual (Residence)</b> or <b>Business</b>, or COF gets charged for address correction.</li>
+      <li>Adding an issue to the annual run means filing <b>USPS Form 3526</b> and <b>USPS Form 3510</b>.</li>
+    </ul>
+
+    <h3>5. Insert card</h3>
+    <ul class="plain">
+      <li>Two colors only: <b>Pantone 295U and 3258U</b>, plus white.</li>
+      <li>FPL is usually the main product. Update the photo to the current season. It must be <b>duotone set to Pantone 295U</b>; place the Photoshop file so the duotone survives the save.</li>
+      <li>The smaller panels change more often and come from Marketing.</li>
+      <li>Review order: heavy design changes go to Jennifer first, light or none go to Kathleen first for marketing and compliance. Then everyone else with input.</li>
+      <li>Approvals needed: design from <b>Jennifer</b>, marketing from <b>Kathleen</b>, compliance from <b>Lauren</b> via Kathleen. Missing one means back through design and review.</li>
+      <li><b>Published one month before the magazine deadline.</b> Printed at McAdams Graphics, who need a few weeks, then mailed on for binding.</li>
+      <li>Export with the <b>McAdams_preset</b>. Quantity changes every issue with membership, so ask the editor. Watch the &ldquo;all furnished material due to bind&rdquo; date on the extended production schedule.</li>
+    </ul>
+
+    <h3>6. PagePro</h3>
+    <ul class="plain">
+      <li>Phones default to <b>Page/Replica</b> view; desktop, laptop and tablet default to <b>Contents</b> view. Either default can be changed free by emailing PagePro support.</li>
+    </ul>
   </section>
 
   <!-- ============ SPECS & ROLES ============ -->
   <section class="view" id="v-specs">
     <div class="vhead">
       <h1>Specs and roles</h1>
-      <p class="lede">The highlighted values still need confirming with the printer. Once they are in, this table answers almost every spec question either magazine will raise.</p>
+      <p class="lede">Filled in from the process documents. Only the highlighted values are still open, and they are all trim-and-stock questions for the printer rep.</p>
     </div>
     <div class="wrapx" style="max-width:840px">
       <table class="tb">
         <thead><tr><th>Item</th><th>Catholic Agent &amp; Advisor</th><th>Catholic Forester</th></tr></thead>
         <tbody>
-        <tr><td class="lab">Frequency</td><td>Twice a year</td><td>Quarterly</td></tr>
+        <tr><td class="lab">Frequency</td><td>Twice a year</td><td>Up to six: Winter, Spring, Summer, Fall, Service, Special</td></tr>
+        <tr><td class="lab">Issue number</td><td>Volume and number per issue</td><td>Winter 1, Spring 2, Summer 3, Fall 4, Service 5, Special 6. Volume changes by year.</td></tr>
         <tr><td class="lab">Circulation</td><td><span class="fill">confirm</span></td><td>About 50,000</td></tr>
-        <tr><td class="lab">Page count</td><td>24, divisible by four</td><td><span class="fill">confirm</span></td></tr>
+        <tr><td class="lab">Page count</td><td>24, divisible by four</td><td>32</td></tr>
+        <tr><td class="lab">ISSN</td><td>3069-8421</td><td><span class="fill">confirm</span></td></tr>
+        <tr><td class="lab">Printer</td><td>Sheridan, Pennsylvania plant</td><td>Sheridan</td></tr>
+        <tr><td class="lab">Press time</td><td>9 to 10 business days from approved press files</td><td>Same</td></tr>
+        <tr><td class="lab">File delivery</td><td>SFTP to Sheridan. Prepress reviews, then the plant goes to press.</td><td>InSite portal, page by page</td></tr>
+        <tr><td class="lab">Export preset</td><td colspan="2">DSC_Export_PDFx-1a-2001, in Templates_Standing Elements &rarr; Magazine Presets. Separate PDF files, _^P suffix, crop, bleed and registration marks plus page information.</td></tr>
+        <tr><td class="lab">File naming</td><td colspan="2">Job folder <code>COF[Mo][Mo][year]</code>, pages <code>COF[Mo][Mo][year]_[page]</code>. Revision after approval adds <code>_R1</code>.</td></tr>
         <tr><td class="lab">Trim</td><td><span class="fill">8.5 &times; 11, confirm</span></td><td><span class="fill">confirm</span></td></tr>
         <tr><td class="lab">Bleed</td><td><span class="fill">0.125 in, confirm</span></td><td><span class="fill">confirm</span></td></tr>
         <tr><td class="lab">Binding</td><td><span class="fill">saddle stitch, confirm</span></td><td><span class="fill">confirm</span></td></tr>
         <tr><td class="lab">Stock</td><td><span class="fill">confirm</span></td><td><span class="fill">confirm</span></td></tr>
-        <tr><td class="lab">Color</td><td>CMYK, convert against the printer&rsquo;s profile</td><td>CMYK</td></tr>
+        <tr><td class="lab">Color</td><td>CMYK</td><td>CMYK. Insert card is Pantone 295U and 3258U only, plus white.</td></tr>
         <tr><td class="lab">Image resolution</td><td>300 dpi at final placed size</td><td>300 dpi</td></tr>
-        <tr><td class="lab">Body text</td><td>9 to 9.5 pt on 12 to 12.5 pt, three columns</td><td><span class="fill">confirm</span></td></tr>
+        <tr><td class="lab">Body text</td><td>9 to 9.5 pt on 12 to 12.5 pt, three columns</td><td>Body paragraph style, never more than four columns</td></tr>
         <tr><td class="lab">Half-page ad</td><td>7.5 &times; 4.75 in horizontal, or 3.625 &times; 9.75 in vertical</td><td><span class="fill">confirm</span></td></tr>
         <tr><td class="lab">Ad files</td><td>Press-ready PDF/X-1a, CMYK, fonts embedded or outlined</td><td>Same</td></tr>
-        <tr><td class="lab">Delivery to printer</td><td><span class="fill">method and contact</span></td><td><span class="fill">confirm</span></td></tr>
+        <tr><td class="lab">Insert card</td><td>n/a</td><td>McAdams Graphics, published one month before the magazine deadline, McAdams_preset</td></tr>
         </tbody>
       </table>
     </div>
+
+    <h2>Outside contacts</h2>
+    <div class="callout infobox">
+      <b>Phone numbers, email addresses and every login live in <code>Important Magazine Information.docx</code> on the share drive, not here.</b>
+      This page is served over the public web. Names and roles are enough to know who to go to; the details stay internal.
+    </div>
+    <div class="wrapx" style="max-width:840px;margin-bottom:10px">
+      <table class="tb">
+        <thead><tr><th>Who</th><th>Where</th><th>What for</th></tr></thead>
+        <tbody>
+        <tr><td class="lab">Annette Geringer</td><td>Sheridan</td><td>Technical service rep. Upload problems, low-resolution photos, anything needing an <code>_R1</code> after approval.</td></tr>
+        <tr><td class="lab">Annette Flannery</td><td>Sheridan, Pennsylvania plant</td><td>Plant account manager.</td></tr>
+        <tr><td class="lab">Jamie Jones</td><td>Sheridan</td><td>Account specialist. Ask whether printing has begun.</td></tr>
+        <tr><td class="lab">Darla Southerland</td><td>Sheridan</td><td>Account planner.</td></tr>
+        <tr><td class="lab">Gayle LaFavor</td><td>Sheridan</td><td>List processing.</td></tr>
+        <tr><td class="lab">PagePro support</td><td>Sheridan</td><td>Digital edition. Page replacements, changing the default view.</td></tr>
+        <tr><td class="lab">Carrie Jack</td><td>USPS</td><td>Bulk mail technician.</td></tr>
+        <tr><td class="lab">James DiMaggio</td><td>McAdams Graphics</td><td>Insert card printing.</td></tr>
+        <tr><td class="lab">Gloria Hernandez</td><td>COF accounting</td><td>Postage statements for periodicals.</td></tr>
+        <tr><td class="lab">Chris Nowotarski</td><td>COF legal</td><td>Forms and legal articles. 40 copies whenever the constitution or bylaws run.</td></tr>
+        <tr><td class="lab">Judy</td><td>COF</td><td>Courts, scholarships, fraternal matters.</td></tr>
+        <tr><td class="lab">Kathleen</td><td>COF marketing</td><td>Insert card and back ad content. Routes compliance.</td></tr>
+        <tr><td class="lab">Lauren</td><td>COF compliance</td><td>Compliance approval, via Kathleen.</td></tr>
+        <tr><td class="lab">Jennifer</td><td>COF</td><td>Design lead on the magazine.</td></tr>
+        <tr><td class="lab">John H</td><td>COF</td><td>Statement of Financial Operations. Also gets a spare page 3 in the proof round.</td></tr>
+        <tr><td class="lab">Brendan or Chris</td><td>COF</td><td>Re-approval of product ads.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Two different people named Annette work at Sheridan, a rep and a plant account manager, and the process documents use the first name alone in places. Check the surname before you send anything.</p>
 
     <h2>Who does what</h2>
     <p class="lede" style="margin-top:0">Written down so nobody has to guess whose turn it is. Treat it as a starting point and tell me where it does not match how you actually work.</p>
@@ -716,11 +1071,28 @@ var CHECKS = [
     'No two adjacent pages carry near-identical stock imagery',
     'Drop caps, headline color and bylines consistent across all features',
     'Advertiser files sit inside the trim with disclosures fully visible']],
-  ['Before files go', [
+  ['InDesign hygiene', [
+    'Every InCopy file checked back in before the document was saved and closed',
+    'No overset text anywhere in the book',
+    'No swatch left in the palette from a previous issue',
+    'Master page footer, cover, page 3 and page 4 all carry the current issue and year',
+    'Story titles match across the Word doc, its folder, the laydown and the InDesign file',
+    'Captions regenerated from the original file wherever a photo was adjusted']],
+  ['Export and upload', [
+    'Exported with the DSC preset, separate PDF files, _^P suffix',
+    'Crop, bleed and registration marks plus page information all included',
+    'Export file name matches the InSite upload name exactly',
     'Preflight clean: CMYK, 300 dpi, fonts embedded, bleed correct',
+    'Smart review run on every page before approving any of them',
+    'Page count correct and 100% approved, none awaiting approval',
     'Every tracked URL loads and every QR code scans on an actual phone',
     'Whole book read start to finish on paper, once, by someone who has not been editing it',
-    'Mail file and quantity confirmed with distribution']]
+    'Mail file and quantity confirmed with distribution',
+    'Supplemental list addresses each marked Individual (Residence) or Business']],
+  ['After it prints', [
+    'Postage statement forms sent to accounting',
+    'Issue registered with the Library of Congress',
+    'If the constitution or bylaws ran, 40 copies to legal']]
 ];
 
 var STATUS = ['Empty','Assigned','Copy in','Laid out','Proofed','Approved'];
@@ -758,7 +1130,7 @@ var EMAILS = [
 var VIEWS = [
   ['today','Today'], ['flatplan','Flat plan'], ['corrections','Corrections'],
   ['checklist','Checklist'], ['schedule','Schedule'], ['style','House style'],
-  ['photos','Photography'], ['specs','Specs &amp; roles'], ['emails','Emails']
+  ['design','Design'], ['publishing','Publishing'], ['specs','Specs &amp; roles'], ['emails','Emails']
 ];
 
 /* Volume III starting data, lifted from the second-proof edit board.
@@ -1085,7 +1457,7 @@ function drawSched(){
   var v=$('inhome').value, body=$('schedbody');
   if(!v){ body.innerHTML=''; return; }
   var home=parseD(v);
-  var ld=Math.max(1, parseInt($('lead').value,10)||15);
+  var ld=Math.max(1, parseInt($('lead').value,10)||10);
   var rd=Math.min(5, Math.max(1, parseInt($('rounds').value,10)||3));
   var files=backBiz(home, ld);
   var rows=STEPS.filter(function(s){
@@ -1263,8 +1635,15 @@ $('styleFind').addEventListener('input', function(){
   $('styleNone').classList.toggle('hide', hits>0);
 });
 
-/* photography */
-$('photoCopy').addEventListener('click', function(){ copyText($('photoAsk').textContent.trim(),'Copied'); });
+/* design: filter the long procedure */
+$('designFind').addEventListener('input', function(){
+  var q=this.value.trim().toLowerCase(), steps=$('designWrap').children, hits=0;
+  for(var i=0;i<steps.length;i++){
+    var m = !q || steps[i].textContent.toLowerCase().indexOf(q)>=0;
+    steps[i].classList.toggle('hide', !m); if(m) hits++;
+  }
+  $('designNone').classList.toggle('hide', hits>0);
+});
 
 /* keep the clock honest if the tab is left open overnight */
 setInterval(renderToday, 10*60*1000);
