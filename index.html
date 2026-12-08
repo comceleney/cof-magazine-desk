@@ -94,6 +94,10 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 .chip{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;
   background:var(--blue-soft);color:var(--blue);white-space:nowrap}
 .chip.hot{background:var(--brick-soft);color:var(--brick)}
+.chip.live{background:var(--gold-soft);color:var(--gold)}
+.chip.live .dot{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media(max-width:700px){#syncChip{display:none!important}}
 .chip .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
 @media(max-width:700px){.top{padding:0 14px;gap:10px}.top .iss{display:none}.top .brand{font-size:15px}}
 
@@ -365,6 +369,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
   <span class="brand">Production Desk</span>
   <span class="iss" id="topIss">Catholic Agent &amp; Advisor, Vol. III</span>
   <span class="sp"></span>
+  <span class="chip hide" id="syncChip" title="Shared state"><span class="dot"></span><span id="syncChipT">&nbsp;</span></span>
   <button class="btn small hide" id="installBtn" type="button">Install</button>
   <span class="chip hot" id="topChip"><span class="dot"></span><span id="topChipT">&nbsp;</span></span>
 </header>
@@ -424,6 +429,16 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
     <div class="open" id="carriedWrap">
       <h3>Carried over from the last proof</h3>
       <div id="carried"></div>
+    </div>
+
+    <h2>Sharing</h2>
+    <div class="card pad">
+      <p style="margin-bottom:10px">The chip in the top bar says which of two modes you are in.</p>
+      <ul class="plain" style="margin-bottom:4px">
+        <li><b>Live, shared.</b> The flat plan, the correction list, the week and these issue settings are the same for everyone with the link, updating in about a second. Two people can work different pages at once without overwriting each other.</li>
+        <li><b>This browser only.</b> No shared store is connected, so everything you do stays on this machine. Use <b>Copy all data</b> and <b>Paste data in</b> to hand off.</li>
+      </ul>
+      <p class="note"><b>The proof checklist is never shared, in either mode.</b> That is deliberate. Three people running the same checks independently catches more than one person running them once, and a shared checklist quietly becomes one person&rsquo;s checklist.</p>
     </div>
 
     <h2>Put it on your desktop</h2>
@@ -1113,13 +1128,35 @@ function boot(msg){
     if(pre && msg) pre.textContent = msg + '\n\n' + navigator.userAgent + '\nbuild ' + BUILD;
   }catch(e){}
 }
-window.addEventListener('error', function(e){ boot('Error: ' + (e && e.message ? e.message : 'unknown')); });
+var STARTED=false;
+window.addEventListener('error', function(e){
+  if(STARTED) return;   /* app is up; a later async failure is not a boot failure */
+  boot('Error: ' + (e && e.message ? e.message : 'unknown'));
+});
 try{
 
 /* ====================================================================
    DATA. Edit here when a new issue starts, or use Issue settings on
    the Today page, which is easier and saves itself.
    ==================================================================== */
+
+/* ====================================================================
+   LIVE SYNC. Paste the Firebase config object here and the flat plan,
+   the correction list, the week and the issue settings become shared
+   between everyone with the link, updating in about a second.
+   Leave it null and the page behaves exactly as it does now: everything
+   local to each browser. The proof checklist is NEVER shared, on
+   purpose: three people running the same checks independently catches
+   more than one person running them once.
+   ==================================================================== */
+var FB = null;
+/* var FB = {
+     apiKey: "...",
+     authDomain: "....firebaseapp.com",
+     databaseURL: "https://....firebasedatabase.app",
+     projectId: "...",
+     appId: "..."
+   }; */
 
 var SEED_WEEK = [
   {d:'2026-12-07', l:'Mon 12/7', t:'Day 1', items:[
@@ -1398,7 +1435,7 @@ function navBadges(corrOpen, ckLeft, pgLeft){
 var weekEdit=false;
 function rich(s){ return esc(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>'); }
 function autosize(ta){ ta.style.height='auto'; ta.style.height=(ta.scrollHeight+2)+'px'; }
-function weekSave(){ save(); renderToday(); }
+function weekSave(){ save(); push('week', S.week||[]); renderToday(); }
 
 function renderWeek(){
   var d=$('days'); d.innerHTML='';
@@ -1478,7 +1515,7 @@ function renderCarried(){
   (S.carried||[]).forEach(function(c, i){
     var row=el('div','trow');
     var ta=el('textarea','inp task'); ta.value=c; ta.rows=1;
-    ta.addEventListener('input', function(){ S.carried[i]=ta.value; autosize(ta); save(); });
+    ta.addEventListener('input', function(){ S.carried[i]=ta.value; autosize(ta); save(); push('carried', S.carried); });
     var x=el('button','xbtn','\u00d7'); x.type='button';
     x.addEventListener('click', function(){ S.carried.splice(i,1); save(); renderCarried(); });
     row.appendChild(ta); row.appendChild(x); box.appendChild(row);
@@ -1574,7 +1611,7 @@ function openDetail(p){
 function setFP(p,patch,quiet){
   var rec=S.fp[p]||{s:0,o:'—',n:''};
   for(var k in patch){ if(patch.hasOwnProperty(k)) rec[k]=patch[k]; }
-  S.fp[p]=rec; save(); renderFP(); renderToday();
+  S.fp[p]=rec; save(); push('fp/'+p, rec); renderFP(); renderToday();
   if(!quiet) openDetail(p);
 }
 
@@ -1606,7 +1643,7 @@ function renderCorr(){
     sorted.forEach(function(c,i){
       var row=el('div','corr'+(c.done?' done':''));
       var cb=el('input'); cb.type='checkbox'; cb.checked=!!c.done;
-      cb.addEventListener('change', function(){ c.done=cb.checked; save(); renderCorr(); renderToday(); });
+      cb.addEventListener('change', function(){ c.done=cb.checked; save(); push('corr/'+c.id+'/done', cb.checked); renderCorr(); renderToday(); });
       row.appendChild(cb);
       row.appendChild(el('span','num',(i+1)+'.'));
       var bd=el('div','bd','<div class="meta">'+
@@ -1616,7 +1653,7 @@ function renderCorr(){
       row.appendChild(bd);
       var x=el('button','xbtn','×'); x.type='button'; x.title='Remove';
       x.addEventListener('click', function(){
-        S.corr=S.corr.filter(function(o){ return o.id!==c.id; }); save(); renderCorr(); renderToday();
+        S.corr=S.corr.filter(function(o){ return o.id!==c.id; }); save(); push('corr/'+c.id, null); renderCorr(); renderToday();
       });
       row.appendChild(x);
       l.appendChild(row);
@@ -1645,7 +1682,8 @@ function corrText(openOnly){
 function addCorr(){
   var t=$('cText').value.trim();
   if(!t){ $('cText').focus(); return; }
-  S.corr.push({id:S.seq++, page:parseInt($('cPage').value,10)||0, sev:$('cSev').value, text:t, done:false});
+  var nc={id:S.seq++, page:parseInt($('cPage').value,10)||0, sev:$('cSev').value, text:t, done:false};
+  S.corr.push(nc); push('corr/'+nc.id, {page:nc.page,sev:nc.sev,text:nc.text,done:false});
   $('cText').value=''; $('cText').focus();
   save(); renderCorr(); renderToday();
 }
@@ -1770,12 +1808,12 @@ renderToday();
 go(location.hash.slice(1)||'today');
 
 /* issue settings */
-$('setTitle').addEventListener('input', function(){ S.title=this.value; save(); renderToday(); });
-$('setShip').addEventListener('change', function(){ S.ship=this.value; save(); renderToday(); });
-$('setFreeze').addEventListener('change', function(){ S.freeze=this.value; save(); renderToday(); });
+$('setTitle').addEventListener('input', function(){ S.title=this.value; save(); push('settings/title', S.title); renderToday(); });
+$('setShip').addEventListener('change', function(){ S.ship=this.value; save(); push('settings/ship', S.ship); renderToday(); });
+$('setFreeze').addEventListener('change', function(){ S.freeze=this.value; save(); push('settings/freeze', S.freeze); renderToday(); });
 $('setPages').addEventListener('change', function(){
   var n=parseInt(this.value,10)||24; S.pages=Math.max(4,Math.min(96,n)); this.value=S.pages;
-  save(); renderFP(); renderToday();
+  save(); push('settings/pages', S.pages); renderFP(); renderToday();
 });
 $('btnExport').addEventListener('click', function(){ copyText(JSON.stringify(S), 'Everything copied. Paste it to a colleague or into a note.'); });
 $('btnImportOpen').addEventListener('click', function(){ $('importBox').classList.remove('hide'); $('importTxt').focus(); });
@@ -1786,19 +1824,19 @@ $('btnImportGo').addEventListener('click', function(){
     if(!o || typeof o!=='object') throw 0;
     for(var k in S){ if(o.hasOwnProperty(k)) S[k]=o[k]; }
     save(); $('importBox').classList.add('hide'); $('importTxt').value='';
-    renderFP(); renderChecks(); renderCorr(); renderToday(); renderEmails(); renderWeek(); renderCarried();
+    pushShared(); renderFP(); renderChecks(); renderCorr(); renderToday(); renderEmails(); renderWeek(); renderCarried();
     toast('Loaded');
   }catch(e){ toast('That does not look like desk data'); }
 });
 $('btnSeed').addEventListener('click', function(){
-  applySeed(); save(); renderFP(); renderCorr(); renderToday(); renderWeek(); renderCarried();
+  applySeed(); save(); pushShared(); renderFP(); renderCorr(); renderToday(); renderWeek(); renderCarried();
   toast('Volume III week, flat plan and 80 proof items loaded');
 });
 $('btnNewIssue').addEventListener('click', function(){
   if(this.getAttribute('data-arm')){
     S.fp={}; S.checks={}; S.corr=[]; S.seq=1; S.round='1';
     S.week=weekFromShip()||[]; S.carried=[];
-    save(); renderFP(); renderChecks(); renderCorr(); renderToday(); renderWeek(); renderCarried();
+    save(); pushShared(); renderFP(); renderChecks(); renderCorr(); renderToday(); renderWeek(); renderCarried();
     this.removeAttribute('data-arm'); this.textContent='Reset for a new issue'; this.classList.remove('pri');
     toast('Flat plan, checklist and corrections cleared');
   } else {
@@ -1846,18 +1884,20 @@ $('cPage').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preve
 $('cCopy').addEventListener('click', function(){ var t=corrText(false); t?copyText(t,'List copied, ready to paste into email'):toast('Nothing on the list yet'); });
 $('cCopyOpen').addEventListener('click', function(){ var t=corrText(true); t?copyText(t,'Open items copied'):toast('Nothing open'); });
 $('cClearDone').addEventListener('click', function(){
-  var n=S.corr.length; S.corr=S.corr.filter(function(c){ return !c.done; });
-  save(); renderCorr(); renderToday(); toast((n-S.corr.length)+' cleared');
+  var n=S.corr.length, gone=S.corr.filter(function(c){ return c.done; });
+  S.corr=S.corr.filter(function(c){ return !c.done; });
+  save(); gone.forEach(function(c){ push('corr/'+c.id, null); });
+  renderCorr(); renderToday(); toast((n-S.corr.length)+' cleared');
 });
 $('cClearAll').addEventListener('click', function(){
-  if(this.getAttribute('data-arm')){ S.corr=[]; save(); renderCorr(); renderToday();
+  if(this.getAttribute('data-arm')){ S.corr=[]; save(); push('corr', null); renderCorr(); renderToday();
     this.removeAttribute('data-arm'); this.textContent='Clear all'; toast('List cleared'); }
   else { this.setAttribute('data-arm','1'); this.textContent='Press again to clear all';
     var b=this; setTimeout(function(){ b.removeAttribute('data-arm'); b.textContent='Clear all'; },4000); }
 });
 
 /* checklist */
-$('ckRound').addEventListener('change', function(){ S.round=this.value; save(); renderToday(); });
+$('ckRound').addEventListener('change', function(){ S.round=this.value; save(); push('settings/round', S.round); renderToday(); });
 $('ckReset').addEventListener('click', function(){
   S.checks={}; save(); renderChecks(); renderToday(); toast('Cleared for a new round');
 });
@@ -1897,9 +1937,107 @@ $('designFind').addEventListener('input', function(){
 });
 
 /* started cleanly: take the fallback panel away */
+STARTED=true;
 $('boot').classList.add('hide');
 var bn=document.querySelector('.sidenote');
 if(bn){ var bd=el('div','build','build '+BUILD); bn.parentNode.appendChild(bd); }
+
+
+
+/* ==================== live sync ====================
+   Writes go to the smallest path that changed, so two people editing
+   different pages or different corrections never overwrite each other.
+   Only a whole-array field (week, carried) is written entire. */
+var SY = { on:false, db:null, applying:false, ready:false };
+
+function syncStatus(txt, live){
+  var c=$('syncChip'); if(!c) return;
+  c.classList.remove('hide');
+  c.className = 'chip' + (live ? ' live' : '');
+  $('syncChipT').textContent = txt;
+}
+function corrToObj(){
+  var o={}; (S.corr||[]).forEach(function(c){ o[String(c.id)]={page:c.page||0,sev:c.sev||'note',text:c.text||'',done:!!c.done}; });
+  return o;
+}
+function objToCorr(o){
+  var out=[]; for(var k in o){ if(o.hasOwnProperty(k)){ var v=o[k]||{};
+    out.push({id:parseInt(k,10)||0, page:v.page||0, sev:v.sev||'note', text:v.text||'', done:!!v.done}); } }
+  out.sort(function(a,b){ return (a.page||999)-(b.page||999) || a.id-b.id; });
+  return out;
+}
+function push(path, val){
+  if(!SY.on || SY.applying || !SY.ready) return;
+  try{
+    if(val===null) SY.db.ref('desk/'+path).remove();
+    else SY.db.ref('desk/'+path).set(val);
+  }catch(e){}
+}
+function pushShared(){
+  if(!SY.on || SY.applying || !SY.ready) return;
+  try{
+    SY.db.ref('desk').update({
+      settings:{title:S.title,ship:S.ship,freeze:S.freeze,pages:S.pages,round:S.round},
+      week:S.week||[], carried:S.carried||[], fp:S.fp||{}, corr:corrToObj()
+    });
+  }catch(e){}
+}
+function applyRemote(d){
+  SY.applying=true;
+  try{
+    if(d.settings){
+      var s=d.settings;
+      if(s.title!=null) S.title=s.title;
+      if(s.ship!=null) S.ship=s.ship;
+      if(s.freeze!=null) S.freeze=s.freeze;
+      if(s.pages!=null) S.pages=s.pages;
+      if(s.round!=null) S.round=s.round;
+    }
+    if(d.fp) S.fp=d.fp;
+    if(d.corr) S.corr=objToCorr(d.corr);
+    if(d.week) S.week=d.week;
+    if(d.carried) S.carried=d.carried;
+    save();
+    renderFP(); renderCorr(); renderChecks(); renderWeek(); renderCarried(); renderToday();
+  }catch(e){}
+  SY.applying=false;
+}
+function loadScript(src){
+  return new Promise(function(res,rej){
+    var s=document.createElement('script'); s.src=src; s.async=false;
+    s.onload=res; s.onerror=function(){ rej(new Error('blocked: '+src)); };
+    document.head.appendChild(s);
+  });
+}
+function startSync(){
+  if(!FB){ syncStatus('This browser only', false); return; }
+  syncStatus('Connecting', false);
+  var base='https://www.gstatic.com/firebasejs/10.12.2/';
+  loadScript(base+'firebase-app-compat.js')
+    .then(function(){ return loadScript(base+'firebase-auth-compat.js'); })
+    .then(function(){ return loadScript(base+'firebase-database-compat.js'); })
+    .then(function(){
+      firebase.initializeApp(FB);
+      return firebase.auth().signInAnonymously();
+    })
+    .then(function(){
+      SY.db=firebase.database(); SY.on=true;
+      SY.db.ref('.info/connected').on('value', function(s){
+        syncStatus(s.val() ? 'Live, shared' : 'Offline, will catch up', !!s.val());
+      });
+      SY.db.ref('desk').on('value', function(snap){
+        var d=snap.val();
+        if(!d || !d.corr){ SY.ready=true; pushShared(); return; }  /* empty: seed it */
+        SY.ready=true; applyRemote(d);
+      });
+    })
+    .catch(function(err){
+      SY.on=false;
+      syncStatus('This browser only', false);
+      var c=$('syncChip'); if(c) c.title='Sync unavailable: '+(err&&err.message?err.message:'unknown');
+    });
+}
+setTimeout(startSync, 50);
 
 /* keep the clock honest if the tab is left open overnight */
 setInterval(renderToday, 10*60*1000);

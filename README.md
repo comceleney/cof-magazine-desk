@@ -87,6 +87,49 @@ Nothing about the week lives in the HTML any more. `SEED_WEEK` and
 `SEED_CARRIED` near the top of the `<script>` are only the starting data for a
 browser that has never opened the page.
 
+## Live sync
+
+Off by default. `FB` at the top of the `<script>` is `null`, and the page is
+local to each browser.
+
+To turn it on, paste a Firebase web config into `FB`. The flat plan, the
+correction list, the week and the issue settings then become shared between
+everyone with the link, updating in about a second. Writes go to the smallest
+path that changed (`desk/fp/6`, `desk/corr/41/done`), so two people working
+different pages never overwrite each other.
+
+**The proof checklist is never shared, in either mode.** Three people running
+the same checks independently catches more than one person running them once,
+and a shared checklist quietly becomes one person's checklist.
+
+Setup, about ten minutes:
+
+1. console.firebase.google.com, Add project. Skip Analytics.
+2. Build, Realtime Database, Create database. Pick a US region. Start in
+   **locked mode**.
+3. Rules tab, replace with:
+
+   ```json
+   { "rules": { "desk": { ".read": "auth != null", ".write": "auth != null" } } }
+   ```
+
+4. Build, Authentication, Get started, Sign-in method, enable **Anonymous**.
+5. Project settings, General, Your apps, Web (`</>`), register the app, copy
+   the `firebaseConfig` object.
+6. Paste it into `FB` and push.
+
+The SDK loads from `gstatic.com` only when `FB` is set, so with sync off there
+are still no network requests at all.
+
+**What this is not.** Anyone who can open the page gets an anonymous sign-in,
+so anyone with the URL can read and write the shared data. The rules stop
+drive-by scanners, not a person with the link. That is the same exposure the
+page itself already has, and the data is production status rather than anything
+confidential, but it is a real decision and not a technical oversight.
+
+If the Firebase CDN is blocked on the network, the page falls back to local
+mode and the chip says so. Nothing breaks.
+
 ## State and handoff
 
 Everything you tick, type or set lives in `localStorage` under the single key
