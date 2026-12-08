@@ -361,6 +361,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
   <span class="brand">Production Desk</span>
   <span class="iss" id="topIss">Catholic Agent &amp; Advisor, Vol. III</span>
   <span class="sp"></span>
+  <button class="btn small hide" id="installBtn" type="button">Install</button>
   <span class="chip hot" id="topChip"><span class="dot"></span><span id="topChipT">&nbsp;</span></span>
 </header>
 
@@ -397,6 +398,18 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
     <div class="open" id="carriedWrap">
       <h3>Carried over from the last proof</h3>
       <div id="carried"></div>
+    </div>
+
+    <h2>Put it on your desktop</h2>
+    <div class="card pad">
+      <p style="margin-bottom:10px">It installs as an app: its own window and icon, no browser chrome, and it keeps working with no connection. Everything it needs is in the page itself.</p>
+      <ul class="plain" style="margin-bottom:4px">
+        <li><b>Chrome or Edge, Windows or Mac.</b> An <b>Install</b> button appears in the address bar, or use the three-dot menu, Cast Save and Share, Install page as app.</li>
+        <li><b>iPhone or iPad.</b> Safari, Share, Add to Home Screen.</li>
+        <li><b>Android.</b> Chrome, three-dot menu, Add to Home screen.</li>
+        <li><b>Safari on Mac.</b> File, Add to Dock.</li>
+      </ul>
+      <p class="note">Installing does not copy your data to anyone else. Each install keeps its own flat plan, checklist and corrections, same as each browser does.</p>
     </div>
 
     <h2>Issue settings</h2>
@@ -1844,6 +1857,36 @@ $('designFind').addEventListener('input', function(){
 
 /* keep the clock honest if the tab is left open overnight */
 setInterval(renderToday, 10*60*1000);
+
+/* ---- installable app ----
+   The service worker is what makes Chrome offer the one-click Install button
+   rather than burying it in a menu, and it is what makes the page work with
+   no connection. It is network-first, so a deploy still lands immediately. */
+try{
+  if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
+}catch(e){}
+
+var installEvt=null, iBtn=$('installBtn');
+function standalone(){
+  try{ return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone===true; }
+  catch(e){ return false; }
+}
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault(); installEvt=e;
+  if(!standalone()) iBtn.classList.remove('hide');
+});
+iBtn.addEventListener('click', function(){
+  if(!installEvt){ toast('Use your browser menu: Install page as app'); return; }
+  installEvt.prompt();
+  installEvt.userChoice.then(function(){ installEvt=null; iBtn.classList.add('hide'); });
+});
+window.addEventListener('appinstalled', function(){
+  iBtn.classList.add('hide'); toast('Installed. Open it from your dock or Start menu.');
+});
 })();
 </script>
 </body>

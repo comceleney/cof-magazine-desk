@@ -125,6 +125,30 @@ on a public page. They are in the same internal document.
 If the repo is ever made private, or the page moves to SharePoint, the contact
 details can be added. The credentials still should not be.
 
+## Installing it as an app
+
+The page is a PWA. `site.webmanifest` plus `sw.js` make Chromium browsers
+surface a one-click **Install** button, and the page itself shows an Install
+button in its top bar when the browser offers one.
+
+- **Chrome or Edge, Windows or Mac.** Install button in the address bar, or
+  three-dot menu, Cast Save and Share, Install page as app.
+- **iPhone or iPad.** Safari, Share, Add to Home Screen.
+- **Android.** Chrome, three-dot menu, Add to Home screen.
+- **Safari on Mac.** File, Add to Dock.
+
+Chrome dropped the service-worker requirement for installing from the menu
+(v108 mobile, v112 desktop), but still wants a fetch handler before it offers
+the prompt, which is most of why `sw.js` exists.
+
+The other reason is offline. The worker is **network-first with a cache
+fallback**, so a deploy lands on the next load when there is a connection, and
+the whole app still opens with none. Everything it needs is inside
+`index.html`, fonts included, so there is nothing else to fetch.
+
+Bump the `V` constant at the top of `sw.js` if you ever need to force every
+installed copy to discard its cache.
+
 ## Hosting
 
 The page is static, so anything that serves a file will host it.
