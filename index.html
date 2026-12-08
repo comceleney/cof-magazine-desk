@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Magazine Production Desk</title>
+<meta name="claude:search" content="An internal working hub for the three people who produce two print magazines at a Catholic fraternal benefit society: the editor and two graphic designers. It holds a backward schedule calculator that works every deadline out from an in-home date, a house style sheet, a standing pre-press proof checklist with checkboxes, the photography workflow, production specs and the standard request emails. It is a production handbook or editorial operations page for a small print team.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&family=Archivo:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: sticky section nav at left, long scrolling reference at right. */
+:root{
+  --paper:#fbfaf8; --card:#ffffff; --ink:#1a1a18; --ink2:#4b473f; --muted:#857f74;
+  --rule:#ddd8ce; --hair:#eceae4;
+  --navy:#19608f; --brick:#b1472a; --gold:#9a7324; --green:#2f7355;
+  --disp:"Newsreader",Georgia,serif; --ui:"Archivo","Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#131312; --card:#1c1b19; --ink:#ece8e0; --ink2:#bdb7aa; --muted:#8d8678;
+  --rule:#35322c; --hair:#2a2823;
+  --navy:#57a0cf; --brick:#d87a53; --gold:#cba44f; --green:#5aa883; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --paper:#131312; --card:#1c1b19; --ink:#ece8e0; --ink2:#bdb7aa; --muted:#8d8678;
+  --rule:#35322c; --hair:#2a2823;
+  --navy:#57a0cf; --brick:#d87a53; --gold:#cba44f; --green:#5aa883; color-scheme:dark;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.55}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.shell{max-width:1240px;margin:0 auto;padding:0 18px 80px;display:grid;grid-template-columns:200px 1fr;gap:38px;align-items:start}
+@media(max-width:900px){.shell{grid-template-columns:1fr;gap:0}}
+.mast{grid-column:1/-1;border-bottom:2px solid var(--ink);padding:28px 0 16px;margin-bottom:26px}
+.kick{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(28px,5vw,40px);line-height:1.04;letter-spacing:-.018em;text-wrap:balance}
+.mast p{color:var(--ink2);margin-top:10px;max-width:70ch}
+nav{position:sticky;top:18px}
+@media(max-width:900px){nav{position:static;margin-bottom:26px;border-bottom:1px solid var(--rule);padding-bottom:14px}}
+nav ol{list-style:none;counter-reset:n}
+nav a{display:block;padding:6px 0;font-size:13.5px;color:var(--ink2);text-decoration:none;border-bottom:1px solid var(--hair)}
+nav a:hover{color:var(--navy)}
+nav a:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+@media(max-width:900px){nav ol{display:flex;flex-wrap:wrap;gap:0 16px}nav a{border:0;padding:4px 0}}
+main{min-width:0}
+section{margin-bottom:46px;scroll-margin-top:18px}
+h2{font-family:var(--disp);font-weight:700;font-size:26px;letter-spacing:-.015em;padding-bottom:8px;border-bottom:1px solid var(--ink);margin-bottom:16px;text-wrap:balance}
+h3{font-size:15px;font-weight:700;color:var(--navy);margin:22px 0 8px}
+p{margin-bottom:12px;max-width:72ch}
+.lede{color:var(--ink2);max-width:72ch}
+ul.plain{list-style:none;max-width:76ch}
+ul.plain li{padding:7px 0 7px 16px;border-bottom:1px solid var(--hair);position:relative;font-size:14px}
+ul.plain li::before{content:"";position:absolute;left:0;top:14px;width:5px;height:5px;background:var(--navy)}
+ul.plain li:last-child{border-bottom:0}
+b{font-weight:600}
+.note{font-size:13px;color:var(--muted);font-style:italic;max-width:72ch;margin-top:10px}
+.fill{background:var(--hair);padding:1px 6px;font-weight:600;color:var(--ink2);font-style:normal}
+
+/* live status band */
+.band{grid-column:1/-1;background:var(--navy);color:#fff;padding:14px 18px;margin:-10px 0 26px;
+  display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline}
+.band .bk{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.72;flex:none;width:100%}
+.band .bb{font-family:var(--disp);font-weight:700;font-size:clamp(19px,3.2vw,25px);letter-spacing:-.012em}
+.band .bc{font-size:13.5px;opacity:.92;font-weight:500}
+.band .bf{font-size:12.5px;opacity:.85;width:100%;border-top:1px solid rgba(255,255,255,.25);padding-top:9px;margin-top:3px}
+</style>
+
+<div class="shell">
+
+<header class="mast">
+  <p class="kick">Catholic Order of Foresters &middot; Marketing</p>
+  <h1>Magazine Production Desk</h1>
+  <p>How <i>Catholic Forester</i> and <i>Catholic Agent &amp; Advisor</i> get made. Connor McEleney, Amanda Martin, Jakeel Johnson. Everything on this page exists because something went wrong once.</p>
+</header>
+
+<div class="band" id="band">
+  <span class="bk">Live &middot; <i>Catholic Agent &amp; Advisor</i> Vol. III</span>
+  <span class="bb" id="bandMain">Press-ready files to the printer Friday, December 11</span>
+  <span class="bc" id="bandCount"></span>
+  <span class="bf">Copy freezes at close of business Wednesday, December 9. After that: factual errors, compliance problems, names and numbers. No new art, no rewrites, no reordering.</span>
+</div>
+
+<nav aria-label="Sections">
+  <ol>
+    <li><a href="#week">1. This week</a></li>
+    <li><a href="#schedule">2. The schedule</a></li>
+    <li><a href="#style">3. House style</a></li>
+    <li><a href="#proof">4. Proof checklist</a></li>
+    <li><a href="#photo">5. Photography</a></li>
+    <li><a href="#specs">6. Specs</a></li>
+    <li><a href="#roles">7. Who does what</a></li>
+    <li><a href="#templates">8. Standard emails</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<style>
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-bottom:8px;align-items:start}
+.day{background:var(--card);border:1px solid var(--rule);border-top:3px solid var(--rule);padding:14px 16px 16px;min-width:0}
+.day.now{border-top-color:var(--brick);box-shadow:0 0 0 1px var(--brick) inset}
+.day.past{opacity:.52}
+.day .dh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid var(--hair);padding-bottom:8px;margin-bottom:10px}
+.day .dd{font-family:var(--disp);font-weight:700;font-size:18px;letter-spacing:-.01em}
+.day .dt{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);flex:none}
+.day.now .dt{color:var(--brick)}
+.day ul{list-style:none;font-size:13.5px}
+.day li{padding:5px 0 5px 15px;position:relative;color:var(--ink2);border-bottom:1px solid var(--hair)}
+.day li:last-child{border-bottom:0}
+.day li::before{content:"";position:absolute;left:0;top:12px;width:4px;height:4px;background:var(--navy)}
+.day li b{color:var(--ink);font-weight:600}
+.open{background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--brick);padding:4px 17px 12px;margin:20px 0 0}
+.open h3{color:var(--brick);border-bottom:1px solid var(--hair);padding-bottom:8px}
+</style>
+<section id="week">
+  <h2>1. This week</h2>
+  <p class="lede">Volume III ships Friday, December 11. Four working days, a third proof to get out and back, and a short list of things that have already survived two correction rounds. The plan below assumes Friday is the day press-ready files leave the building, not the day the issue lands.</p>
+
+  <div class="days">
+
+    <div class="day" data-date="2026-12-07">
+      <div class="dh"><span class="dd">Mon 12/7</span><span class="dt">Day 1</span></div>
+      <ul>
+        <li>Second proof read and marked. Twenty criticals logged on the edit board.</li>
+        <li>Edit board sent to Amanda and Jakeel.</li>
+      </ul>
+    </div>
+
+    <div class="day" data-date="2026-12-08">
+      <div class="dh"><span class="dd">Tue 12/8</span><span class="dt">Day 2</span></div>
+      <ul>
+        <li><b>Connor:</b> settle the three attribution lines. Confirm with Tim Powers and Matt Korienek whether those two pieces were actually reported. If nobody was interviewed, the lines come out today.</li>
+        <li><b>Connor:</b> walk the twenty criticals with Amanda and Jakeel on a call, in page order, not over email.</li>
+        <li><b>Design:</b> contents, folios and the edition line first. Those are the errors a reader sees without reading.</li>
+        <li><b>Design:</b> decide on the three unused graphics. Placed or cut, in writing, today.</li>
+      </ul>
+    </div>
+
+    <div class="day" data-date="2026-12-09">
+      <div class="dh"><span class="dd">Wed 12/9</span><span class="dt">Freeze</span></div>
+      <ul>
+        <li><b>Design:</b> all twenty criticals cleared. Correction list returned initialled.</li>
+        <li><b>Design:</b> pull quotes set on any page running short.</li>
+        <li><b>Connor:</b> compliance sign-off on every sentence whose wording changed since the last pass. Changed wording means no sign-off.</li>
+        <li><b>Connor:</b> contents rebuilt against the actual folios, line by line.</li>
+        <li><b>Copy freezes at close of business.</b> Anything that is not an error waits for Volume IV.</li>
+      </ul>
+    </div>
+
+    <div class="day" data-date="2026-12-10">
+      <div class="dh"><span class="dd">Thu 12/10</span><span class="dt">Third proof</span></div>
+      <ul>
+        <li><b>Design:</b> third proof out by midday.</li>
+        <li><b>Connor:</b> re-check only the ticked items. Do not re-read the book for style.</li>
+        <li>Whole book read start to finish on paper by someone who has not been editing it. Section 4, last group.</li>
+        <li>Final corrections back to design by end of day. Friday is not an editing day.</li>
+      </ul>
+    </div>
+
+    <div class="day" data-date="2026-12-11">
+      <div class="dh"><span class="dd">Fri 12/11</span><span class="dt">Ship</span></div>
+      <ul>
+        <li>Morning: last corrections in, preflight clean, cover and masthead edition line read one more time.</li>
+        <li>Press-ready PDF/X-1a to the printer.</li>
+        <li>Mail file and quantity confirmed with distribution.</li>
+        <li>Archive the final file, the approved proof and every release in one folder before anyone leaves.</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="open">
+    <h3>Carried over from the second proof</h3>
+    <ul class="plain">
+      <li><b>Three attribution lines</b> that have survived two rounds. They claim reporting; nobody has confirmed the reporting happened. Unresolved by Wednesday, they come out. A line that overstates how a piece was reported is the one error in this book that cannot be fixed after it mails.</li>
+      <li><b>Three of four graphics unplaced.</b> Each one was drawn to replace a stock photo that means nothing. Place them or cut them, but decide.</li>
+      <li><b>Eighteen pull quotes unused.</b> They exist for exactly the pages that run short. Any page with a hole should take one before anything is bought or invented.</li>
+    </ul>
+    <p class="note">These three are the whole reason this section exists. Everything else on the twenty-critical list is a normal correction.</p>
+  </div>
+</section>
+
+<style>
+.calc{background:var(--card);border:1px solid var(--rule);padding:18px;margin-bottom:18px}
+.frow{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:5px}
+.fld label{font-size:12px;font-weight:600;color:var(--ink2)}
+.fld input{font-family:var(--ui);font-size:15px;padding:8px 10px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);width:180px}
+.fld input:focus-visible{outline:2px solid var(--navy);outline-offset:1px}
+.fld.small input{width:92px}
+table.sched{width:100%;border-collapse:collapse;margin-top:18px;font-size:14px}
+table.sched th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+  border-bottom:1px solid var(--rule);padding:7px 10px 7px 0}
+table.sched td{padding:9px 10px 9px 0;border-bottom:1px solid var(--hair);vertical-align:top}
+table.sched td.d{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;width:130px}
+table.sched td.o{white-space:nowrap;color:var(--muted);font-size:13px;width:90px;text-align:right;padding-right:0}
+table.sched tr.key td{background:var(--hair)}
+table.sched tr.key td.d{color:var(--brick)}
+.wrapx{overflow-x:auto}
+</style>
+<section id="schedule">
+  <h2>2. The schedule</h2>
+  <p class="lede">This is for Volume IV and for the next <i>Catholic Forester</i>. Enter the date the issue should land in mailboxes and everything else works backward in business days. Volume III was planned on five weeks from kickoff to in-home, which is how we got to a four-day edit week; this runs about eleven.</p>
+
+  <div class="calc">
+    <div class="frow">
+      <div class="fld">
+        <label for="inhome">In-home date</label>
+        <input type="date" id="inhome" value="2027-05-14">
+      </div>
+      <div class="fld small">
+        <label for="lead">Printer days</label>
+        <input type="number" id="lead" value="15" min="1" max="60">
+      </div>
+      <div class="fld small">
+        <label for="rounds">Proof rounds</label>
+        <input type="number" id="rounds" value="3" min="1" max="5">
+      </div>
+    </div>
+    <p class="note">Printer days are business days from files delivered to mail drop. Confirm the real number with <span class="fill">printer rep</span> once and this page is accurate forever.</p>
+  </div>
+
+  <div class="wrapx">
+    <table class="sched">
+      <thead><tr><th>Date</th><th>Milestone</th><th>Owner</th><th></th></tr></thead>
+      <tbody id="schedbody"></tbody>
+    </table>
+  </div>
+  <p class="note">Business days only; holidays are not deducted. Check the calendar around Thanksgiving, Christmas and Holy Week before committing to a date.</p>
+</section>
+
+<style>
+.rule-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.rulecard{background:var(--card);border:1px solid var(--rule);padding:15px 17px}
+.rulecard h3{margin-top:0}
+.ex{font-size:13px;margin-top:8px;padding-left:12px;border-left:2px solid var(--hair)}
+.ex .no{color:var(--brick)} .ex .yes{color:var(--green)}
+.ex div{margin-bottom:3px}
+</style>
+<section id="style">
+  <h2>3. House style</h2>
+  <p class="lede">Every rule below is here because it broke in a proof. Settle it once and stop re-deciding it under deadline.</p>
+
+  <div class="rule-grid">
+
+    <div class="rulecard">
+      <h3>The organization's name</h3>
+      <p>Catholic Order of Foresters on first reference in any article. COF after that.</p>
+      <div class="ex">
+        <div><span class="no">Never:</span> &ldquo;Foresters gets his first look.&rdquo;</div>
+        <div><span class="yes">Always:</span> &ldquo;COF gets his first look.&rdquo;</div>
+      </div>
+      <p class="note">Foresters Financial is a far larger company with a near-identical name. Using the short form in our own magazine trains the field to use it everywhere else.</p>
+    </div>
+
+    <div class="rulecard">
+      <h3>Product names</h3>
+      <p>Spell out on first reference with the abbreviation in parentheses. Abbreviation on every reference after.</p>
+      <div class="ex">
+        <div><span class="yes">First:</span> Flexible Premium Life (FPL)</div>
+        <div><span class="yes">After:</span> FPL</div>
+        <div><span class="no">Never:</span> Flexible Premium Life (Flexible Premium Life)</div>
+      </div>
+      <p class="note">Set the rule before design, not after. A find-and-replace run late is how the second proof broke.</p>
+    </div>
+
+    <div class="rulecard">
+      <h3>Quotations</h3>
+      <p>Never change a word inside quotation marks. No global find-and-replace may run through quoted speech.</p>
+      <p>Trim with an ellipsis or not at all. Cover quotes are quotations too.</p>
+      <div class="ex">
+        <div><span class="no">Never:</span> expanding an abbreviation a source actually said.</div>
+      </div>
+    </div>
+
+    <div class="rulecard">
+      <h3>Numbers</h3>
+      <p>One style per sentence. Numerals with a percent sign in charts and data copy; spell out under ten in running prose.</p>
+      <div class="ex">
+        <div><span class="no">Never:</span> &ldquo;three in 10 &hellip; roughly half &hellip; about 44%&rdquo;</div>
+        <div><span class="yes">Pick one:</span> &ldquo;30% &hellip; 51% &hellip; 44%&rdquo;</div>
+      </div>
+      <p>Dollars spelled out in prose ($17.5 billion), abbreviated only inside charts ($17.5B).</p>
+    </div>
+
+    <div class="rulecard">
+      <h3>People and credentials</h3>
+      <p>Full name and title on first reference, surname after. One form per person across the whole issue, body copy and contact pages alike.</p>
+      <p>Credentials carry no periods: FIC, FLMI, FICF, CLU, ChFC, ASA, MAAA, MA, JD.</p>
+      <div class="ex">
+        <div><span class="no">Never:</span> Matthew T. Korienek, Matt Korienek and Matthew Korienek in one issue.</div>
+      </div>
+    </div>
+
+    <div class="rulecard">
+      <h3>Sourcing</h3>
+      <p>Every article built on outside data carries its own source line at the foot of its last page. The line belongs to the article, so it moves when the article moves.</p>
+      <p><b>Never claim reporting that did not happen.</b> No &ldquo;we see at the office&rdquo; or &ldquo;advisors tell us&rdquo; unless someone was interviewed and can be named.</p>
+    </div>
+
+    <div class="rulecard">
+      <h3>Headlines, decks and contents</h3>
+      <p>Title case for headlines, sentence case for decks. A deck may never contradict its article.</p>
+      <p>Contents titles match page headlines word for word. Retitle an article and the contents changes in the same pass.</p>
+    </div>
+
+    <div class="rulecard">
+      <h3>Typography</h3>
+      <ul class="plain">
+        <li>Drop caps: navy, the same on every feature.</li>
+        <li>Headlines: navy.</li>
+        <li>Bylines: &ldquo;By Connor McEleney&rdquo;, capital B, every time.</li>
+        <li>Typographer&rsquo;s quotes and apostrophes everywhere, covers included.</li>
+        <li>Real small caps, never scaled capitals.</li>
+        <li>One sans family across the whole book.</li>
+      </ul>
+    </div>
+
+    <div class="rulecard">
+      <h3>Edition line</h3>
+      <p>The cover date, all interior folios, the masthead line and the copyright notice say the same thing. That is twenty-five surfaces in a 24-page book.</p>
+      <p>One volume scheme. If the cover says VOL. III the masthead does not say VOLUME 3 | NUMBER 1.</p>
+    </div>
+
+    <div class="rulecard">
+      <h3>Compliance</h3>
+      <p>Any sentence stating a dollar figure, a tax treatment, a rate class or a product benefit goes to compliance before it goes to design.</p>
+      <p>Advertiser copy runs as submitted; disclosures are the advertiser&rsquo;s to supply and must sit inside the trim.</p>
+    </div>
+
+  </div>
+</section>
+
+<style>
+.check{background:var(--card);border:1px solid var(--rule);padding:4px 17px 10px;margin-bottom:14px}
+.check h3{border-bottom:1px solid var(--hair);padding-bottom:8px}
+.citem{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--hair);font-size:14px}
+.citem:last-child{border-bottom:0}
+.citem input{margin-top:4px;flex:none;accent-color:var(--navy);width:15px;height:15px}
+.citem label{cursor:pointer;min-width:0}
+.citem input:checked + label{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--rule)}
+.reset{font-family:var(--ui);font-size:13px;font-weight:600;color:var(--ink2);background:var(--card);
+  border:1px solid var(--rule);padding:7px 13px;cursor:pointer;margin-top:4px}
+.reset:hover{border-color:var(--brick);color:var(--brick)}
+</style>
+<section id="proof">
+  <h2>4. Proof checklist</h2>
+  <p class="lede">Run every item on every proof, not just the first. Volume III went three rounds with the same errors because corrections were read as prose in an email instead of worked as a list. This week: clear it Thursday on the third proof, and clear the last group Friday morning before files go.</p>
+
+  <div class="check">
+    <h3>Contents and navigation</h3>
+    <div class="citem"><input type="checkbox" id="c1"><label for="c1">Every contents page number checked against the actual folio on that page</label></div>
+    <div class="citem"><input type="checkbox" id="c2"><label for="c2">Every contents title matches the headline on the page word for word</label></div>
+    <div class="citem"><input type="checkbox" id="c3"><label for="c3">Every article and feature page in the book appears in the contents</label></div>
+    <div class="citem"><input type="checkbox" id="c4"><label for="c4">Nothing listed in the contents that is not in the book</label></div>
+    <div class="citem"><input type="checkbox" id="c5"><label for="c5">Every &ldquo;see page&rdquo; reference inside an article points at the right page</label></div>
+  </div>
+
+  <div class="check">
+    <h3>Cover</h3>
+    <div class="citem"><input type="checkbox" id="c6"><label for="c6">Cover date matches every interior folio, the masthead and the copyright line</label></div>
+    <div class="citem"><input type="checkbox" id="c7"><label for="c7">Every page reference on the cover points at the right page</label></div>
+    <div class="citem"><input type="checkbox" id="c8"><label for="c8">Volume and number scheme matches the masthead</label></div>
+    <div class="citem"><input type="checkbox" id="c9"><label for="c9">Any cover quote checked against the transcript, word for word</label></div>
+  </div>
+
+  <div class="check">
+    <h3>Sourcing and accuracy</h3>
+    <div class="citem"><input type="checkbox" id="c10"><label for="c10">Every source line read against its own article, not just its page</label></div>
+    <div class="citem"><input type="checkbox" id="c11"><label for="c11">Every figure number sequential and referenced correctly in the copy</label></div>
+    <div class="citem"><input type="checkbox" id="c12"><label for="c12">Every quotation checked against the recording or transcript</label></div>
+    <div class="citem"><input type="checkbox" id="c13"><label for="c13">No sentence claims reporting that did not happen</label></div>
+    <div class="citem"><input type="checkbox" id="c14"><label for="c14">Every product, tax and dollar claim has compliance sign-off on this wording</label></div>
+    <div class="citem"><input type="checkbox" id="c15"><label for="c15">Every named person has approved the piece they appear in</label></div>
+  </div>
+
+  <div class="check">
+    <h3>Art and production</h3>
+    <div class="citem"><input type="checkbox" id="c16"><label for="c16">No placeholder boxes, no FPO, no greeked text anywhere</label></div>
+    <div class="citem"><input type="checkbox" id="c17"><label for="c17">No unintentionally blank pages</label></div>
+    <div class="citem"><input type="checkbox" id="c18"><label for="c18">Page count divisible by four</label></div>
+    <div class="citem"><input type="checkbox" id="c19"><label for="c19">Every photograph has a credit, and every credit is legible</label></div>
+    <div class="citem"><input type="checkbox" id="c20"><label for="c20">Every identifiable person has a signed release on file</label></div>
+    <div class="citem"><input type="checkbox" id="c21"><label for="c21">No two adjacent pages carry near-identical stock imagery</label></div>
+    <div class="citem"><input type="checkbox" id="c22"><label for="c22">Drop caps, headline color and bylines consistent across all features</label></div>
+    <div class="citem"><input type="checkbox" id="c23"><label for="c23">Advertiser files sit inside the trim with disclosures fully visible</label></div>
+  </div>
+
+  <div class="check">
+    <h3>Before files go</h3>
+    <div class="citem"><input type="checkbox" id="c24"><label for="c24">Preflight clean: CMYK, 300 dpi, fonts embedded, bleed correct</label></div>
+    <div class="citem"><input type="checkbox" id="c25"><label for="c25">Every tracked URL loads and every QR code scans on an actual phone</label></div>
+    <div class="citem"><input type="checkbox" id="c26"><label for="c26">Whole book read start to finish on paper, once, by someone who has not been editing it</label></div>
+    <div class="citem"><input type="checkbox" id="c27"><label for="c27">Mail file and quantity confirmed with distribution</label></div>
+  </div>
+
+  <button class="reset" id="resetBtn" type="button">Clear all for a new round</button>
+  <p class="note">Ticks save in your own browser only. Each of us keeps a separate list, which is the point: three people running the same checks independently catches more than one person running them once.</p>
+</section>
+
+<section id="photo">
+  <h2>5. Photography</h2>
+  <p class="lede">Photography fails every issue for the same reason: it gets planned after the copy instead of alongside it. Three rules fix it.</p>
+
+  <h3>Ask during the interview, not after</h3>
+  <p>Every interview ends with the same sentence, and it goes in the interview guide so it cannot be forgotten:</p>
+  <p style="padding-left:16px;border-left:3px solid var(--rule);font-style:italic;color:var(--ink2)">Last thing. Send me three photos from your phone: you at your desk, your team, and your office or a job site. Nothing posed. I have attached a release; sign it and send it back with the pictures.</p>
+  <p class="note">A modern phone shoots well past the resolution a cover needs, so a real photo from a source beats bought stock on almost every page.</p>
+
+  <h3>Build the shot list with the flat plan</h3>
+  <ul class="plain">
+    <li>Every named person, business, school and place in the issue goes on the list the day the flat plan is set.</li>
+    <li>Named businesses and schools photograph well and their communications offices usually say yes to a story that mentions them.</li>
+    <li>Check our own archive before buying anything: award presentations, court projects, service days, past conferences, cleared scholarship photos.</li>
+    <li>Anything already released for <i>Catholic Forester</i> can run in the agent book with a new caption at no cost.</li>
+  </ul>
+
+  <h3>If we buy stock</h3>
+  <ul class="plain">
+    <li>Turn on the generative-AI exclusion filter. It fails visibly on hands, rosaries and church architecture.</li>
+    <li>Vertical orientation for anything going on a cover; minimum 2,550 &times; 3,300 px at 300 dpi plus bleed.</li>
+    <li>Search &ldquo;roman catholic&rdquo;, not &ldquo;catholic&rdquo;, which surfaces a great deal of Orthodox and Eastern imagery.</li>
+    <li>Skip anything flagged editorial use only. This book carries product pages and recruiting ads.</li>
+    <li>Never run two images of the same concept on facing pages.</li>
+    <li>Unsplash and Pexels are free for commercial use and often cleaner than paid stock at this tier.</li>
+  </ul>
+
+  <h3>When there is no photograph</h3>
+  <p>A service piece with no photographable subject gets a diagram, a data graphic or a pull quote set large. All three carry a page better than a stock photo that means nothing, and a reader can use them.</p>
+</section>
+
+<style>
+.spec{width:100%;border-collapse:collapse;font-size:14px;max-width:760px}
+.spec th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+  border-bottom:1px solid var(--rule);padding:7px 14px 7px 0}
+.spec td{padding:8px 14px 8px 0;border-bottom:1px solid var(--hair);vertical-align:top}
+.spec td:first-child{font-weight:600;width:190px}
+</style>
+<section id="specs">
+  <h2>6. Specs</h2>
+  <p class="lede">Shaded values need confirming once with the printer. After that this table is the answer to every spec question either magazine will ever raise.</p>
+  <div class="wrapx">
+  <table class="spec">
+    <tr><th>Item</th><th>Catholic Agent &amp; Advisor</th><th>Catholic Forester</th></tr>
+    <tr><td>Frequency</td><td>Twice a year</td><td>Quarterly</td></tr>
+    <tr><td>Circulation</td><td><span class="fill">confirm</span></td><td>About 50,000</td></tr>
+    <tr><td>Page count</td><td>24, divisible by four</td><td><span class="fill">confirm</span></td></tr>
+    <tr><td>Trim</td><td><span class="fill">8.5 &times; 11, confirm</span></td><td><span class="fill">confirm</span></td></tr>
+    <tr><td>Bleed</td><td><span class="fill">0.125 in, confirm</span></td><td><span class="fill">confirm</span></td></tr>
+    <tr><td>Binding</td><td><span class="fill">saddle stitch, confirm</span></td><td><span class="fill">confirm</span></td></tr>
+    <tr><td>Stock</td><td><span class="fill">confirm</span></td><td><span class="fill">confirm</span></td></tr>
+    <tr><td>Color</td><td>CMYK, convert against the printer&rsquo;s profile</td><td>CMYK</td></tr>
+    <tr><td>Image resolution</td><td>300 dpi at final placed size</td><td>300 dpi</td></tr>
+    <tr><td>Body text</td><td>9 to 9.5 pt on 12 to 12.5 pt, three columns</td><td><span class="fill">confirm</span></td></tr>
+    <tr><td>Half-page ad</td><td>7.5 &times; 4.75 in horizontal, or 3.625 &times; 9.75 in vertical</td><td><span class="fill">confirm</span></td></tr>
+    <tr><td>Ad files</td><td>Press-ready PDF/X-1a, CMYK, fonts embedded or outlined</td><td>Same</td></tr>
+    <tr><td>Delivery to printer</td><td><span class="fill">method and contact</span></td><td><span class="fill">confirm</span></td></tr>
+  </table>
+  </div>
+</section>
+
+<style>
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.person{background:var(--card);border:1px solid var(--rule);border-top:3px solid var(--navy);padding:15px 17px}
+.person .nm{font-family:var(--disp);font-weight:700;font-size:19px;letter-spacing:-.01em}
+.person .rl{font-size:12px;color:var(--muted);margin:3px 0 10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.person ul{list-style:none;font-size:13.5px}
+.person li{padding:4px 0 4px 14px;position:relative;color:var(--ink2)}
+.person li::before{content:"";position:absolute;left:0;top:12px;width:4px;height:4px;background:var(--navy)}
+</style>
+<section id="roles">
+  <h2>7. Who does what</h2>
+  <p class="lede">The handoffs are where things get dropped, so they are written down.</p>
+  <div class="people">
+    <div class="person">
+      <div class="nm">Connor McEleney</div>
+      <div class="rl">Editor</div>
+      <ul>
+        <li>Flat plan and running order</li>
+        <li>Assigning, reporting, interviewing</li>
+        <li>All copy and all source lines</li>
+        <li>Shot list, photo requests, releases</li>
+        <li>Routing to compliance</li>
+        <li>Correction lists to design, as numbered checklists</li>
+        <li>Final read before files go</li>
+      </ul>
+    </div>
+    <div class="person">
+      <div class="nm">Amanda Martin</div>
+      <div class="rl">Graphic Designer</div>
+      <ul>
+        <li>Layout and typesetting</li>
+        <li>Holding house style across the book</li>
+        <li>Image placement, sizing and credits</li>
+        <li>Preflight and printer files</li>
+        <li>Returning the correction list initialled</li>
+      </ul>
+    </div>
+    <div class="person">
+      <div class="nm">Jakeel Johnson</div>
+      <div class="rl">Graphic Designer</div>
+      <ul>
+        <li>Layout and typesetting</li>
+        <li>Charts, diagrams and data graphics</li>
+        <li>Ad trafficking and advertiser specs</li>
+        <li>Cover</li>
+        <li>Returning the correction list initialled</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">Amanda and Jakeel: split the book by spread at kickoff rather than by task, so each of you owns pages end to end and nothing falls between you.</p>
+
+  <h3>The correction loop</h3>
+  <ul class="plain">
+    <li>Corrections go to design as a numbered list with a box beside each item, never as prose in an email.</li>
+    <li>Design returns the list with every box ticked or a note saying why not.</li>
+    <li>The editor re-checks only the ticked items against the new proof.</li>
+    <li>An item that survives two rounds gets a phone call, not a third email.</li>
+  </ul>
+</section>
+
+<style>
+.tmpl{background:var(--card);border:1px solid var(--rule);margin-bottom:12px}
+.tmpl summary{padding:13px 17px;cursor:pointer;font-weight:600;font-size:14.5px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.tmpl summary::-webkit-details-marker{display:none}
+.tmpl summary::after{content:"+";color:var(--navy);font-weight:700}
+.tmpl[open] summary::after{content:"\2212"}
+.tmpl summary:hover{color:var(--navy)}
+.tmpl .body{padding:0 17px 16px;border-top:1px solid var(--hair);font-size:13.5px;white-space:pre-wrap;color:var(--ink2);line-height:1.6;margin-top:0;padding-top:14px}
+</style>
+<section id="templates">
+  <h2>8. Standard emails</h2>
+  <p class="lede">Four asks we make every issue. Keep the wording; change the brackets.</p>
+
+  <details class="tmpl">
+    <summary>Interview request to an advisor</summary>
+    <div class="body">Subject: Four questions for the next Catholic Agent &amp; Advisor
+
+Hi [First name],
+
+I'm Connor McEleney, the editor of Catholic Agent &amp; Advisor. [Referrer] gave me your name.
+
+The next issue is built around why advisors sell with COF and what being Catholic actually changes about the work. I'd rather that answer come from the field than from the home office.
+
+Four questions below. Answer them however you want. One thing I'd ask: write the way you'd say it out loud. Half-finished sentences are fine, that's my job to clean up.
+
+1. Why do you sell with COF? The version you'd give another advisor, not a prospect.
+2. How does your Catholic faith actually show up in your work?
+3. Was there a moment when your faith and your practice stopped being two separate things?
+4. What's the hardest part of doing it this way?
+
+After I read your answers I'll call for about ten minutes to follow up. That's the whole commitment.
+
+Last thing: send me three photos from your phone. You at your desk, your team, and your office or a job site. Release attached.
+
+Back to me by [date] and you're in this issue. You'll see the piece before it prints.
+
+Thanks,
+Connor</div>
+  </details>
+
+  <details class="tmpl">
+    <summary>Case study request</summary>
+    <div class="body">Subject: Six questions on [case] for Catholic Agent &amp; Advisor
+
+Hi [First name],
+
+Your [case description] came up at our planning meeting and I'd like to write it up for the next issue.
+
+Each case runs about 300 words. Six questions, short answers are fine, and I'll send it back for your approval before anything prints.
+
+1. What was the client's situation when they came to you?
+2. What were they worried about?
+3. What did you recommend, and what did you rule out?
+4. Why was COF the right carrier for this one?
+5. What almost went wrong?
+6. Where did this come from? A referral, an annual review, something they said in passing?
+
+One thing I need before we can run it: confirmation that your client is comfortable with the case being written about. We won't use their name and I'll change any detail that makes them identifiable. A yes from you that you've cleared it is enough.
+
+Photos help. Anything from your phone works, plus a release for anyone identifiable.
+
+By [date] if you can.
+
+Thanks,
+Connor</div>
+  </details>
+
+  <details class="tmpl">
+    <summary>Advertiser specs</summary>
+    <div class="body">Subject: Catholic Agent &amp; Advisor: ad specs and deadline
+
+Hi [Name],
+
+Glad to have you in the issue. Everything you'll need:
+
+Size, half page, either orientation
+  Horizontal: 7.5" wide x 4.75" tall
+  Vertical: 3.625" wide x 9.75" tall
+No bleed required. Keep all text and logos inside those dimensions.
+
+File
+  Press-ready PDF, preferably PDF/X-1a
+  CMYK, not RGB
+  300 dpi minimum on all images
+  Fonts embedded or converted to outlines
+
+Deadline
+  Finished file to me by [date]. The issue goes to the printer shortly after and I can't move that date. Send a draft any time before then and I'll flag anything that could cause a problem on press.
+
+One note: because this goes to licensed insurance agents and advisors, please build any required disclosures into the ad itself and keep them inside the trim. We run it as submitted.
+
+Files to me at [email]. Over 20MB, use [method].
+
+Thanks,
+Connor</div>
+  </details>
+
+  <details class="tmpl">
+    <summary>Internal archive pull</summary>
+    <div class="body">Subject: Photo pull for [issue]
+
+Hi [Name],
+
+I'm building the shot list for [issue] and I want to use what we already own before I buy anything.
+
+Can you point me to anything in these categories?
+
+- Richard Tobin Benevolence Award presentations
+- Feeding God's Children events
+- Court service projects and parish work
+- Past Spring2Life or Agent Celebration photos
+- Scholarship recipient photos already cleared for Catholic Forester
+
+I need files by [date] and I'll handle credits and captions. Anything already released for the member magazine can run in the agent book with a different caption, which costs us nothing.
+
+If there's a shared drive folder I should just be browsing myself, point me at it.
+
+Thanks,
+Connor</div>
+  </details>
+</section>
+
+</main>
+</div>
+
+<script>
+(function(){
+  /* ---- schedule ---- */
+  var steps=[
+    [38,'Kickoff meeting: theme, cover, flat plan','Connor'],
+    [33,'Interview and case list locked, requests sent','Connor'],
+    [30,'Shot list built alongside the flat plan','Connor + design'],
+    [28,'Photo requests out to every named source','Connor'],
+    [23,'Interviews complete, recordings transcribed','Connor'],
+    [20,'Compliance receives every product and tax claim','Connor'],
+    [18,'Copy deadline. Photos due. Ad files due.','All'],
+    [16,'All copy, art and ads to design','Connor'],
+    [11,'First proof','Design'],
+    [9,'First correction list returned initialled','Design'],
+    [6,'Second proof','Design'],
+    [4,'Second correction list returned initialled','Design'],
+    [2,'Final proof approved','Connor'],
+    [0,'Press-ready files to printer','Design']
+  ];
+  var inhome=document.getElementById('inhome'), lead=document.getElementById('lead'),
+      rounds=document.getElementById('rounds'), body=document.getElementById('schedbody');
+
+  function backBiz(date,n){
+    var d=new Date(date.getTime()), left=n;
+    while(left>0){ d.setDate(d.getDate()-1); var w=d.getDay(); if(w!==0&&w!==6) left--; }
+    return d;
+  }
+  function fmt(d){
+    return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+  }
+  function draw(){
+    var v=inhome.value; if(!v){ body.innerHTML=''; return; }
+    var parts=v.split('-');
+    var home=new Date(+parts[0], +parts[1]-1, +parts[2]);
+    var ld=Math.max(1, parseInt(lead.value,10)||15);
+    var rd=Math.min(5, Math.max(1, parseInt(rounds.value,10)||3));
+    var files=backBiz(home, ld);
+    var rows=steps.filter(function(s){
+      if(rd>=3) return true;
+      if(rd===2) return s[1].indexOf('Second')!==0 && s[1].indexOf('Second correction')!==0;
+      return s[1].indexOf('Second')!==0 && s[1].indexOf('Second correction')!==0 && s[1].indexOf('Final proof')!==0;
+    });
+    var html='';
+    rows.forEach(function(s){
+      var d=backBiz(files, s[0]);
+      var key=(s[0]===18||s[0]===0||s[0]===38);
+      html+='<tr'+(key?' class="key"':'')+'><td class="d">'+fmt(d)+'</td><td>'+s[1]+'</td><td>'+s[2]+'</td><td class="o">'+(s[0]?('F−'+s[0]):'F')+'</td></tr>';
+    });
+    html+='<tr class="key"><td class="d">'+fmt(home)+'</td><td>In home</td><td>&mdash;</td><td class="o">+'+ld+'</td></tr>';
+    body.innerHTML=html;
+  }
+  [inhome,lead,rounds].forEach(function(el){ el.addEventListener('input',draw); el.addEventListener('change',draw); });
+  draw();
+
+  /* ===================================================================
+     EDIT HERE WHEN A NEW ISSUE STARTS. See README, "Updating for a new
+     issue". SHIP is the day press-ready files go to the printer, in
+     (year, month-1, day) form. January is 0, December is 11.
+     The five day cards in section 1 are plain HTML above; each carries a
+     data-date="YYYY-MM-DD" that must match its heading.
+     =================================================================== */
+  var SHIP=new Date(2026,11,11); /* Fri Dec 11 2026, files to printer */
+  var now=new Date(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  var cards=[].slice.call(document.querySelectorAll('.day[data-date]'));
+  cards.forEach(function(c){
+    var q=c.getAttribute('data-date').split('-');
+    var d=new Date(+q[0], +q[1]-1, +q[2]);
+    if(d.getTime()===today.getTime()) c.className='day now';
+    else if(d<today) c.className='day past';
+  });
+  var cnt=document.getElementById('bandCount');
+  var left=0, cur=new Date(today.getTime());
+  while(cur<=SHIP){ var w=cur.getDay(); if(w!==0&&w!==6) left++; cur.setDate(cur.getDate()+1); }
+  if(today>SHIP){
+    document.getElementById('bandMain').textContent='Volume III is at the printer';
+    cnt.textContent='Shipped Friday, December 11. Section 2 is for Volume IV.';
+  } else if(left<=1){
+    cnt.textContent='Ship day. Preflight, final read, files out.';
+  } else {
+    cnt.textContent=left+' working days left, Friday included. Copy freezes Wednesday.';
+  }
+
+  /* ---- checklist ---- */
+  var KEY='caa-proof-check-v1';
+  var boxes=[].slice.call(document.querySelectorAll('.citem input'));
+  var st={}; try{ st=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ st={}; }
+  boxes.forEach(function(b){ if(st[b.id]) b.checked=true; });
+  function save(){ var o={}; boxes.forEach(function(b){ if(b.checked) o[b.id]=1; });
+    try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){} }
+  boxes.forEach(function(b){ b.addEventListener('change', save); });
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    boxes.forEach(function(b){ b.checked=false; }); save();
+  });
+})();
+</script>
+</body>
+</html>
