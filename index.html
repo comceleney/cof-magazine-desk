@@ -215,10 +215,13 @@ textarea.inp{resize:vertical;min-height:72px;line-height:1.55}
 .corr:last-child{border-bottom:0}
 .corr input[type=checkbox]{margin-top:4px;flex:none;accent-color:var(--green);width:17px;height:17px;cursor:pointer}
 .corr .num{font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted);flex:none;width:24px;font-size:14px;margin-top:1px}
-.corr .bd{flex:1;min-width:0}
-.corr .tx{font-size:15px;color:var(--ink2)}
+.corr .bd{flex:1;min-width:0;display:flex;gap:11px;align-items:baseline;flex-wrap:wrap}
+.corr .tx{font-size:15px;color:var(--ink2);flex:1;min-width:210px}
 .corr.done .tx{text-decoration:line-through;color:var(--muted)}
-.corr .meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:5px;align-items:center}
+.corr .meta{display:flex;gap:6px;align-items:center;flex:none;order:-1}
+.corr .meta .tag{width:78px;text-align:center}
+.corr .meta .tag.pg{width:40px}
+@media(max-width:560px){.corr .meta .tag{width:auto}}
 .tag{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 9px;border-radius:999px}
 .tag.crit{background:var(--brick-soft);color:var(--brick)}
 .tag.warn{background:var(--gold-soft);color:var(--gold)}
@@ -338,10 +341,11 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
         <div class="fld"><label class="fl" for="setFreeze">Copy freeze</label><input class="inp" type="date" id="setFreeze" style="width:178px" value="2026-12-09"></div>
         <div class="fld"><label class="fl" for="setPages">Pages</label><input class="inp" type="number" id="setPages" style="width:92px" min="4" max="96" step="4" value="24"></div>
       </div>
-      <p class="note">Changing these updates the banner, the countdown, the schedule and the flat plan. This is how you start a new issue: new dates, then <b>Reset for a new issue</b> below.</p>
+      <p class="note">Changing these updates the banner, the countdown, the schedule and the flat plan. This is how you start a new issue: new dates, then <b>Reset for a new issue</b>. <b>Reload Volume III data</b> puts the flat plan and the full proof list back the way they came out of the second proof, if you need to start the round over.</p>
       <div class="btnrow">
         <button class="btn" id="btnExport">Copy all data</button>
         <button class="btn" id="btnImportOpen">Paste data in</button>
+        <button class="btn" id="btnSeed">Reload Volume III data</button>
         <button class="btn dim" id="btnNewIssue">Reset for a new issue</button>
       </div>
       <div id="importBox" class="hide" style="margin-top:14px">
@@ -396,6 +400,7 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
     </div>
 
     <div class="statrow" id="cStats"></div>
+    <div class="seg" id="cFilter" style="margin-bottom:14px"></div>
     <div class="card pad" id="cListWrap"><div id="cList"></div></div>
 
     <div class="btnrow">
@@ -756,6 +761,14 @@ var VIEWS = [
   ['photos','Photography'], ['specs','Specs &amp; roles'], ['emails','Emails']
 ];
 
+/* Volume III starting data, lifted from the second-proof edit board.
+   Loads on a browser that has never opened this page, and reloadable
+   from Issue settings. Replace it when Volume IV starts. */
+var SEED={
+  fp:{"1": {"s": 4, "o": "—", "n": "Cover"}, "2": {"s": 4, "o": "—", "n": "From the CMO"}, "3": {"s": 4, "o": "—", "n": "Contents & masthead"}, "4": {"s": 4, "o": "—", "n": "Spring2Life"}, "5": {"s": 4, "o": "—", "n": "Become Appointed"}, "6": {"s": 4, "o": "—", "n": "The Market"}, "7": {"s": 4, "o": "—", "n": "The Market, cont. + Arimathea"}, "8": {"s": 4, "o": "—", "n": "Service After the Sale"}, "9": {"s": 4, "o": "—", "n": "Service, cont."}, "10": {"s": 4, "o": "—", "n": "A Catholic Conversation"}, "11": {"s": 4, "o": "—", "n": "Conversation, cont."}, "12": {"s": 4, "o": "—", "n": "The Policy That Bends"}, "13": {"s": 4, "o": "—", "n": "Policy, cont."}, "14": {"s": 4, "o": "—", "n": "The Five-Year Window"}, "15": {"s": 4, "o": "—", "n": "Five-Year Window, cont."}, "16": {"s": 4, "o": "—", "n": "Write Life for the Friendly Life"}, "17": {"s": 4, "o": "—", "n": "2027 Agent Celebration"}, "18": {"s": 4, "o": "—", "n": "Why I Sell With COF"}, "19": {"s": 4, "o": "—", "n": "Quick Start Contacts"}, "20": {"s": 4, "o": "—", "n": "The Catholic Market"}, "21": {"s": 4, "o": "—", "n": "Catholic Market, cont."}, "22": {"s": 4, "o": "—", "n": "Business Tools"}, "23": {"s": 4, "o": "—", "n": "Express Plus"}, "24": {"s": 4, "o": "—", "n": "Back cover"}},
+  corr:[{"id": 1, "page": 1, "sev": "crit", "text": "“WINTER 2027” on the cover. All 23 interior folios, the masthead and the copyright line say WINTER 2026. Pick one, change all 25 surfaces.", "done": false}, {"id": 2, "page": 1, "sev": "crit", "text": "“Page 8.” The Policy That Bends is on page 12. Page 8 is Service After the Sale.", "done": false}, {"id": 3, "page": 1, "sev": "warn", "text": "Deck line is still the one flagged for replacement. Suggested: “What he told two brothers when the easy answer was to insure one of them.”", "done": false}, {"id": 4, "page": 1, "sev": "warn", "text": "Straight apostrophe in “didn’t”.", "done": false}, {"id": 5, "page": 1, "sev": "warn", "text": "Cover says VOL. III; masthead says VOLUME 3 | NUMBER 1.", "done": false}, {"id": 6, "page": 2, "sev": "warn", "text": "“Agents and Advisors need more than just products” — both capitalized mid-sentence.", "done": false}, {"id": 7, "page": 2, "sev": "warn", "text": "Headlined like a trade article. No salutation, no sign-off.", "done": false}, {"id": 8, "page": 2, "sev": "warn", "text": "Three columns of unbroken grey. Add two subheads or cut 15 percent.", "done": false}, {"id": 9, "page": 3, "sev": "crit", "text": "Replace the whole contents. Two of nine lines are correct. Two listed articles are not in the book.", "done": false}, {"id": 10, "page": 3, "sev": "crit", "text": "Add the five pages the contents has never listed: Spring2Life (4), Agent Celebration (16), Quick Start Contacts (19), Business Tools (22), Express Plus (23).", "done": false}, {"id": 11, "page": 3, "sev": "warn", "text": "Volume numbering scheme does not match the cover.", "done": false}, {"id": 12, "page": 4, "sev": "note", "text": "Page is clean.", "done": true}, {"id": 13, "page": 4, "sev": "warn", "text": "Add to the contents.", "done": false}, {"id": 14, "page": 5, "sev": "warn", "text": "No tracked URL and no QR code. This is the recruiting page and it produces no measurable response.", "done": false}, {"id": 15, "page": 6, "sev": "note", "text": "Correctly retitled from Product Spotlight.", "done": true}, {"id": 16, "page": 6, "sev": "note", "text": "Figure 1 added. The blank page is gone.", "done": true}, {"id": 17, "page": 6, "sev": "warn", "text": "“It was the fourth record in five years!” Remove the exclamation point.", "done": false}, {"id": 18, "page": 7, "sev": "crit", "text": "Delete the Pew source line. It belongs on page 21. This article is entirely LIMRA data and page 6 already carries the correct line.", "done": false}, {"id": 19, "page": 7, "sev": "warn", "text": "The Arimathea ad has a doubled text layer in the PDF. Check the supplied file before press.", "done": false}, {"id": 20, "page": 7, "sev": "warn", "text": "Ad sits inside the feature, after the closing paragraph.", "done": false}, {"id": 21, "page": 8, "sev": "crit", "text": "Delete “Here at the COF office, we see how things go wrong.” The next line carries the paragraph.", "done": false}, {"id": 22, "page": 8, "sev": "warn", "text": "Deck “The work after the policy issues” is a fragment.", "done": false}, {"id": 23, "page": 8, "sev": "warn", "text": "Drop cap is light blue. Pages 6 and 20 are navy.", "done": false}, {"id": 24, "page": 8, "sev": "warn", "text": "Replace the winter stock photo with the beneficiary failures chart.", "done": false}, {"id": 25, "page": 8, "sev": "warn", "text": "Add a pull quote.", "done": false}, {"id": 26, "page": 9, "sev": "crit", "text": "Empty grey placeholder box, lower right. Third proof in a row.", "done": false}, {"id": 27, "page": 9, "sev": "crit", "text": "“means tested benefits” needs a hyphen.", "done": false}, {"id": 28, "page": 9, "sev": "warn", "text": "Paragraph indents inconsistent down the page; one paragraph opens with a leading space.", "done": false}, {"id": 29, "page": 9, "sev": "warn", "text": "Second winter photograph in two pages.", "done": false}, {"id": 30, "page": 10, "sev": "crit", "text": "Delete “assembled from what advisors across this organization describe doing.”", "done": false}, {"id": 31, "page": 10, "sev": "crit", "text": "Delete “Luckily, from what we hear at the office,”.", "done": false}, {"id": 32, "page": 10, "sev": "note", "text": "Deck corrected.", "done": true}, {"id": 33, "page": 10, "sev": "warn", "text": "Replace the stock photo with the three-questions graphic.", "done": false}, {"id": 34, "page": 11, "sev": "warn", "text": "“about three in 10” sits beside “roughly half” and “about 44%”. Three number styles in one sentence.", "done": false}, {"id": 35, "page": 11, "sev": "warn", "text": "Add a pull quote.", "done": false}, {"id": 36, "page": 12, "sev": "crit", "text": "“Foresters gets his first look” → Catholic Order of Foresters or COF.", "done": false}, {"id": 37, "page": 12, "sev": "warn", "text": "Add pull quotes. Three were supplied.", "done": false}, {"id": 38, "page": 12, "sev": "warn", "text": "Chevron graphic bleeds left on 13 but sits inside the margin on 12.", "done": false}, {"id": 39, "page": 13, "sev": "crit", "text": "“Foresters flew him to a fall forum” → COF.", "done": false}, {"id": 40, "page": 13, "sev": "warn", "text": "Photo credit running up the left edge is garbled and unreadable.", "done": false}, {"id": 41, "page": 14, "sev": "crit", "text": "“Flexible Premium Life (Flexible Premium Life)” → “Flexible Premium Life (FPL)”.", "done": false}, {"id": 42, "page": 14, "sev": "crit", "text": "Use FPL on every reference after the first.", "done": false}, {"id": 43, "page": 14, "sev": "warn", "text": "“Just Over $80,000” — capital O mid-phrase.", "done": false}, {"id": 44, "page": 14, "sev": "warn", "text": "Table header says year four; the first row says full five years.", "done": false}, {"id": 45, "page": 14, "sev": "warn", "text": "Table mixes “Just over” and “About” for the same kind of estimate.", "done": false}, {"id": 46, "page": 15, "sev": "crit", "text": "Restore FPL inside Rick’s two direct quotes. He said FPL; the proof changed his words.", "done": false}, {"id": 47, "page": 15, "sev": "crit", "text": "Section head “Why he reaches for Flexible Premium Life” → FPL.", "done": false}, {"id": 48, "page": 15, "sev": "crit", "text": "“unique to Foresters” → COF.", "done": false}, {"id": 49, "page": 15, "sev": "warn", "text": "Add a pull quote.", "done": false}, {"id": 50, "page": 16, "sev": "warn", "text": "No information on the page. Works only as the left half of the spread.", "done": false}, {"id": 51, "page": 17, "sev": "warn", "text": "Print the qualification criteria instead of “details are available through the Home Office.”", "done": false}, {"id": 52, "page": 17, "sev": "warn", "text": "Add to the contents.", "done": false}, {"id": 53, "page": 18, "sev": "crit", "text": "The Fraternal Legacy Rider passage makes a dollar and tax claim. Confirm compliance signed off on this wording.", "done": false}, {"id": 54, "page": 18, "sev": "warn", "text": "The intro asks “why COF?” and the first bolded question asks it again.", "done": false}, {"id": 55, "page": 18, "sev": "warn", "text": "Q&A questions are bolded inline. Set them on their own lines so the page scans.", "done": false}, {"id": 56, "page": 18, "sev": "warn", "text": "Add a pull quote.", "done": false}, {"id": 57, "page": 19, "sev": "warn", "text": "Credential punctuation inconsistent: M.A. with periods, FLMI and FICF without.", "done": false}, {"id": 58, "page": 19, "sev": "warn", "text": "“FIC” after Morgan Schuler is set at a different weight.", "done": false}, {"id": 59, "page": 19, "sev": "warn", "text": "Mina Patel’s row says commissions three times.", "done": false}, {"id": 60, "page": 19, "sev": "warn", "text": "Add to the contents.", "done": false}, {"id": 61, "page": 20, "sev": "note", "text": "Education chart now runs all four bars in one color.", "done": true}, {"id": 62, "page": 20, "sev": "note", "text": "Byline capitalized.", "done": true}, {"id": 63, "page": 20, "sev": "warn", "text": "The chart interrupts the read. Move both charts to the foot of their pages.", "done": false}, {"id": 64, "page": 20, "sev": "warn", "text": "Replace the ghosted cathedral with the regional map.", "done": false}, {"id": 65, "page": 21, "sev": "crit", "text": "Replace the LIMRA source line with the Pew line. This article contains no LIMRA data.", "done": false}, {"id": 66, "page": 21, "sev": "warn", "text": "Cathedral ghosted behind the body copy. Check legibility on coated stock.", "done": false}, {"id": 67, "page": 21, "sev": "warn", "text": "Add a pull quote.", "done": false}, {"id": 68, "page": 22, "sev": "warn", "text": "“Our Product Illustrator” is first person on a page written in the third.", "done": false}, {"id": 69, "page": 22, "sev": "warn", "text": "Body says Klark Software; the logo says Klark Proposal Software, Inc.", "done": false}, {"id": 70, "page": 22, "sev": "warn", "text": "Verify the Linas Sudzius biography, particularly founding AUC in 2001.", "done": false}, {"id": 71, "page": 22, "sev": "warn", "text": "Add to the contents.", "done": false}, {"id": 72, "page": 23, "sev": "crit", "text": "“all newmember cases” → “new member”.", "done": false}, {"id": 73, "page": 23, "sev": "warn", "text": "“met through a quick and non-invasive manner!” → “in a quick and non-invasive manner”.", "done": false}, {"id": 74, "page": 23, "sev": "warn", "text": "“1035 Exchanges” capitalized here, lowercase on 9 and 15.", "done": false}, {"id": 75, "page": 23, "sev": "warn", "text": "Trailing space after “Qualifying Details” pushes the underline past the text.", "done": false}, {"id": 76, "page": 23, "sev": "warn", "text": "Add to the contents.", "done": false}, {"id": 77, "page": 24, "sev": "note", "text": "Now carries a COF message instead of a partial ad over dead space.", "done": true}, {"id": 78, "page": 24, "sev": "warn", "text": "Top third of the page is bare white.", "done": false}, {"id": 79, "page": 24, "sev": "warn", "text": "No tracked URL.", "done": false}, {"id": 80, "page": 24, "sev": "warn", "text": "No QR code.", "done": false}]
+};
+
 /* ==================== state ==================== */
 var KEY='cof-desk-v2';
 var S = {
@@ -764,8 +777,15 @@ var S = {
   round:'3', fp:{}, checks:{}, corr:[], seq:1
 };
 function load(){
-  try{ var r=localStorage.getItem(KEY); if(r){ var o=JSON.parse(r); for(var k in o){ if(o.hasOwnProperty(k)) S[k]=o[k]; } } }
-  catch(e){}
+  var raw=null;
+  try{ raw=localStorage.getItem(KEY); }catch(e){}
+  if(raw){ try{ var o=JSON.parse(raw); for(var k in o){ if(o.hasOwnProperty(k)) S[k]=o[k]; } return; }catch(e){} }
+  applySeed();           /* first visit on this browser: start from the real issue */
+}
+function applySeed(){
+  S.fp=JSON.parse(JSON.stringify(SEED.fp));
+  S.corr=JSON.parse(JSON.stringify(SEED.corr));
+  S.seq=S.corr.length+1;
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 load();
@@ -958,21 +978,40 @@ function setFP(p,patch,quiet){
 }
 
 /* ==================== corrections ==================== */
+var corrFilter='all';
+var FILTERS=[['all','Everything'],['crit','Critical only'],['open','Still open'],['done','Ticked off']];
+function corrMatch(c){
+  if(corrFilter==='crit') return c.sev==='crit' && !c.done;
+  if(corrFilter==='open') return !c.done;
+  if(corrFilter==='done') return !!c.done;
+  return true;
+}
+function renderFilter(){
+  var f=$('cFilter'); f.innerHTML='';
+  FILTERS.forEach(function(x){
+    var b=el('button',corrFilter===x[0]?'on':'',x[1]); b.type='button';
+    b.addEventListener('click', function(){ corrFilter=x[0]; renderCorr(); });
+    f.appendChild(b);
+  });
+}
 function renderCorr(){
+  renderFilter();
   var l=$('cList'); l.innerHTML='';
   if(!S.corr.length){
     l.appendChild(el('div','empty','Nothing on the list yet. Add the first correction above, working front to back through the proof.'));
   } else {
-    var sorted=S.corr.slice().sort(function(a,b){ return (a.page||999)-(b.page||999) || a.id-b.id; });
+    var sorted=S.corr.slice().sort(function(a,b){ return (a.page||999)-(b.page||999) || a.id-b.id; }).filter(corrMatch);
+    if(!sorted.length){ l.appendChild(el('div','empty','Nothing matches that filter.')); }
     sorted.forEach(function(c,i){
       var row=el('div','corr'+(c.done?' done':''));
       var cb=el('input'); cb.type='checkbox'; cb.checked=!!c.done;
       cb.addEventListener('change', function(){ c.done=cb.checked; save(); renderCorr(); renderToday(); });
       row.appendChild(cb);
       row.appendChild(el('span','num',(i+1)+'.'));
-      var bd=el('div','bd','<div class="tx">'+esc(c.text)+'</div><div class="meta">'+
-        '<span class="tag pg">p '+(c.page||'?')+'</span>'+
-        '<span class="tag '+c.sev+'">'+(c.sev==='crit'?'Critical':c.sev==='warn'?'Should fix':'Note')+'</span></div>');
+      var bd=el('div','bd','<div class="meta">'+
+        '<span class="tag pg">p'+(c.page||'?')+'</span>'+
+        '<span class="tag '+c.sev+'">'+(c.sev==='crit'?'Critical':c.sev==='warn'?'Should fix':'Note')+'</span></div>'+
+        '<div class="tx">'+esc(c.text)+'</div>');
       row.appendChild(bd);
       var x=el('button','xbtn','×'); x.type='button'; x.title='Remove';
       x.addEventListener('click', function(){
@@ -1149,6 +1188,10 @@ $('btnImportGo').addEventListener('click', function(){
     renderFP(); renderChecks(); renderCorr(); renderToday(); renderEmails();
     toast('Loaded');
   }catch(e){ toast('That does not look like desk data'); }
+});
+$('btnSeed').addEventListener('click', function(){
+  applySeed(); save(); renderFP(); renderCorr(); renderToday();
+  toast('Volume III flat plan and 80 proof items loaded');
 });
 $('btnNewIssue').addEventListener('click', function(){
   if(this.getAttribute('data-arm')){

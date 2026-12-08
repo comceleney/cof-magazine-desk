@@ -30,6 +30,22 @@ linkable and the back button works.
 The sidebar carries live counts: corrections still open, checks still unchecked,
 pages not yet approved.
 
+## The data it ships with
+
+A browser that has never opened the page starts loaded with the real Volume III
+issue, taken from the second-proof review: all 24 pages named in the flat plan,
+and all 80 proof items on the correction list, 20 of them critical and 7 already
+marked fixed. **Reload Volume III data** in Issue settings puts it back.
+
+Two things are deliberately left blank.
+
+**Page owners.** Nobody is assigned. Who owns which spread is a staffing
+decision, not something to guess at, and it is the first thing to set.
+
+**The checklist.** Every box is unticked, with the round set to 3. A checklist
+that arrives pre-ticked is worse than no checklist, because it reports work that
+nobody did. You tick a box when you have actually looked.
+
 ## Running it
 
 One file, no build step, no dependencies, no network. Roboto is embedded in
