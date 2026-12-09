@@ -50,7 +50,7 @@ src:url(data:font/woff2;base64,d09GMgABAAAAALhoABYAAAABSPwAALfvAAEAAAAAAAAAAAAAA
   --band:#1d2f5d; --band-ink:#ffffff;
   --navy-soft:#e7ebf3; --blue-soft:#e4edf8; --gold-soft:#f4efe4;
   --brick-soft:#fbeae7; --green-soft:#e4edf8; --plum-soft:#e7ebf3;
-  --pg0:#eff1f5; --pg0-ink:#5b6577; --pg1:#a78bfa; --pg1-ink:#2a1a5e; --pg2:#4da3f5; --pg2-ink:#08284a; --pg3:#f0b429; --pg3-ink:#3d2a04; --pg4:#22d3ee; --pg4-ink:#053240; --pg5:#10b981; --pg5-ink:#0b2b20;
+  --pg0:#eceff4; --pg0-ink:#59636f; --pg1:#f9bdb6; --pg1-ink:#511710; --pg2:#f4766f; --pg2-ink:#4a110c; --pg3:#f5922f; --pg3-ink:#3a1f04; --pg4:#f6d32b; --pg4-ink:#3c3004; --pg5:#c9e053; --pg5-ink:#2b350b; --pg6:#10b981; --pg6-ink:#0b2b20;
   --r:12px; --r2:8px; --r3:6px; --r4:4px;
   --sh:0 1px 2px rgba(22,32,58,.06),0 3px 10px rgba(22,32,58,.045);
   --shup:0 2px 4px rgba(22,32,58,.09),0 8px 24px rgba(22,32,58,.07);
@@ -68,7 +68,7 @@ src:url(data:font/woff2;base64,d09GMgABAAAAALhoABYAAAABSPwAALfvAAEAAAAAAAAAAAAAA
   --band:#16233f; --band-ink:#e9eef7;
   --navy-soft:#1b2437; --blue-soft:#15263c; --gold-soft:#2c2619;
   --brick-soft:#33201c; --green-soft:#15263c; --plum-soft:#1b2437;
-  --pg0:#1b2231; --pg0-ink:#8d97a9; --pg1:#8b6ff0; --pg1-ink:#140a37; --pg2:#3d8fe0; --pg2-ink:#04192f; --pg3:#d19a1f; --pg3-ink:#2e2003; --pg4:#1fb8d4; --pg4-ink:#042932; --pg5:#18a06f; --pg5-ink:#06281c;
+  --pg0:#1b2231; --pg0-ink:#8d97a9; --pg1:#d98f87; --pg1-ink:#330f0a; --pg2:#d45f58; --pg2-ink:#2d0b07; --pg3:#d47c22; --pg3-ink:#2b1703; --pg4:#d4ae1c; --pg4-ink:#2c2303; --pg5:#aec443; --pg5-ink:#232b08; --pg6:#18a06f; --pg6-ink:#06281c;
   --sh:0 1px 2px rgba(0,0,0,.36),0 3px 10px rgba(0,0,0,.26);
   --shup:0 2px 4px rgba(0,0,0,.44),0 8px 24px rgba(0,0,0,.34);
   color-scheme:dark;}}
@@ -83,7 +83,7 @@ src:url(data:font/woff2;base64,d09GMgABAAAAALhoABYAAAABSPwAALfvAAEAAAAAAAAAAAAAA
   --band:#16233f; --band-ink:#e9eef7;
   --navy-soft:#1b2437; --blue-soft:#15263c; --gold-soft:#2c2619;
   --brick-soft:#33201c; --green-soft:#15263c; --plum-soft:#1b2437;
-  --pg0:#1b2231; --pg0-ink:#8d97a9; --pg1:#8b6ff0; --pg1-ink:#140a37; --pg2:#3d8fe0; --pg2-ink:#04192f; --pg3:#d19a1f; --pg3-ink:#2e2003; --pg4:#1fb8d4; --pg4-ink:#042932; --pg5:#18a06f; --pg5-ink:#06281c;
+  --pg0:#1b2231; --pg0-ink:#8d97a9; --pg1:#d98f87; --pg1-ink:#330f0a; --pg2:#d45f58; --pg2-ink:#2d0b07; --pg3:#d47c22; --pg3-ink:#2b1703; --pg4:#d4ae1c; --pg4-ink:#2c2303; --pg5:#aec443; --pg5-ink:#232b08; --pg6:#18a06f; --pg6-ink:#06281c;
   --sh:0 1px 2px rgba(0,0,0,.36),0 3px 10px rgba(0,0,0,.26);
   --shup:0 2px 4px rgba(0,0,0,.44),0 8px 24px rgba(0,0,0,.34);
   color-scheme:dark;}
@@ -311,6 +311,10 @@ textarea.inp{resize:vertical;min-height:72px;line-height:1.55}
 .pg .nm{font-size:10.5px;font-weight:600;line-height:1.26;margin:auto 0;overflow-wrap:anywhere;
   display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .pg .st{margin-top:0}
+.pg .nt{position:absolute;top:5px;left:6px;width:13px;height:13px;border-radius:3px;
+  display:grid;place-items:center;font-size:9px;font-weight:700;line-height:1;
+  background:rgba(255,255,255,.42);color:inherit}
+.pg[data-s="0"] .nt{background:var(--sunk2);color:var(--muted)}
 .pg .st{font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;line-height:1.2;opacity:.72}
 .pg .ow{position:absolute;top:5px;right:6px;font-size:10px;font-weight:700;width:17px;height:17px;border-radius:50%;
   display:grid;place-items:center;background:var(--sunk2);color:var(--muted)}
@@ -325,10 +329,11 @@ textarea.inp{resize:vertical;min-height:72px;line-height:1.55}
 .pg[data-s="3"]{background:var(--pg3);color:var(--pg3-ink);border-color:transparent}
 .pg[data-s="4"]{background:var(--pg4);color:var(--pg4-ink);border-color:transparent}
 .pg[data-s="5"]{background:var(--pg5);color:var(--pg5-ink);border-color:transparent}
+.pg[data-s="6"]{background:var(--pg6);color:var(--pg6-ink);border-color:transparent}
 /* Empty keeps the default chip: it is the one tile that is dark-on-light
    in one theme and light-on-dark in the other, so a white wash fails it. */
-.pg[data-s="1"] .ow,.pg[data-s="2"] .ow,.pg[data-s="3"] .ow,
-.pg[data-s="4"] .ow,.pg[data-s="5"] .ow{background:rgba(255,255,255,.3);color:inherit}
+.pg[data-s="1"] .ow,.pg[data-s="2"] .ow,.pg[data-s="3"] .ow,.pg[data-s="4"] .ow,
+.pg[data-s="5"] .ow,.pg[data-s="6"] .ow{background:rgba(255,255,255,.3);color:inherit}
 .legend{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 0}
 .lg{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);padding:4px 11px;border-radius:999px;background:var(--sunk)}
 .lg i{width:11px;height:11px;border-radius:var(--r4);display:block;border:1px solid rgba(23,41,58,.22)}
@@ -359,6 +364,7 @@ textarea.inp{resize:vertical;min-height:72px;line-height:1.55}
 .tag.warn{background:var(--gold-soft);color:var(--gold)}
 .tag.note{background:var(--blue-soft);color:var(--blue)}
 .tag.pg{background:var(--sunk2);color:var(--ink2)}
+.sdrow{display:flex;align-items:center;gap:4px;justify-content:flex-end}
 .xbtn{background:none;border:0;color:var(--muted);cursor:pointer;font-size:17px;line-height:1;padding:3px 6px;border-radius:var(--r3);flex:none}
 .xbtn:hover{color:var(--brick);background:var(--brick-soft)}
 .empty{text-align:center;padding:38px 20px;color:var(--muted);font-size:14.5px}
@@ -795,6 +801,8 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
       <div class="seg" id="fpdOwner"></div>
       <div class="sublab">What is on it</div>
       <input class="inp" id="fpdNote" placeholder="Contents, A Catholic Conversation, half-page ad&hellip;">
+      <div class="sublab">Notes</div>
+      <textarea class="inp task" id="fpdNotes" rows="3" placeholder="Anything the next person needs to know about this page&hellip;"></textarea>
       <div class="btnrow"><button class="btn dim" id="fpdClose">Close</button></div>
     </div>
     <div class="btnrow"><button class="btn" id="fpCopy">Copy flat plan as text</button></div>
@@ -881,7 +889,15 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
         <div class="fld"><label class="fl" for="rounds">Proof rounds</label><input class="inp" type="number" id="rounds" style="width:98px" value="3" min="1" max="5"></div>
       </div>
     </div>
-    <div class="wrapx"><table class="tb"><thead><tr><th>Date</th><th>Milestone</th><th>Owner</th><th></th></tr></thead><tbody id="schedbody"></tbody></table></div>
+    <div class="h2row" style="margin-bottom:10px">
+      <h2 style="margin:0;font-size:17px">Milestones</h2>
+      <button class="btn" id="schedEditBtn" type="button">Edit the schedule</button>
+    </div>
+    <div class="wrapx"><table class="tb"><thead><tr><th>Date</th><th>Milestone</th><th>Owner</th><th id="schedLeftH">Left</th></tr></thead><tbody id="schedbody"></tbody></table></div>
+    <div class="btnrow hide" id="schedTools" style="margin-top:10px">
+      <button class="btn" id="schedAdd" type="button">Add a milestone</button>
+      <button class="btn dim" id="schedReset" type="button">Reset to the standard schedule</button>
+    </div>
     <div class="btnrow"><button class="btn" id="schedCopy">Copy schedule</button></div>
     <p class="note">Business days only; holidays are not deducted. Check the calendar around Thanksgiving, Christmas and Holy Week before committing to a date.</p>
   </section>
@@ -1450,7 +1466,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-09j';
+var BUILD='2026-12-09l';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -1576,7 +1592,21 @@ var CHECKS = [
     'If the constitution or bylaws ran, 40 copies to legal']]
 ];
 
-var STATUS = ['Empty','Assigned','Copy in','Laid out','Proofed','Approved'];
+var STATUS = ['Empty','Assigned','Copy in','Designing','Designed','Proofed','Approved'];
+/* Designing and Designed replace Laid out: that was the same stage with
+   no way to say whether a designer is still in it. Old records used
+   Laid out 3, Proofed 4, Approved 5, so anything saved before this is
+   lifted once, guarded by a schema number so it cannot run twice. */
+var SCHEMA = 2;
+function migrate(){
+  if((S.v|0) >= SCHEMA){ S.v=SCHEMA; return false; }
+  var bump={5:6, 4:5, 3:4};
+  for(var k in S.fp){ if(!S.fp.hasOwnProperty(k)) continue;
+    var r=S.fp[k]; if(!r) continue;
+    var s=r.s|0; if(bump[s]!==undefined) r.s=bump[s];
+  }
+  S.v=SCHEMA; return true;
+}
 var OWNERS = ['—','C','A','J'];
 var OWNER_FULL = {'—':'unassigned','C':'Connor','A':'Amanda','J':'Jakeel'};
 
@@ -1591,9 +1621,9 @@ var STEPS = [
   [16,'All copy, art and ads to design','Connor'],
   [11,'First proof','Design'],
   [9,'First correction list returned ticked','Design'],
-  [6,'Second proof','Design'],
-  [4,'Second correction list returned ticked','Design'],
-  [2,'Final proof approved','Connor'],
+  [6,'Second proof','Design',3],
+  [4,'Second correction list returned ticked','Design',3],
+  [2,'Final proof approved','Connor',2],
   [0,'Press-ready files to printer','Design']
 ];
 
@@ -1618,7 +1648,7 @@ var VIEWS = [
    Loads on a browser that has never opened this page, and reloadable
    from Issue settings. Replace it when Volume IV starts. */
 var SEED={
-  fp:{"1": {"s": 4, "o": "—", "n": "Cover"}, "2": {"s": 4, "o": "—", "n": "Spring2Life"}, "3": {"s": 4, "o": "—", "n": "Contents & masthead"}, "4": {"s": 4, "o": "—", "n": "Put Your Clients' Faith to Work"}, "5": {"s": 4, "o": "—", "n": "Become Appointed"}, "6": {"s": 4, "o": "—", "n": "The Market"}, "7": {"s": 4, "o": "—", "n": "The Market, cont. + Arimathea"}, "8": {"s": 4, "o": "—", "n": "Service After the Sale"}, "9": {"s": 4, "o": "—", "n": "Service, cont."}, "10": {"s": 4, "o": "—", "n": "A Catholic Conversation"}, "11": {"s": 4, "o": "—", "n": "Conversation, cont."}, "12": {"s": 2, "o": "—", "n": "The Policy That Bends"}, "13": {"s": 2, "o": "—", "n": "Policy, cont."}, "14": {"s": 2, "o": "—", "n": "The Five-Year Window"}, "15": {"s": 2, "o": "—", "n": "Five-Year Window, cont."}, "16": {"s": 2, "o": "—", "n": "Write Life for the Friendly Life"}, "17": {"s": 2, "o": "—", "n": "2027 Agent Celebration"}, "18": {"s": 4, "o": "—", "n": "Why I Sell With COF"}, "19": {"s": 4, "o": "—", "n": "Relevant Radio"}, "20": {"s": 4, "o": "—", "n": "The Catholic Market"}, "21": {"s": 4, "o": "—", "n": "Catholic Market, cont."}, "22": {"s": 2, "o": "—", "n": "Business Tools"}, "23": {"s": 4, "o": "—", "n": "Express Plus"}, "24": {"s": 4, "o": "—", "n": "Back cover"}},
+  fp:{"1": {"s": 5, "o": "—", "n": "Cover"}, "2": {"s": 5, "o": "—", "n": "Spring2Life"}, "3": {"s": 5, "o": "—", "n": "Contents & masthead"}, "4": {"s": 5, "o": "—", "n": "Put Your Clients' Faith to Work"}, "5": {"s": 5, "o": "—", "n": "Become Appointed"}, "6": {"s": 5, "o": "—", "n": "The Market"}, "7": {"s": 5, "o": "—", "n": "The Market, cont. + Arimathea"}, "8": {"s": 5, "o": "—", "n": "Service After the Sale"}, "9": {"s": 5, "o": "—", "n": "Service, cont."}, "10": {"s": 5, "o": "—", "n": "A Catholic Conversation"}, "11": {"s": 5, "o": "—", "n": "Conversation, cont."}, "12": {"s": 2, "o": "—", "n": "The Policy That Bends"}, "13": {"s": 2, "o": "—", "n": "Policy, cont."}, "14": {"s": 2, "o": "—", "n": "The Five-Year Window"}, "15": {"s": 2, "o": "—", "n": "Five-Year Window, cont."}, "16": {"s": 2, "o": "—", "n": "Write Life for the Friendly Life"}, "17": {"s": 2, "o": "—", "n": "2027 Agent Celebration"}, "18": {"s": 5, "o": "—", "n": "Why I Sell With COF"}, "19": {"s": 5, "o": "—", "n": "Relevant Radio"}, "20": {"s": 5, "o": "—", "n": "The Catholic Market"}, "21": {"s": 5, "o": "—", "n": "Catholic Market, cont."}, "22": {"s": 2, "o": "—", "n": "Business Tools"}, "23": {"s": 5, "o": "—", "n": "Express Plus"}, "24": {"s": 5, "o": "—", "n": "Back cover"}},
   corr:[{"id": 1, "page": 1, "sev": "crit", "text": "\"WINTER 2027\" on the cover. All 23 interior folios say WINTER 2026, the masthead says WINTER 2027, the copyright line says 2026. Four surfaces, two years. Pick one and change all 26.", "done": false}, {"id": 2, "page": 1, "sev": "crit", "text": "\"Page 8.\" The Policy That Bends is on page 12. Page 8 is Service After the Sale.", "done": false}, {"id": 3, "page": 1, "sev": "warn", "text": "Cover says VOL. III; masthead says VOLUME 3.", "done": false}, {"id": 4, "page": 1, "sev": "warn", "text": "The pull quote is Rob's but sits under the Five-Year Window line, which is Rick's story. Move it up to the Quatkemeyer block or attribute it.", "done": false}, {"id": 5, "page": 1, "sev": "warn", "text": "One of three cover lines carries a page number, and it is the wrong one. Either number all three or none.", "done": false}, {"id": 6, "page": 1, "sev": "note", "text": "New deck is in: \"What he told two brothers when the easy answer was to insure one of them.\"", "done": true}, {"id": 7, "page": 2, "sev": "warn", "text": "Not listed in the contents.", "done": false}, {"id": 8, "page": 2, "sev": "warn", "text": "\"April 13 — 15, 2027\" uses an em dash. Page 17 uses a hyphen for its date range. Pick an en dash and use it on both.", "done": false}, {"id": 9, "page": 3, "sev": "crit", "text": "Rebuild the contents. Five of the seven real entries point at the wrong page: Product Spotlight listed at 04, Service After The Sale at 06 (it is 8), A Catholic Conversation at 08 (it is 10), Why I Sell with COF at 16 (it is 18), The Catholic Market at 18 (it is 20). Only The Policy That Bends and The Five-Year Window are right.", "done": false}, {"id": 10, "page": 3, "sev": "crit", "text": "Two listed articles are not in the book: \"Why Catholic SRI is Your Most Powerful Differentiator\" (20) and \"How to Develop an Effective Parish Playbook\" (22). Cut them or the contents promises pages that do not exist.", "done": false}, {"id": 11, "page": 3, "sev": "crit", "text": "\"Product Spotlight\" was retitled \"The Market\" on page 6. The contents still runs the old title.", "done": false}, {"id": 12, "page": 3, "sev": "crit", "text": "Add the nine pages the contents has never listed: Spring2Life (2), Put Your Clients' Faith to Work (4), Become Appointed (5), Arimathea (7), the St. Maarten spread (16-17), Relevant Radio (19), Business Tools (22), Express Plus (23), back cover (24).", "done": false}, {"id": 13, "page": 3, "sev": "warn", "text": "\"Parish Playbook\" is set with straight quotes.", "done": false}, {"id": 14, "page": 3, "sev": "warn", "text": "Masthead reads WINTER 2027 | VOLUME 3 against the cover's VOL. III and the copyright line's 2026.", "done": false}, {"id": 15, "page": 3, "sev": "warn", "text": "Folio reads \"Catholic Agent & Advisor 3\" with no issue date. Every other folio carries WINTER 2026.", "done": false}, {"id": 16, "page": 4, "sev": "warn", "text": "\"Put Your Clients' Faith to Work\" is the only line on the page. Confirm what this page is meant to carry; the flat plan had it as Spring2Life, which is actually page 2.", "done": false}, {"id": 17, "page": 4, "sev": "warn", "text": "Not in the contents.", "done": false}, {"id": 18, "page": 5, "sev": "warn", "text": "No tracked URL and no QR code. This is the recruiting page and it produces no measurable response. An email address is the only path.", "done": false}, {"id": 19, "page": 5, "sev": "warn", "text": "Not in the contents.", "done": false}, {"id": 20, "page": 6, "sev": "warn", "text": "\"It was the fourth record in five years!\" Remove the exclamation point.", "done": false}, {"id": 21, "page": 6, "sev": "warn", "text": "Comma splice: \"develop an apologetic reflex, the assumption is that the real action...\"", "done": false}, {"id": 22, "page": 6, "sev": "warn", "text": "\"What this means for you, a COF advisor, is three things\" ends with no punctuation.", "done": false}, {"id": 23, "page": 6, "sev": "warn", "text": "Figure 1 labels the 37% as a share of \"new annualized premium\"; the body calls it a share of \"total new annualized with excess premium\". Two bases, one number.", "done": false}, {"id": 24, "page": 6, "sev": "note", "text": "Correctly retitled from Product Spotlight.", "done": true}, {"id": 25, "page": 6, "sev": "note", "text": "Figure 1 added. The blank page is gone.", "done": true}, {"id": 26, "page": 7, "sev": "crit", "text": "The source line on this page is the Pew line. It belongs on page 21. This article is LIMRA data and page 6 already carries the correct LIMRA line. The two lines are swapped with page 21.", "done": false}, {"id": 27, "page": 7, "sev": "crit", "text": "The Arimathea ad still has a doubled text layer: \"Scan Scan the the code code toto get get aa free free investment investment screening screening.\" Check the supplied file before press.", "done": false}, {"id": 28, "page": 7, "sev": "warn", "text": "Ad sits inside the feature, breaking the article between pages 6 and 7.", "done": false}, {"id": 29, "page": 7, "sev": "warn", "text": "\"guaranteeseeking\" and \"high-networth\" lost their hyphens at the line break.", "done": false}, {"id": 30, "page": 8, "sev": "crit", "text": "Delete \"Here at the COF office, we see how things go wrong.\" The next line carries the paragraph.", "done": false}, {"id": 31, "page": 8, "sev": "warn", "text": "Deck \"The work after the policy issues\" is a fragment.", "done": false}, {"id": 32, "page": 8, "sev": "warn", "text": "Pull-quote frame is empty.", "done": false}, {"id": 33, "page": 8, "sev": "warn", "text": "Winter stock photo, and page 9 has a second one.", "done": false}, {"id": 34, "page": 9, "sev": "crit", "text": "Empty grey box, lower third. Third proof running. It is an unfilled pull-quote frame, and the same empty frame sits on 12, 13, 14 and 15. Fill all five or delete them.", "done": false}, {"id": 35, "page": 9, "sev": "crit", "text": "\"means tested benefits\" needs a hyphen.", "done": false}, {"id": 36, "page": 9, "sev": "warn", "text": "Second winter photograph in two pages.", "done": false}, {"id": 37, "page": 10, "sev": "crit", "text": "Delete \"assembled from what advisors across this organization describe doing.\"", "done": false}, {"id": 38, "page": 10, "sev": "crit", "text": "Delete \"Luckily, from what we hear at the office,\".", "done": false}, {"id": 39, "page": 10, "sev": "note", "text": "Deck corrected.", "done": true}, {"id": 40, "page": 11, "sev": "warn", "text": "\"about three in 10\" sits beside \"roughly half\" and \"about 44%\". Three number styles in one passage.", "done": false}, {"id": 41, "page": 11, "sev": "warn", "text": "Source line reads \"2023-24\"; page 7's reads \"2023-24\" with an en dash. Make both en dashes.", "done": false}, {"id": 42, "page": 11, "sev": "warn", "text": "Pull-quote frame is empty.", "done": false}, {"id": 43, "page": 12, "sev": "crit", "text": "Drop in the de-named rewrite. The deck \"One brother qualified, the other didn't\" plus the named brothers publishes a named man's declination to the entire field.", "done": false}, {"id": 44, "page": 12, "sev": "crit", "text": "\"Flexible Premium Life policy\" on first reference. Should be \"Flexible Premium Life (FPL)\", then FPL.", "done": false}, {"id": 45, "page": 12, "sev": "crit", "text": "Empty pull-quote frame, lower right.", "done": false}, {"id": 46, "page": 12, "sev": "warn", "text": "Three pull quotes were supplied and none are placed.", "done": false}, {"id": 47, "page": 12, "sev": "warn", "text": "\"property and casualty agency\" here against \"P&C agency owner\" on page 13. One spread, two styles.", "done": false}, {"id": 48, "page": 12, "sev": "warn", "text": "Chevron graphic bleeds left on 13 but sits inside the margin on 12.", "done": false}, {"id": 49, "page": 13, "sev": "crit", "text": "\"Foresters gets his first look\" to Catholic Order of Foresters or COF.", "done": false}, {"id": 50, "page": 13, "sev": "crit", "text": "\"Foresters flew him to a fall forum\" to COF.", "done": false}, {"id": 51, "page": 13, "sev": "crit", "text": "Empty pull-quote frame, lower left.", "done": false}, {"id": 52, "page": 13, "sev": "warn", "text": "Subhead \"Matt, help.\" carries quotation marks; \"Back to Moeller\" and \"Building around the gap\" do not.", "done": false}, {"id": 53, "page": 13, "sev": "note", "text": "Rob's headshot and standing line are in.", "done": true}, {"id": 54, "page": 14, "sev": "crit", "text": "Drop in the de-named rewrite.", "done": false}, {"id": 55, "page": 14, "sev": "crit", "text": "\"Flexible Premium Life (Flexible Premium Life)\" to \"Flexible Premium Life (FPL)\".", "done": false}, {"id": 56, "page": 14, "sev": "crit", "text": "Use FPL on every reference after the first.", "done": false}, {"id": 57, "page": 14, "sev": "crit", "text": "The table header row is broken. Column three's header is a value, \"$75,000 up front\", and the cell under it repeats $75,000. Column two's header says \"Annual Premium\" but its first cell is a five-year total. Rebuild as \"Standard schedule\" and \"Single payment up front\".", "done": false}, {"id": 58, "page": 14, "sev": "crit", "text": "Empty pull-quote frame, lower right.", "done": false}, {"id": 59, "page": 14, "sev": "warn", "text": "\"Just Over $80,000\" has a capital O mid-phrase.", "done": false}, {"id": 60, "page": 14, "sev": "warn", "text": "Table mixes \"Just over\" and \"About\" for the same kind of estimate.", "done": false}, {"id": 61, "page": 14, "sev": "warn", "text": "\"coowning\" lost its hyphen at the line break.", "done": false}, {"id": 62, "page": 15, "sev": "crit", "text": "Restore FPL inside Rick's two direct quotes. He said FPL; the proof changed his words.", "done": false}, {"id": 63, "page": 15, "sev": "crit", "text": "Section head \"Why he reaches for Flexible Premium Life\" to FPL.", "done": false}, {"id": 64, "page": 15, "sev": "crit", "text": "\"unique to Foresters\" to COF.", "done": false}, {"id": 65, "page": 15, "sev": "crit", "text": "Empty pull-quote frame, lower left.", "done": false}, {"id": 66, "page": 15, "sev": "warn", "text": "No pull quote placed.", "done": false}, {"id": 67, "page": 15, "sev": "note", "text": "Rick's headshot and standing line are in.", "done": true}, {"id": 68, "page": 16, "sev": "warn", "text": "No information on the page. Works only as the left half of the spread. Slated for replacement.", "done": false}, {"id": 69, "page": 16, "sev": "warn", "text": "Folio is white on pale sky and is hard to read.", "done": false}, {"id": 70, "page": 16, "sev": "warn", "text": "Not in the contents.", "done": false}, {"id": 71, "page": 17, "sev": "crit", "text": "\"March 7-11, 2027\" is four nights. The copy says \"This five-night Caribbean getaway.\" Fix the dates or the night count: it is a benefit claim on an incentive program.", "done": false}, {"id": 72, "page": 17, "sev": "warn", "text": "Print the qualification criteria instead of \"details are available through the Home Office and Agent Source.\"", "done": false}, {"id": 73, "page": 17, "sev": "warn", "text": "\"Agent Celebration\" appears three times: in the logo lockup, in the gold headline, and in the body.", "done": false}, {"id": 74, "page": 17, "sev": "warn", "text": "Date range uses a hyphen; page 2 uses an em dash.", "done": false}, {"id": 75, "page": 17, "sev": "warn", "text": "Not in the contents.", "done": false}, {"id": 76, "page": 18, "sev": "crit", "text": "The Fraternal Legacy Rider passage makes a dollar and tax claim. Confirm compliance signed off on this wording. The 5% maths against page 19 and is consistent.", "done": false}, {"id": 77, "page": 18, "sev": "warn", "text": "The intro asks \"why COF?\" and the first bolded question asks it again.", "done": false}, {"id": 78, "page": 18, "sev": "warn", "text": "Byline reads \"By Jordan Cassiani\" but the piece is a Q&A. Jordan is the subject, not the author.", "done": false}, {"id": 79, "page": 18, "sev": "warn", "text": "Pull-quote frame is empty.", "done": false}, {"id": 80, "page": 18, "sev": "note", "text": "Q&A questions now sit on their own lines.", "done": true}, {"id": 81, "page": 19, "sev": "crit", "text": "The last sentence is cut off: \"Get the flexible options you\". The copy is overset. Finish it or cut the paragraph.", "done": false}, {"id": 82, "page": 19, "sev": "crit", "text": "\"You and your spouse can each get $1,000,000 ... for less than $52 a month.\" The footnote shows $52 is the combined premium for both lives ($26.19 and $24.94). \"Each\" plus a combined figure reads as $52 per person. Reword.", "done": false}, {"id": 83, "page": 19, "sev": "crit", "text": "The flat plan had page 19 as Quick Start Contacts. There is no Quick Start Contacts page in this book. Both agent standing lines, and the de-named rewrites, point readers to it. Decide whether it was cut on purpose.", "done": false}, {"id": 84, "page": 19, "sev": "warn", "text": "Three type treatments on one page: sans headline, serif rider and life copy, sans intro and close. All centred.", "done": false}, {"id": 85, "page": 19, "sev": "warn", "text": "Footnote marker sits after the period in \"Rider.\"", "done": false}, {"id": 86, "page": 19, "sev": "warn", "text": "Not in the contents.", "done": false}, {"id": 87, "page": 20, "sev": "warn", "text": "Chart caption repeats the chart title directly above it: \"No hidden affluence\" twice.", "done": false}, {"id": 88, "page": 20, "sev": "warn", "text": "\"Four in ten Hispanic Catholics are 50 or older, against 70% of White Catholics\" mixes words and figures inside one comparison.", "done": false}, {"id": 89, "page": 20, "sev": "warn", "text": "Ethnic shares total 96 percent (54 White, 36 Hispanic, 4 Asian, 2 Black). Add the remainder or note the rounding.", "done": false}, {"id": 90, "page": 20, "sev": "warn", "text": "The chart interrupts the read. Move both charts to the foot of their pages.", "done": false}, {"id": 91, "page": 20, "sev": "warn", "text": "Replace the ghosted cathedral with the regional map.", "done": false}, {"id": 92, "page": 20, "sev": "note", "text": "Education chart runs all four bars in one color.", "done": true}, {"id": 93, "page": 20, "sev": "note", "text": "Byline capitalized.", "done": true}, {"id": 94, "page": 21, "sev": "crit", "text": "The source line on this page is the LIMRA line. Replace it with the Pew line now sitting on page 7. This article has no LIMRA data in it, and the 47 percent figure cited here is sourced in page 7's line.", "done": false}, {"id": 95, "page": 21, "sev": "warn", "text": "Cathedral ghosted behind the body copy. Check legibility on coated stock.", "done": false}, {"id": 96, "page": 21, "sev": "warn", "text": "Pull-quote frame is empty.", "done": false}, {"id": 97, "page": 22, "sev": "warn", "text": "\"Our Product Illustrator\" is first person on a page written in the third.", "done": false}, {"id": 98, "page": 22, "sev": "warn", "text": "Body says Klark Software; confirm the logo artwork, which reads Klark Proposal Software, Inc.", "done": false}, {"id": 99, "page": 22, "sev": "warn", "text": "Verify the Linas Sudzius biography, particularly founding AUC in 2001.", "done": false}, {"id": 100, "page": 22, "sev": "warn", "text": "Not in the contents.", "done": false}, {"id": 101, "page": 23, "sev": "crit", "text": "\"all newmember cases\" to \"new member\".", "done": false}, {"id": 102, "page": 23, "sev": "warn", "text": "\"met through a quick and non-invasive manner!\" to \"in a quick and non-invasive manner\". Drop the exclamation point.", "done": false}, {"id": 103, "page": 23, "sev": "warn", "text": "\"1035 Exchanges\" capitalized here, lowercase on pages 9 and 15.", "done": false}, {"id": 104, "page": 23, "sev": "warn", "text": "Trailing space after \"Qualifying Details\" pushes the underline past the text.", "done": false}, {"id": 105, "page": 23, "sev": "warn", "text": "\"Replacements or 1035 Exchanges from other carriers, please contact the Home Office.\" Comma splice.", "done": false}, {"id": 106, "page": 23, "sev": "warn", "text": "Not in the contents.", "done": false}, {"id": 107, "page": 24, "sev": "warn", "text": "No tracked URL.", "done": false}, {"id": 108, "page": 24, "sev": "warn", "text": "No QR code.", "done": false}, {"id": 109, "page": 24, "sev": "warn", "text": "Top third of the page is bare white.", "done": false}, {"id": 110, "page": 24, "sev": "warn", "text": "Same contact and email as page 5. Two recruiting calls to action, one destination, no way to tell which produced the response.", "done": false}, {"id": 111, "page": 24, "sev": "note", "text": "Carries a COF message instead of a partial ad over dead space.", "done": true}]
 };
 
@@ -1630,7 +1660,7 @@ var KEY='cof-desk-v2';
 var S = {
   title:'Catholic Agent & Advisor, Vol. III',
   ship:'2026-12-11', freeze:'2026-12-09', pages:24,
-  round:'3', fp:{}, checks:{}, corr:[], seq:1, week:null, carried:null, ret:{}
+  v:0, round:'3', steps:null, fp:{}, checks:{}, corr:[], seq:1, week:null, carried:null, ret:{}
 };
 
 /* Who gets a proof book. Keys are stable so a rename never orphans a row.
@@ -1650,9 +1680,14 @@ function load(){
     var o=JSON.parse(raw); for(var k in o){ if(o.hasOwnProperty(k)) S[k]=o[k]; }
     if(!S.week) S.week=JSON.parse(JSON.stringify(SEED_WEEK));
     if(!S.carried) S.carried=JSON.parse(JSON.stringify(SEED_CARRIED));
+    if(!S.steps) S.steps=defaultSteps();
+    if(migrate()) save();
     return;
   }catch(e){} }
   applySeed(); save();   /* first visit on this browser: start from the real issue */
+}
+function defaultSteps(){
+  return STEPS.map(function(s){ return {o:s[0], t:s[1], w:s[2], m:s[3]||0}; });
 }
 function applySeed(){
   S.fp=JSON.parse(JSON.stringify(SEED.fp));
@@ -1660,6 +1695,8 @@ function applySeed(){
   S.seq=S.corr.length+1;
   S.week=JSON.parse(JSON.stringify(SEED_WEEK));
   S.carried=JSON.parse(JSON.stringify(SEED_CARRIED));
+  S.steps=defaultSteps();
+  S.v=SCHEMA;            /* seeded data is already in the new shape */
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 load();
@@ -1747,7 +1784,7 @@ function renderToday(){
 
   /* stats */
   var total=S.pages|0, done=0, laid=0;
-  for(var i=1;i<=total;i++){ var st=(S.fp[i]&&S.fp[i].s)|0; if(st>=5) done++; if(st>=3) laid++; }
+  for(var i=1;i<=total;i++){ var st=(S.fp[i]&&S.fp[i].s)|0; if(st>=6) done++; if(st>=4) laid++; }
   var ctot=0,cdone=0;
   CHECKS.forEach(function(g,gi){ g[1].forEach(function(_,ii){ ctot++; if(S.checks[gi+'.'+ii]) cdone++; }); });
   var copen=0; S.corr.forEach(function(c){ if(!c.done) copen++; });
@@ -1944,8 +1981,8 @@ function weekFromShip(){
 /* ==================== flat plan ==================== */
 var selPage=null;
 function renderFP(){
-  var g=$('fp'); g.innerHTML=''; var total=S.pages|0, done=0, sum=[0,0,0,0,0,0];
-  for(var i=1;i<=total;i++){ var r=S.fp[i]||{s:0}; sum[r.s|0]++; if((r.s|0)>=5) done++; }
+  var g=$('fp'); g.innerHTML=''; var total=S.pages|0, done=0, sum=[0,0,0,0,0,0,0];
+  for(var i=1;i<=total;i++){ var r=S.fp[i]||{s:0}; sum[r.s|0]++; if((r.s|0)>=6) done++; }
 
   /* a real flat plan reads in spreads: cover alone, then 2-3, 4-5 ... back cover alone */
   var groups=[[1]];
@@ -1960,14 +1997,17 @@ function renderFP(){
       /* An owner chip on every tile reading "\u2014" is 24 marks that say
          nothing. It appears only once a page actually has an owner. */
       var own=(rec.o && rec.o!=='\u2014') ? '<span class="ow">'+esc(rec.o)+'</span>' : '';
+      var note=(rec.note||'').trim();
       var b=el('button','pg'+(selPage===n?' sel':''),
+        (note?'<span class="nt" aria-hidden="true">\u270E</span>':'')+
         own+'<span class="n">'+n+'</span>'+
         (rec.n ? '<span class="nm">'+esc(rec.n)+'</span>' : '')+
         '<span class="st">'+esc(STATUS[rec.s|0])+'</span>');
       b.setAttribute('data-s', rec.s|0); b.type='button';
       b.setAttribute('aria-label','Page '+n+', '+STATUS[rec.s|0]+
-        ', owner '+(OWNER_FULL[rec.o]||'unassigned')+(rec.n?', '+rec.n:''));
-      if(rec.n) b.title=rec.n;
+        ', owner '+(OWNER_FULL[rec.o]||'unassigned')+(rec.n?', '+rec.n:'')+
+        (note?'. Note: '+note:''));
+      if(rec.n || note) b.title=(rec.n||'')+(rec.n&&note?'\n\n':'')+note;
       (function(q, tile){
         tile.addEventListener('click', function(ev){
           /* A drag ends in a click; opening the detail panel on top of a
@@ -1987,10 +2027,10 @@ function renderFP(){
 
   $('fpBar').style.width = total? Math.round(done/total*100)+'%' : '0%';
   $('fpSum').textContent = done+' of '+total+' pages approved. '+
-    sum[0]+' not started, '+sum[3]+' laid out, '+sum[4]+' proofed.';
+    sum[0]+' not started, '+sum[3]+' in design, '+sum[4]+' designed, '+sum[5]+' proofed.';
   var lg=$('fpLegend'); lg.innerHTML='';
   STATUS.forEach(function(s,i){ lg.appendChild(el('span','lg','<i data-sw="'+i+'"></i>'+esc(s))); });
-  var cols=['var(--pg0)','var(--pg1)','var(--pg2)','var(--pg3)','var(--pg4)','var(--pg5)'];
+  var cols=['var(--pg0)','var(--pg1)','var(--pg2)','var(--pg3)','var(--pg4)','var(--pg5)','var(--pg6)'];
   [].forEach.call(lg.querySelectorAll('i[data-sw]'), function(n){ n.style.background=cols[+n.getAttribute('data-sw')]; });
 }
 function openDetail(p){
@@ -2009,6 +2049,14 @@ function openDetail(p){
     b.addEventListener('click', function(){ setFP(p,{o:o}); });
     ow.appendChild(b);
   });
+  var nn=$('fpdNotes'); nn.value=rec.note||'';
+  nn.oninput=function(){
+    var r=S.fp[p]||{s:0,o:'\u2014',n:''};
+    r.note=nn.value; S.fp[p]=r; save();
+    pushDeb('fpN'+p,'fp/'+p,function(){ return S.fp[p]; });
+    clearTimeout(DEB['fpR'+p]);
+    DEB['fpR'+p]=setTimeout(function(){ if(!isFocused(nn)) renderFP(); }, 700);
+  };
   var nt=$('fpdNote'); nt.value=rec.n||'';
   nt.oninput=function(){
     var rec=S.fp[p]||{s:0,o:'\u2014',n:''};
@@ -2028,7 +2076,7 @@ function fpOrder(){
   var out=[], total=S.pages|0;
   for(var i=1;i<=total;i++){
     var r=S.fp[i]||{s:0,o:'—',n:''};
-    out.push({s:r.s|0, o:r.o||'—', n:r.n||''});
+    out.push({s:r.s|0, o:r.o||'—', n:r.n||'', note:r.note||''});
   }
   return out;
 }
@@ -2453,36 +2501,102 @@ function retOutstanding(){
 }
 
 /* ==================== schedule ==================== */
+/* How long is left, in the units the work is done in: business days,
+   because nobody lays out a page on a Saturday. Counted from the day
+   after today, so tomorrow reads as 1, and a date that has gone by says
+   so rather than showing a bare negative. */
+function countdown(d){
+  if(!d) return '';
+  var t0=today();
+  if(d.getTime()===t0.getTime()) return '<b class="cd now">today</b>';
+  if(d<t0) return '<span class="cd past">'+(bizBetween(d,t0)-1)+'d ago</span>';
+  var left=bizBetween(t0,d)-1;
+  return '<b class="cd'+(left<=2?' soon':left<=5?' near':'')+'">'+left+'d</b>';
+}
+var schedEdit=false;
+function schedSteps(){
+  if(!S.steps || !S.steps.length) S.steps=defaultSteps();
+  return S.steps;
+}
+function schedRounds(){ var r=parseInt($('rounds').value,10); return isNaN(r)?3:Math.max(1,Math.min(5,r)); }
+function schedLead(){ var l=parseInt($('lead').value,10); return isNaN(l)?10:Math.max(1,Math.min(60,l)); }
+function pushSteps(){ save(); push('steps', S.steps); }
+
 function drawSched(){
   var v=$('inhome').value, body=$('schedbody');
   if(!v){ body.innerHTML=''; return; }
-  var home=parseD(v);
-  /* `parseInt(x) || d` turns a deliberate 0 into the default, so the field
-     silently ignores what was typed. Parse, then test for NaN, then clamp. */
-  var lv=parseInt($('lead').value,10);   if(isNaN(lv)) lv=10;
-  var rv=parseInt($('rounds').value,10); if(isNaN(rv)) rv=3;
-  var ld=Math.max(1, Math.min(60, lv));
-  var rd=Math.max(1, Math.min(5, rv));
+  var home=parseD(v), ld=schedLead(), rd=schedRounds();
   var files=backBiz(home, ld);
-  var rows=STEPS.filter(function(s){
-    if(rd>=3) return true;
-    if(rd===2) return s[1].indexOf('Second')!==0;
-    return s[1].indexOf('Second')!==0 && s[1].indexOf('Final proof')!==0;
+  var list=schedSteps();
+
+  /* Rounds hide the extra proof passes. Keyed off a number on the step,
+     not off its wording, so renaming a milestone cannot silently drop
+     it from the schedule. */
+  var idx=[];
+  list.forEach(function(s,i){ if((s.m|0)<=rd) idx.push(i); });
+  idx.sort(function(a,b){ return (list[b].o|0)-(list[a].o|0); });
+
+  body.innerHTML='';
+  idx.forEach(function(i){
+    var s=list[i], d=backBiz(files, s.o|0);
+    var tr=el('tr', (s.o|0)===18||(s.o|0)===0 ? 'key' : '');
+    tr.appendChild(el('td','d',fmt(d)));
+    if(schedEdit){
+      var tdT=el('td'), it=el('input','inp'); it.type='text'; it.value=s.t||'';
+      it.setAttribute('aria-label','Milestone');
+      it.addEventListener('input', function(){ s.t=it.value; pushDeb('st','steps',function(){return S.steps;}); });
+      tdT.appendChild(it); tr.appendChild(tdT);
+
+      var tdW=el('td'), iw=el('input','inp'); iw.type='text'; iw.value=s.w||'';
+      iw.style.width='118px'; iw.setAttribute('aria-label','Owner');
+      iw.addEventListener('input', function(){ s.w=iw.value; pushDeb('sw','steps',function(){return S.steps;}); });
+      tdW.appendChild(iw); tr.appendChild(tdW);
+
+      var tdO=el('td','o'), wrap=el('div','sdrow');
+      var io=el('input','inp'); io.type='number'; io.value=s.o|0; io.min='0'; io.max='120';
+      io.style.width='68px'; io.setAttribute('aria-label','Business days before press files');
+      io.addEventListener('input', function(){
+        var n=parseInt(io.value,10); if(isNaN(n)) return;
+        s.o=Math.max(0,Math.min(120,n)); pushDeb('so','steps',function(){return S.steps;});
+        clearTimeout(DEB['sr']); DEB['sr']=setTimeout(function(){ if(!isFocused(io)) drawSched(); },800);
+      });
+      var del=el('button','xbtn'); del.type='button'; del.title='Remove this milestone';
+      del.setAttribute('aria-label','Remove '+(s.t||'this milestone'));
+      del.appendChild(document.createTextNode('\u00D7'));
+      del.addEventListener('click', function(){
+        S.steps.splice(S.steps.indexOf(s),1); pushSteps(); drawSched(); toast('Milestone removed');
+      });
+      wrap.appendChild(io); wrap.appendChild(del); tdO.appendChild(wrap); tr.appendChild(tdO);
+    } else {
+      tr.appendChild(el('td',null,esc(s.t||'')));
+      tr.appendChild(el('td',null,esc(s.w||'\u2014')));
+      tr.appendChild(el('td','o',countdown(d)));
+    }
+    body.appendChild(tr);
   });
-  var html='';
-  rows.forEach(function(s){
-    var d=backBiz(files, s[0]), key=(s[0]===18||s[0]===0||s[0]===38);
-    html+='<tr'+(key?' class="key"':'')+'><td class="d">'+fmt(d)+'</td><td>'+esc(s[1])+'</td><td>'+esc(s[2])+'</td><td class="o">'+(s[0]?('F−'+s[0]):'F')+'</td></tr>';
-  });
-  html+='<tr class="key"><td class="d">'+fmt(home)+'</td><td>In home</td><td>&mdash;</td><td class="o">+'+ld+'</td></tr>';
-  body.innerHTML=html;
+
+  var hr=el('tr','key');
+  hr.appendChild(el('td','d',fmt(home)));
+  hr.appendChild(el('td',null,'In home'));
+  hr.appendChild(el('td',null,'\u2014'));
+  hr.appendChild(el('td','o', schedEdit ? '+'+ld : countdown(home)));
+  body.appendChild(hr);
+
+  $('schedLeftH').textContent = schedEdit ? 'Days before files' : 'Left';
 }
 function schedText(){
-  var out='Production schedule\nIn home: '+fmt(parseD($('inhome').value))+'\n\n';
-  [].forEach.call($('schedbody').querySelectorAll('tr'), function(tr){
-    var c=tr.children;
-    out += c[0].textContent+'   '+c[1].textContent+'   ('+c[2].textContent+')\n';
+  var v=$('inhome').value; if(!v) return '';
+  var home=parseD(v), ld=schedLead(), rd=schedRounds(), files=backBiz(home, ld);
+  var out='Production schedule\nIn home: '+fmt(home)+'\n\n';
+  /* Built from the data, not from the table: in edit mode the cells hold
+     inputs and their textContent is empty. */
+  var list=schedSteps().filter(function(s){ return (s.m|0)<=rd; })
+    .sort(function(a,b){ return (b.o|0)-(a.o|0); });
+  list.forEach(function(s){
+    var d=backBiz(files, s.o|0);
+    out += fmt(d)+'   '+(s.t||'')+'   ('+(s.w||'\u2014')+')\n';
   });
+  out += fmt(home)+'   In home\n';
   return out;
 }
 
@@ -2626,6 +2740,7 @@ $('fpCopy').addEventListener('click', function(){
   for(var i=1;i<=(S.pages|0);i++){
     var r=S.fp[i]||{s:0,o:'—',n:''};
     out+='p'+(i<10?' ':'')+i+'  '+STATUS[r.s|0]+(r.o&&r.o!=='—'?'  ('+OWNER_FULL[r.o]+')':'')+(r.n?'  '+r.n:'')+'\n';
+    if(r.note) out+='      note: '+String(r.note).replace(/\n+/g,' ')+'\n';
   }
   copyText(out,'Flat plan copied');
 });
@@ -2700,6 +2815,27 @@ $('ckCopyOpen').addEventListener('click', function(){
 /* schedule */
 ['inhome','lead','rounds'].forEach(function(id){
   $(id).addEventListener('input', drawSched); $(id).addEventListener('change', drawSched);
+});
+$('schedEditBtn').addEventListener('click', function(){
+  schedEdit=!schedEdit;
+  this.textContent = schedEdit ? 'Done editing' : 'Edit the schedule';
+  $('schedTools').classList.toggle('hide', !schedEdit);
+  drawSched();
+});
+$('schedAdd').addEventListener('click', function(){
+  schedSteps().push({o:12, t:'New milestone', w:'', m:0});
+  pushSteps(); drawSched(); toast('Milestone added. Set its days before files.');
+});
+$('schedReset').addEventListener('click', function(){
+  if(this.getAttribute('data-arm')){
+    S.steps=defaultSteps(); pushSteps(); drawSched();
+    this.removeAttribute('data-arm'); this.textContent='Reset to the standard schedule';
+    toast('Standard schedule restored');
+  } else {
+    this.setAttribute('data-arm','1'); this.textContent='Press again to discard your edits';
+    var b=this; setTimeout(function(){ b.removeAttribute('data-arm');
+      b.textContent='Reset to the standard schedule'; },4000);
+  }
 });
 $('schedCopy').addEventListener('click', function(){ copyText(schedText(),'Schedule copied'); });
 
@@ -2778,7 +2914,7 @@ function pushShared(){
   try{
     SY.db.ref('desk').update({
       settings:{title:S.title,ship:S.ship,freeze:S.freeze,pages:S.pages,round:S.round},
-      week:S.week||[], carried:S.carried||[], fp:S.fp||{}, corr:corrToObj(), returns:S.ret||{}
+      week:S.week||[], carried:S.carried||[], fp:S.fp||{}, corr:corrToObj(), returns:S.ret||{}, steps:S.steps||[]
     });
   }catch(e){}
 }
@@ -2828,6 +2964,10 @@ function startSync(){
           if(!typingNow()) renderFP();
           renderToday(); });
         sub('corr',    function(v){ S.corr=objToCorr(v||{}); save(); renderCorr(); renderToday(); });
+        sub('steps', function(v){
+          if(!v || !v.length) return;
+          if(schedEdit && typingNow()) return;    /* someone is mid-word */
+          S.steps=v; save(); drawSched(); });
         sub('returns', function(v){
           S.ret=v||{}; save();
           /* Rebuilding the table would steal the cursor out of a notes
