@@ -24,7 +24,7 @@ linkable and the back button works.
 | Schedule | Backward-schedule calculator. Enter an in-home date, get fourteen milestones in business days. Printer lead defaults to 10, Sheridan's documented 9-10 business days from approved press files. |
 | House style | Nineteen rule cards with a live filter, tagged by source: the COF Magazine & Writing Style Guide of January 4 2024, or additions settled for the agent book. |
 | Design | The InDesign build in thirteen filterable steps: file prep, InCopy, paragraph styles, columns and fitting, color, photos and captions, galleries, Court News and Matching Funds, contents, standing pages, QR codes, approvals, stock. |
-| Publishing | Proof books, DSC export, InSite upload and approval, the `_R1` rule, PagePro, postage statements, Library of Congress, the insert card. |
+| Publishing | Proof books, DSC export, InSite upload and approval, the `_R1` rule, postage statements, Library of Congress, PagePro. |
 | Specs & roles | Printer specs and file naming, outside contacts by name and role, who does what, the correction loop. |
 | Emails | Four templates. Fill the highlighted fields and the draft fills itself in, then copy. |
 
