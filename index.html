@@ -236,36 +236,45 @@ textarea.inp{resize:vertical;min-height:72px;line-height:1.55}
 .open ul.plain li::before{background:var(--brick);opacity:.55}
 
 /* ---------- flat plan ---------- */
-/* ---- the flat plan link on Today ----
-   It pulses rather than blinks. A hard on/off flash is the one kind of
-   motion that can trigger a seizure, and it stops being information
-   after the first second anyway. This breathes, slowly, and gives up
-   after a few cycles so it is not still waving an hour later. */
-.cta{display:flex;align-items:center;gap:12px;margin:0 0 20px;padding:14px 18px;
-  background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--acc);
+/* ---- the three working links on Today ----
+   Each carries the colour it already means elsewhere in the app: blue
+   for the plan, brick for corrections because brick is Critical in that
+   list, gold for the checklist because gold is work in progress. Only
+   one ever pulses, chosen by what is actually most urgent; three things
+   blinking at once is a slot machine, not a signal. It pulses rather
+   than blinks, because a hard on/off flash is the one kind of motion
+   that can trigger a seizure and it carries no information after the
+   first second. Six breaths, about nine seconds, then it settles. */
+.ctas{display:grid;gap:10px;margin:0 0 20px}
+.cta{--cta:var(--acc);--cta-soft:var(--blue-soft);
+  display:flex;align-items:center;gap:12px;padding:13px 17px;
+  background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--cta);
   border-radius:var(--r);box-shadow:var(--sh);color:var(--ink);text-decoration:none;
-  transition:transform .12s,box-shadow .12s,border-color .12s}
+  transition:transform .12s,box-shadow .12s}
+.cta.c-corr{--cta:var(--brick);--cta-soft:var(--brick-soft)}
+.cta.c-check{--cta:var(--gold);--cta-soft:var(--gold-soft)}
 .cta:hover{transform:translateY(-1px);box-shadow:var(--shup)}
-.cta:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.cta .cta-dot{width:9px;height:9px;border-radius:50%;background:var(--acc);flex:none}
+.cta:focus-visible{outline:2px solid var(--cta);outline-offset:2px}
+.cta .cta-dot{width:9px;height:9px;border-radius:50%;background:var(--cta);flex:none}
 .cta .cta-t{font-weight:700;font-size:15.5px;flex:none}
 .cta .cta-sub{font-size:13.5px;color:var(--muted);flex:1;min-width:0;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cta .cta-go{font-size:17px;color:var(--acc);flex:none}
+.cta .cta-go{font-size:17px;color:var(--cta);flex:none}
 .cta.pulse{animation:ctaPulse 1.5s ease-in-out 6}
 .cta.pulse .cta-dot{animation:ctaDot 1.5s ease-in-out 6}
 @keyframes ctaPulse{
   0%,100%{box-shadow:var(--sh)}
-  50%{box-shadow:0 0 0 4px var(--blue-soft),var(--shup)}
+  50%{box-shadow:0 0 0 4px var(--cta-soft),var(--shup)}
 }
 @keyframes ctaDot{0%,100%{opacity:1}50%{opacity:.25}}
-@media(max-width:560px){
-  .cta{flex-wrap:wrap;gap:8px 10px}
-  .cta .cta-sub{flex-basis:100%;white-space:normal}
+@media(max-width:620px){
+  .cta{flex-wrap:wrap;gap:7px 10px;padding:12px 15px}
+  .cta .cta-sub{flex-basis:100%;white-space:normal;order:3}
+  .cta .cta-go{margin-left:auto}
 }
 @media (prefers-reduced-motion:reduce){
   .cta.pulse,.cta.pulse .cta-dot{animation:none}
-  .cta{border-left-width:5px}
+  .cta.pulse{border-left-width:7px}
 }
 .grid24{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:16px 18px}
 /* ---- rearranging the flat plan ----
@@ -680,12 +689,26 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
 
     <div class="statrow" id="stats"></div>
 
-    <a class="cta pulse" id="fpLink" href="#flatplan">
-      <span class="cta-dot" aria-hidden="true"></span>
-      <span class="cta-t">Open the flat plan</span>
-      <span class="cta-sub" id="fpLinkSub"></span>
-      <span class="cta-go" aria-hidden="true">&rarr;</span>
-    </a>
+    <div class="ctas">
+      <a class="cta c-plan" id="fpLink" href="#flatplan">
+        <span class="cta-dot" aria-hidden="true"></span>
+        <span class="cta-t">Flat plan</span>
+        <span class="cta-sub" id="fpLinkSub"></span>
+        <span class="cta-go" aria-hidden="true">&rarr;</span>
+      </a>
+      <a class="cta c-corr" id="corrLink" href="#corrections">
+        <span class="cta-dot" aria-hidden="true"></span>
+        <span class="cta-t">Corrections</span>
+        <span class="cta-sub" id="corrLinkSub"></span>
+        <span class="cta-go" aria-hidden="true">&rarr;</span>
+      </a>
+      <a class="cta c-check" id="ckLink" href="#checklist">
+        <span class="cta-dot" aria-hidden="true"></span>
+        <span class="cta-t">Proof checklist</span>
+        <span class="cta-sub" id="ckLinkSub"></span>
+        <span class="cta-go" aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
 
     <div class="h2row">
       <h2 style="margin:0">The week</h2>
@@ -1427,7 +1450,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-09i';
+var BUILD='2026-12-09j';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -1699,7 +1722,7 @@ function go(name){
   /* Re-arm the flat plan pulse each time Today comes back, so it draws
      the eye on arrival and then settles instead of waving all day. */
   if(name==='today'){
-    var c=$('fpLink');
+    var c=document.querySelector('#v-today .cta.pulse');
     if(c){ c.classList.remove('pulse'); void c.offsetWidth; c.classList.add('pulse'); }
   }
 }
@@ -1745,6 +1768,25 @@ function renderToday(){
     : notApproved===0 ? 'All ' + total + ' pages approved'
     : notApproved + ' of ' + total + ' pages still to approve'
       + (laid<total ? ', ' + (total-laid) + ' not laid out yet' : '');
+  $('corrLinkSub').textContent = !S.corr.length ? 'Nothing on the list yet'
+    : copen===0 ? 'All ' + S.corr.length + ' ticked off'
+    : copen + ' still open' + (crit ? ', ' + crit + ' critical' : '');
+  $('ckLinkSub').textContent = cdone===ctot ? 'Round ' + S.round + ' checked end to end'
+    : (ctot-cdone) + ' of ' + ctot + ' still to check, round ' + S.round;
+
+  /* Exactly one pulses, and it is whichever is genuinely most pressing:
+     a critical correction beats an unapproved page, which beats an
+     unticked check. With nothing pressing, nothing moves. */
+  var urgent = crit ? 'corrLink'
+             : copen ? 'corrLink'
+             : notApproved ? 'fpLink'
+             : (cdone<ctot) ? 'ckLink' : null;
+  ['fpLink','corrLink','ckLink'].forEach(function(id){
+    var n=$(id); if(!n) return;
+    var want = (id===urgent);
+    if(want && !n.classList.contains('pulse')){ void n.offsetWidth; n.classList.add('pulse'); }
+    if(!want) n.classList.remove('pulse');
+  });
 
   if(!isFocused($('setTitle'))) $('setTitle').value=S.title;
   if(!isFocused($('setShip')))   $('setShip').value=S.ship;
