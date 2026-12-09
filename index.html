@@ -237,6 +237,25 @@ textarea.inp{resize:vertical;min-height:72px;line-height:1.55}
 
 /* ---------- flat plan ---------- */
 .grid24{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:16px 18px}
+/* ---- rearranging the flat plan ----
+   Tiles live in separate spread containers, so a reorder cannot be a
+   single grid shuffle. Each tile is instead translated to the slot it
+   would occupy, measured live, which handles the gaps between spreads
+   and the lone cover tiles without special cases. */
+.arrange .pg{touch-action:none;cursor:grab}
+.arrange .pg{animation:jiggle .42s ease-in-out infinite alternate}
+.arrange .pg:nth-child(even){animation-delay:-.21s}
+@keyframes jiggle{from{transform:rotate(-.65deg)}to{transform:rotate(.65deg)}}
+.pg.shift{transition:transform .19s cubic-bezier(.2,.7,.3,1);animation:none}
+.pg.lifted{animation:none;opacity:.28;transition:opacity .12s}
+.pgghost{position:fixed;z-index:200;pointer-events:none;margin:0;
+  box-shadow:var(--shup);transform-origin:center;will-change:transform;
+  transition:box-shadow .15s}
+.pgdrop{outline:2px dashed var(--acc);outline-offset:2px;border-radius:var(--r2)}
+@media (prefers-reduced-motion:reduce){
+  .arrange .pg{animation:none}
+  .pg.shift{transition:none}
+}
 .spread{min-width:0}
 .spread .sl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
   margin-bottom:5px;display:flex;justify-content:space-between;gap:10px;align-items:baseline;
@@ -699,7 +718,12 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
     <div class="card pad" style="margin-bottom:18px">
       <div class="bar" style="margin-bottom:9px"><i id="fpBar" style="width:0%"></i></div>
       <div style="font-size:13.5px;color:var(--muted)" id="fpSum"></div>
+      <div class="btnrow" style="margin:12px 0 0">
+        <button class="btn dim" id="fpArrange" type="button" aria-pressed="false">Rearrange pages</button>
+        <button class="btn dim hide" id="fpUndo" type="button">Undo the last move</button>
+      </div>
     </div>
+    <p class="note hide" id="fpArrangeNote" style="margin:-6px 0 14px">Drag a page onto another and the rest shift to make room, the way the book would really repaginate. Page numbers stay put; what is on them moves. Keyboard: tab to a page, then arrow keys. Press Escape or Done when you are finished.</p>
     <div class="grid24" id="fp"></div>
     <div class="legend" id="fpLegend"></div>
     <div class="pgdetail hide" id="fpDetail">
@@ -1365,7 +1389,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-09e';
+var BUILD='2026-12-09f';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -1850,7 +1874,18 @@ function renderFP(){
       b.setAttribute('aria-label','Page '+n+', '+STATUS[rec.s|0]+
         ', owner '+(OWNER_FULL[rec.o]||'unassigned')+(rec.n?', '+rec.n:''));
       if(rec.n) b.title=rec.n;
-      (function(q){ b.addEventListener('click', function(){ selPage=q; renderFP(); openDetail(q); }); })(n);
+      (function(q, tile){
+        tile.addEventListener('click', function(ev){
+          /* A drag ends in a click; opening the detail panel on top of a
+             move the person just made is never what they meant. */
+          if(arrange || tile.getAttribute('data-dragged')){
+            tile.removeAttribute('data-dragged'); ev.preventDefault(); return;
+          }
+          selPage=q; renderFP(); openDetail(q);
+        });
+        tile.addEventListener('pointerdown', function(ev){ fpPointerDown(tile, ev); });
+        tile.addEventListener('keydown', function(ev){ fpKey(tile, q, ev); });
+      })(n, b);
       pr.appendChild(b);
     });
     sp.appendChild(pr); g.appendChild(sp);
@@ -1889,6 +1924,196 @@ function openDetail(p){
     DEB['fpr'+p]=setTimeout(function(){ if(!isFocused(nt)) renderFP(); }, 700);
   };
 }
+/* ==================== rearranging the flat plan ====================
+   Page numbers are fixed: page 7 is always page 7. What moves is what
+   sits on it, so a move splices the records and renumbers, the way a
+   book repaginates when an article shifts. */
+var arrange=false, fpUndo=null, drag=null;
+
+function fpOrder(){
+  var out=[], total=S.pages|0;
+  for(var i=1;i<=total;i++){
+    var r=S.fp[i]||{s:0,o:'—',n:''};
+    out.push({s:r.s|0, o:r.o||'—', n:r.n||''});
+  }
+  return out;
+}
+function fpApply(list, label){
+  var before=fpOrder();
+  for(var i=0;i<list.length;i++) S.fp[i+1]=list[i];
+  save(); push('fp', S.fp); renderFP(); renderToday();
+  fpUndo={list:before, label:label};
+  $('fpUndo').classList.remove('hide');
+  if(label) toast(label);
+}
+function fpMove(from, to){
+  if(from===to) return;
+  var list=fpOrder();
+  var moved=list.splice(from,1)[0];
+  list.splice(to,0,moved);
+  var what=moved.n ? '“'+moved.n+'”' : 'Page '+(from+1);
+  fpApply(list, what+' moved to page '+(to+1));
+  selPage=to+1;
+}
+function setArrange(on){
+  arrange=!!on;
+  $('fp').classList.toggle('arrange', arrange);
+  var b=$('fpArrange');
+  b.textContent = arrange ? 'Done rearranging' : 'Rearrange pages';
+  b.setAttribute('aria-pressed', arrange ? 'true' : 'false');
+  b.classList.toggle('dim', !arrange);
+  $('fpArrangeNote').classList.toggle('hide', !arrange);
+  if(arrange) $('fpDetail').classList.add('hide');
+}
+
+/* Measure every tile, work out where each would land, and translate it
+   there. Re-measured on each hover change so nested layouts stay honest. */
+function fpPreview(from, to){
+  var tiles=[].slice.call(document.querySelectorAll('#fp .pg'));
+  if(!drag || !drag.rects) return;
+  var order=[]; for(var i=0;i<tiles.length;i++) order.push(i);
+  var m=order.splice(from,1)[0]; order.splice(to,0,m);
+  // order[newIndex] = oldIndex, so invert it to find each tile's new slot
+  var slot={}; order.forEach(function(oldI,newI){ slot[oldI]=newI; });
+  tiles.forEach(function(t,i){
+    if(i===from){ return; }
+    var a=drag.rects[i], b=drag.rects[slot[i]];
+    if(!a||!b){ return; }
+    t.classList.add('shift');
+    var dx=Math.round(b.left-a.left), dy=Math.round(b.top-a.top);
+    t.style.transform = (dx||dy) ? 'translate('+dx+'px,'+dy+'px)' : '';
+  });
+}
+function fpClearPreview(){
+  [].forEach.call(document.querySelectorAll('#fp .pg'), function(t){
+    t.classList.remove('shift','lifted','pgdrop'); t.style.transform='';
+  });
+}
+function fpIndexAt(x,y){
+  if(!drag) return drag ? drag.from : 0;
+  var best=-1, bestD=Infinity;
+  drag.rects.forEach(function(r,i){
+    var cx=r.left+r.width/2, cy=r.top+r.height/2;
+    var d=(x-cx)*(x-cx)+(y-cy)*(y-cy);
+    if(d<bestD){ bestD=d; best=i; }
+  });
+  return best<0 ? drag.from : best;
+}
+function fpDragStart(tile, ev){
+  var tiles=[].slice.call(document.querySelectorAll('#fp .pg'));
+  var from=tiles.indexOf(tile);
+  if(from<0) return;
+  var rects=tiles.map(function(t){
+    var r=t.getBoundingClientRect();
+    return {left:r.left, top:r.top, width:r.width, height:r.height};
+  });
+  var r=rects[from];
+  var ghost=tile.cloneNode(true);
+  ghost.className='pg pgghost';
+  ghost.setAttribute('data-s', tile.getAttribute('data-s'));
+  ghost.style.left=r.left+'px'; ghost.style.top=r.top+'px';
+  ghost.style.width=r.width+'px'; ghost.style.height=r.height+'px';
+  document.body.appendChild(ghost);
+  tile.classList.add('lifted');
+  drag={tile:tile, ghost:ghost, from:from, to:from, rects:rects,
+        ox:ev.clientX-r.left, oy:ev.clientY-r.top, moved:false};
+  fpGhostTo(ev.clientX, ev.clientY, 1.06);
+}
+function fpGhostTo(x,y,scale){
+  if(!drag) return;
+  var r=drag.rects[drag.from];
+  drag.ghost.style.transform='translate('+Math.round(x-drag.ox-r.left)+'px,'+
+    Math.round(y-drag.oy-r.top)+'px) scale('+(scale||1.06)+')';
+}
+function fpDragMove(ev){
+  if(!drag) return;
+  drag.moved=true;
+  fpGhostTo(ev.clientX, ev.clientY);
+  var t=fpIndexAt(ev.clientX, ev.clientY);
+  if(t!==drag.to){ drag.to=t; fpPreview(drag.from, t); }
+}
+function fpDragEnd(cancel){
+  if(!drag) return;
+  var d=drag; drag=null;
+  if(d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
+  fpClearPreview();
+  if(!cancel && d.moved && d.to!==d.from) fpMove(d.from, d.to);
+  else renderFP();
+}
+
+/* Outside rearrange mode a press has to earn the drag: a hold, the way a
+   phone home screen works, so an ordinary tap still opens the page. */
+var holdT=null;
+function fpPointerDown(tile, ev){
+  if(ev.button && ev.button!==0) return;
+  var sx=ev.clientX, sy=ev.clientY, started=false, id=ev.pointerId;
+
+  function begin(e){
+    if(started || drag) return;
+    started=true;
+    clearTimeout(holdT);
+    if(!arrange) setArrange(true);
+    try{ tile.setPointerCapture(id); }catch(err){}
+    fpDragStart(tile, e||ev);
+  }
+  function move(e){
+    if(e.pointerId!==id) return;
+    if(drag){ e.preventDefault(); fpDragMove(e); return; }
+    var far=Math.abs(e.clientX-sx)>6 || Math.abs(e.clientY-sy)>6;
+    if(far){
+      if(arrange) begin(e);                      /* mode on: drag at once */
+      else { clearTimeout(holdT); cleanup(); }   /* a scroll, not a drag */
+    }
+  }
+  function up(e){
+    if(e.pointerId!==id) return;
+    clearTimeout(holdT);
+    if(drag){ tile.setAttribute('data-dragged','1'); fpDragEnd(false); }
+    cleanup();
+  }
+  function cancel(e){
+    if(e && e.pointerId!==id) return;
+    clearTimeout(holdT);
+    if(drag) fpDragEnd(true);
+    cleanup();
+  }
+  /* Pointer events carry the logic, but only a non-passive touchmove can
+     stop the page scrolling. touch-action cannot do it here: by the time
+     the hold fires the browser has already chosen to scroll, and it then
+     cancels the pointer stream out from under the drag. */
+  function tmove(e){ if(drag) e.preventDefault(); }
+  function cleanup(){
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', up);
+    window.removeEventListener('pointercancel', cancel);
+    window.removeEventListener('touchmove', tmove);
+  }
+  window.addEventListener('pointermove', move, {passive:false});
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', cancel);
+  window.addEventListener('touchmove', tmove, {passive:false});
+
+  if(arrange) return;                   /* mode is on; wait for movement */
+  holdT=setTimeout(function(){ begin(null); }, 420);
+}
+
+/* Keyboard equivalent, so rearranging is not mouse-only. */
+function fpKey(tile, page, ev){
+  if(!arrange) return;
+  var total=S.pages|0, from=page-1, to=null;
+  if(ev.key==='ArrowRight'||ev.key==='ArrowDown') to=Math.min(total-1, from+1);
+  else if(ev.key==='ArrowLeft'||ev.key==='ArrowUp') to=Math.max(0, from-1);
+  else if(ev.key==='Home') to=0;
+  else if(ev.key==='End') to=total-1;
+  else if(ev.key==='Escape'){ setArrange(false); renderFP(); return; }
+  else return;
+  ev.preventDefault();
+  if(to===from) return;
+  fpMove(from, to);
+  var next=document.querySelectorAll('#fp .pg')[to];
+  if(next) next.focus();
+}
+
 function setFP(p,patch,quiet){
   var rec=S.fp[p]||{s:0,o:'—',n:''};
   for(var k in patch){ if(patch.hasOwnProperty(k)) rec[k]=patch[k]; }
@@ -2331,6 +2556,20 @@ $('cClearAll').addEventListener('click', function(){
 });
 
 /* checklist */
+/* flat plan rearranging */
+$('fpArrange').addEventListener('click', function(){ setArrange(!arrange); renderFP(); });
+$('fpUndo').addEventListener('click', function(){
+  if(!fpUndo) return;
+  var back=fpUndo.list;
+  fpUndo=null; $('fpUndo').classList.add('hide');
+  for(var i=0;i<back.length;i++) S.fp[i+1]=back[i];
+  save(); push('fp', S.fp); renderFP(); renderToday();
+  toast('Move undone');
+});
+document.addEventListener('keydown', function(e){
+  if(e.key==='Escape' && arrange && !drag){ setArrange(false); renderFP(); }
+});
+
 $('ckRound').addEventListener('change', function(){ S.round=this.value; save(); push('settings/round', S.round); renderReturns(); renderToday(); });
 $('ckReset').addEventListener('click', function(){
   S.checks={}; save(); renderChecks(); renderToday(); toast('Cleared for a new round');
