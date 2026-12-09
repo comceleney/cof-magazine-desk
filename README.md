@@ -27,7 +27,12 @@ linkable and the back button works.
 | Publishing | Proof books, DSC export, InSite upload and approval, the `_R1` rule, PagePro, postage statements, Library of Congress, the insert card. |
 | Specs & roles | Printer specs and file naming, outside contacts by name and role, who does what, the correction loop. |
 | Emails | Four templates. Fill the highlighted fields and the draft fills itself in, then copy. |
-| Chat | Shared chat for whatever does not belong on the correction list. Emoji reactions on messages and on every correction row. Needs the shared connection; shows an explanatory panel without it. |
+
+Chat is not a view. It is a single docked box fixed to the bottom right of
+every page, open by default on a desktop and collapsed on a phone, with the
+state remembered. Nine emoji reactions sit on each message and on every
+correction row. Without the shared connection the dock explains itself rather
+than showing an empty box.
 
 The sidebar carries live counts: corrections still open, checks still unchecked,
 pages not yet approved.
