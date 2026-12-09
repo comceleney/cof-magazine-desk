@@ -569,7 +569,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
   <section class="view" id="v-flatplan">
     <div class="vhead">
       <h1>Flat plan</h1>
-      <p class="lede">Where every page actually stands. Click a page to set its status and who owns it. Split the book by spread rather than by task, so each designer owns a run of pages end to end.</p>
+      <p class="lede">Click a page to set its status and who owns it.</p>
     </div>
     <div class="card pad" style="margin-bottom:18px">
       <div class="bar" style="margin-bottom:9px"><i id="fpBar" style="width:0%"></i></div>
@@ -594,7 +594,6 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
   <section class="view" id="v-corrections">
     <div class="vhead">
       <h1>Correction list</h1>
-      <p class="lede">The house rule is that corrections go to design as a numbered list with a box beside each item, never as prose in an email. Build the list here, copy it, send it. Design ticks items off and sends the data back.</p>
     </div>
 
     <div class="card pad noprint" style="margin-bottom:18px">
@@ -624,8 +623,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
   <section class="view" id="v-checklist">
     <div class="vhead">
       <h1>Proof checklist</h1>
-      <p class="lede">Run it on every round, not just the first. Corrections buried in a paragraph of email are easy to lose, which is most of why Volume III needed three rounds; a numbered list with boxes is much harder to lose.</p>
-    </div>
+          </div>
     <div class="card pad" style="margin-bottom:18px">
       <div class="frow" style="align-items:center">
         <div class="fld" style="width:132px"><label class="fl" for="ckRound">Proof round</label>
@@ -647,8 +645,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
   <section class="view" id="v-schedule">
     <div class="vhead">
       <h1>Schedule</h1>
-      <p class="lede">For the next issue. Enter the date it should land in mailboxes and everything works backward in business days. Volume III was planned on five weeks from kickoff to in-home, which is how we got to a four-day edit week. This runs about eleven.</p>
-    </div>
+          </div>
     <div class="card pad" style="margin-bottom:18px">
       <div class="frow">
         <div class="fld"><label class="fl" for="inhome">In-home date</label><input class="inp" type="date" id="inhome" style="width:178px" value="2027-05-14"></div>
@@ -666,7 +663,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
   <section class="view" id="v-style">
     <div class="vhead">
       <h1>House style</h1>
-      <p class="lede">COF runs on <b>AP style</b> plus the rules below. Cards marked <span class="src off">COF guide</span> come from the COF Magazine &amp; Writing Style Guide dated January 4, 2024, and are the organization standard. Cards marked <span class="src caa">CA&amp;A</span> are additions for the agent book, settled during Volume III. If one of them is wrong or makes a page harder to set, say so and we will change it.</p>
+      <p class="lede">COF runs on <b>AP style</b> plus the rules below. Cards marked <span class="src off">COF guide</span> come from the COF Magazine &amp; Writing Style Guide dated January 4, 2024, and are the organization standard. Cards marked <span class="src caa">CA&amp;A</span> are additions for the agent book, settled during Volume III.</p>
       <input class="inp" id="styleFind" placeholder="Filter: quotes, court, agent, credits, numbers, hyphens, bishop&hellip;" style="max-width:460px;margin-top:4px">
     </div>
     <div class="rule-grid" id="styleGrid">
@@ -1033,7 +1030,6 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
   <section class="view" id="v-publishing">
     <div class="vhead">
       <h1>Publishing</h1>
-      <p class="lede">Proof books through to the post office. This is the part where a mistake costs money rather than embarrassment, so the order matters.</p>
     </div>
 
     <h3>1. Proof books</h3>
@@ -1516,9 +1512,9 @@ function renderToday(){
   var crit=0; S.corr.forEach(function(c){ if(!c.done && c.sev==='crit') crit++; });
 
   $('stats').innerHTML=
-    stat('Pages approved', done+' / '+total, laid+' laid out or better', done<total) +
-    stat('Corrections open', String(copen), crit+' of them critical', copen>0) +
-    stat('Checklist, round '+S.round, cdone+' / '+ctot, (ctot-cdone)+' still to check', cdone<ctot);
+    stat('Pages approved', done+' / '+total, '', done<total) +
+    stat('Corrections open', String(copen), '', copen>0) +
+    stat('Checklist, round '+S.round, cdone+' / '+ctot, '', cdone<ctot);
 
   if(!isFocused($('setTitle'))) $('setTitle').value=S.title;
   if(!isFocused($('setShip')))   $('setShip').value=S.ship;
@@ -1527,7 +1523,8 @@ function renderToday(){
   navBadges(copen, ctot-cdone, total-done);
 }
 function stat(k,v,s,hot){
-  return '<div class="stat'+(hot?' hot':'')+'"><div class="k">'+esc(k)+'</div><div class="v">'+esc(v)+'</div><div class="s">'+esc(s)+'</div></div>';
+  return '<div class="stat'+(hot?' hot':'')+'"><div class="k">'+esc(k)+'</div><div class="v">'+esc(v)+'</div>'+
+    (s ? '<div class="s">'+esc(s)+'</div>' : '')+'</div>';
 }
 function navBadges(corrOpen, ckLeft, pgLeft){
   function set(id,n,hot){
