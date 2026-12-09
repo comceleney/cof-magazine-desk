@@ -303,6 +303,29 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
 .ex .no{color:var(--brick);font-weight:600} .ex .yes{color:var(--blue);font-weight:600}
 .ex div{margin-bottom:5px} .ex div:last-child{margin-bottom:0}
 .hide{display:none!important}
+/* chat */
+.chatwrap{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.chatlist{max-height:min(56vh,520px);overflow-y:auto;padding:14px 18px}
+.msg{padding:7px 0 3px}
+.msg .mh{display:flex;gap:9px;align-items:baseline;margin-top:7px}
+.msg .mn{font-weight:700;font-size:14px;color:var(--blue)}
+.msg.mine .mn{color:var(--navy)}
+.msg .mt{font-size:11.5px;color:var(--muted)}
+.msg .mb{font-size:15px;color:var(--ink2);white-space:pre-wrap;word-break:break-word;margin-top:2px}
+.rxrow{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.rx{font-size:13px;line-height:1;padding:4px 8px;border-radius:999px;border:1px solid var(--rule);
+  background:var(--card);cursor:pointer;color:var(--ink2);transition:all .1s}
+.rx:hover{border-color:var(--blue);background:var(--blue-soft)}
+.rx.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:600}
+.rx.bare{opacity:0;border-color:transparent}
+.msg:hover .rx.bare,.corr:hover .rx.bare,.rx.bare:focus-visible{opacity:.5}
+.msg:hover .rx.bare:hover,.corr:hover .rx.bare:hover{opacity:1}
+@media(hover:none){.rx.bare{opacity:.45}}
+.chatbar{display:flex;gap:9px;align-items:flex-end;border-top:1px solid var(--hair);background:var(--sunk);padding:12px 14px}
+.chatbar #chatName{flex:0 0 150px}
+.chatbar #chatMsg{flex:1;min-height:40px;max-height:160px;resize:none;overflow:auto}
+@media(max-width:620px){.chatbar{flex-wrap:wrap}.chatbar #chatName{flex:1 1 100%}}
+.corr .rxrow{flex-basis:100%}
 .boot{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--brick);
   border-radius:var(--r);box-shadow:var(--sh);padding:18px 22px 20px;margin-bottom:22px;max-width:70ch}
 .boot h2{font-size:20px;margin:0 0 10px}
@@ -409,8 +432,6 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
     <div class="band">
       <div class="bk">Live &middot; <i id="bIss">Catholic Agent &amp; Advisor</i></div>
       <div class="bb" id="bMain">&nbsp;</div>
-      <div id="bCount" style="font-size:14.5px;opacity:.94"></div>
-      <div class="bf" id="bFreeze"></div>
     </div>
 
     <div class="statrow" id="stats"></div>
@@ -1101,6 +1122,30 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
     </ul>
   </section>
 
+  <!-- ============ CHAT ============ -->
+  <section class="view" id="v-chat">
+    <div class="vhead">
+      <h1>Chat</h1>
+      <p class="lede">For the back and forth that does not belong on the correction list. Everyone with the link sees it. Nothing here is private, and nothing here is a record: put decisions on the correction list or in the week.</p>
+    </div>
+
+    <div class="card pad" id="chatOff">
+      <p style="margin:0">Chat needs the shared connection, and this browser is running local-only. The chip in the top bar says which mode you are in.</p>
+    </div>
+
+    <div id="chatLive" class="hide">
+      <div class="chatwrap">
+        <div class="chatlist" id="chatList"></div>
+        <div class="chatbar">
+          <input class="inp" id="chatName" placeholder="Your name" autocomplete="name">
+          <textarea class="inp" id="chatMsg" rows="1" placeholder="Message. Enter sends, Shift+Enter for a new line."></textarea>
+          <button class="btn pri" id="chatSend" type="button">Send</button>
+        </div>
+      </div>
+      <p class="note hide" id="chatHint">Hover or tap a message to react. The same reactions are on every correction: use <b>&#128064;</b> for picking it up and <b>&#10067;</b> when the instruction is not clear, so nobody has to ask twice.</p>
+    </div>
+  </section>
+
   <!-- ============ EMAILS ============ -->
   <section class="view" id="v-emails">
     <div class="vhead">
@@ -1280,7 +1325,8 @@ var EMAILS = [
 var VIEWS = [
   ['today','Today'], ['flatplan','Flat plan'], ['corrections','Corrections'],
   ['checklist','Checklist'], ['schedule','Schedule'], ['style','House style'],
-  ['design','Design'], ['publishing','Publishing'], ['specs','Specs &amp; roles'], ['emails','Emails']
+  ['design','Design'], ['publishing','Publishing'], ['specs','Specs &amp; roles'], ['emails','Emails'],
+  ['chat','Chat']
 ];
 
 /* Volume III starting data, lifted from the second-proof edit board.
@@ -1290,6 +1336,9 @@ var SEED={
   fp:{"1": {"s": 4, "o": "—", "n": "Cover"}, "2": {"s": 4, "o": "—", "n": "From the CMO"}, "3": {"s": 4, "o": "—", "n": "Contents & masthead"}, "4": {"s": 4, "o": "—", "n": "Spring2Life"}, "5": {"s": 4, "o": "—", "n": "Become Appointed"}, "6": {"s": 4, "o": "—", "n": "The Market"}, "7": {"s": 4, "o": "—", "n": "The Market, cont. + Arimathea"}, "8": {"s": 4, "o": "—", "n": "Service After the Sale"}, "9": {"s": 4, "o": "—", "n": "Service, cont."}, "10": {"s": 4, "o": "—", "n": "A Catholic Conversation"}, "11": {"s": 4, "o": "—", "n": "Conversation, cont."}, "12": {"s": 4, "o": "—", "n": "The Policy That Bends"}, "13": {"s": 4, "o": "—", "n": "Policy, cont."}, "14": {"s": 4, "o": "—", "n": "The Five-Year Window"}, "15": {"s": 4, "o": "—", "n": "Five-Year Window, cont."}, "16": {"s": 4, "o": "—", "n": "Write Life for the Friendly Life"}, "17": {"s": 4, "o": "—", "n": "2027 Agent Celebration"}, "18": {"s": 4, "o": "—", "n": "Why I Sell With COF"}, "19": {"s": 4, "o": "—", "n": "Quick Start Contacts"}, "20": {"s": 4, "o": "—", "n": "The Catholic Market"}, "21": {"s": 4, "o": "—", "n": "Catholic Market, cont."}, "22": {"s": 4, "o": "—", "n": "Business Tools"}, "23": {"s": 4, "o": "—", "n": "Express Plus"}, "24": {"s": 4, "o": "—", "n": "Back cover"}},
   corr:[{"id": 1, "page": 1, "sev": "crit", "text": "“WINTER 2027” on the cover. All 23 interior folios, the masthead and the copyright line say WINTER 2026. Pick one, change all 25 surfaces.", "done": false}, {"id": 2, "page": 1, "sev": "crit", "text": "“Page 8.” The Policy That Bends is on page 12. Page 8 is Service After the Sale.", "done": false}, {"id": 3, "page": 1, "sev": "warn", "text": "Deck line is still the one flagged for replacement. Suggested: “What he told two brothers when the easy answer was to insure one of them.”", "done": false}, {"id": 4, "page": 1, "sev": "warn", "text": "Straight apostrophe in “didn’t”.", "done": false}, {"id": 5, "page": 1, "sev": "warn", "text": "Cover says VOL. III; masthead says VOLUME 3 | NUMBER 1.", "done": false}, {"id": 6, "page": 2, "sev": "warn", "text": "“Agents and Advisors need more than just products” — both capitalized mid-sentence.", "done": false}, {"id": 7, "page": 2, "sev": "warn", "text": "Headlined like a trade article. No salutation, no sign-off.", "done": false}, {"id": 8, "page": 2, "sev": "warn", "text": "Three columns of unbroken grey. Add two subheads or cut 15 percent.", "done": false}, {"id": 9, "page": 3, "sev": "crit", "text": "Replace the whole contents. Two of nine lines are correct. Two listed articles are not in the book.", "done": false}, {"id": 10, "page": 3, "sev": "crit", "text": "Add the five pages the contents has never listed: Spring2Life (4), Agent Celebration (16), Quick Start Contacts (19), Business Tools (22), Express Plus (23).", "done": false}, {"id": 11, "page": 3, "sev": "warn", "text": "Volume numbering scheme does not match the cover.", "done": false}, {"id": 12, "page": 4, "sev": "note", "text": "Page is clean.", "done": true}, {"id": 13, "page": 4, "sev": "warn", "text": "Add to the contents.", "done": false}, {"id": 14, "page": 5, "sev": "warn", "text": "No tracked URL and no QR code. This is the recruiting page and it produces no measurable response.", "done": false}, {"id": 15, "page": 6, "sev": "note", "text": "Correctly retitled from Product Spotlight.", "done": true}, {"id": 16, "page": 6, "sev": "note", "text": "Figure 1 added. The blank page is gone.", "done": true}, {"id": 17, "page": 6, "sev": "warn", "text": "“It was the fourth record in five years!” Remove the exclamation point.", "done": false}, {"id": 18, "page": 7, "sev": "crit", "text": "Delete the Pew source line. It belongs on page 21. This article is entirely LIMRA data and page 6 already carries the correct line.", "done": false}, {"id": 19, "page": 7, "sev": "warn", "text": "The Arimathea ad has a doubled text layer in the PDF. Check the supplied file before press.", "done": false}, {"id": 20, "page": 7, "sev": "warn", "text": "Ad sits inside the feature, after the closing paragraph.", "done": false}, {"id": 21, "page": 8, "sev": "crit", "text": "Delete “Here at the COF office, we see how things go wrong.” The next line carries the paragraph.", "done": false}, {"id": 22, "page": 8, "sev": "warn", "text": "Deck “The work after the policy issues” is a fragment.", "done": false}, {"id": 23, "page": 8, "sev": "warn", "text": "Drop cap is light blue. Pages 6 and 20 are navy.", "done": false}, {"id": 24, "page": 8, "sev": "warn", "text": "Replace the winter stock photo with the beneficiary failures chart.", "done": false}, {"id": 25, "page": 8, "sev": "warn", "text": "Add a pull quote.", "done": false}, {"id": 26, "page": 9, "sev": "crit", "text": "Empty grey placeholder box, lower right. Third proof in a row.", "done": false}, {"id": 27, "page": 9, "sev": "crit", "text": "“means tested benefits” needs a hyphen.", "done": false}, {"id": 28, "page": 9, "sev": "warn", "text": "Paragraph indents inconsistent down the page; one paragraph opens with a leading space.", "done": false}, {"id": 29, "page": 9, "sev": "warn", "text": "Second winter photograph in two pages.", "done": false}, {"id": 30, "page": 10, "sev": "crit", "text": "Delete “assembled from what advisors across this organization describe doing.”", "done": false}, {"id": 31, "page": 10, "sev": "crit", "text": "Delete “Luckily, from what we hear at the office,”.", "done": false}, {"id": 32, "page": 10, "sev": "note", "text": "Deck corrected.", "done": true}, {"id": 33, "page": 10, "sev": "warn", "text": "Replace the stock photo with the three-questions graphic.", "done": false}, {"id": 34, "page": 11, "sev": "warn", "text": "“about three in 10” sits beside “roughly half” and “about 44%”. Three number styles in one sentence.", "done": false}, {"id": 35, "page": 11, "sev": "warn", "text": "Add a pull quote.", "done": false}, {"id": 36, "page": 12, "sev": "crit", "text": "“Foresters gets his first look” → Catholic Order of Foresters or COF.", "done": false}, {"id": 37, "page": 12, "sev": "warn", "text": "Add pull quotes. Three were supplied.", "done": false}, {"id": 38, "page": 12, "sev": "warn", "text": "Chevron graphic bleeds left on 13 but sits inside the margin on 12.", "done": false}, {"id": 39, "page": 13, "sev": "crit", "text": "“Foresters flew him to a fall forum” → COF.", "done": false}, {"id": 40, "page": 13, "sev": "warn", "text": "Photo credit running up the left edge is garbled and unreadable.", "done": false}, {"id": 41, "page": 14, "sev": "crit", "text": "“Flexible Premium Life (Flexible Premium Life)” → “Flexible Premium Life (FPL)”.", "done": false}, {"id": 42, "page": 14, "sev": "crit", "text": "Use FPL on every reference after the first.", "done": false}, {"id": 43, "page": 14, "sev": "warn", "text": "“Just Over $80,000” — capital O mid-phrase.", "done": false}, {"id": 44, "page": 14, "sev": "warn", "text": "Table header says year four; the first row says full five years.", "done": false}, {"id": 45, "page": 14, "sev": "warn", "text": "Table mixes “Just over” and “About” for the same kind of estimate.", "done": false}, {"id": 46, "page": 15, "sev": "crit", "text": "Restore FPL inside Rick’s two direct quotes. He said FPL; the proof changed his words.", "done": false}, {"id": 47, "page": 15, "sev": "crit", "text": "Section head “Why he reaches for Flexible Premium Life” → FPL.", "done": false}, {"id": 48, "page": 15, "sev": "crit", "text": "“unique to Foresters” → COF.", "done": false}, {"id": 49, "page": 15, "sev": "warn", "text": "Add a pull quote.", "done": false}, {"id": 50, "page": 16, "sev": "warn", "text": "No information on the page. Works only as the left half of the spread.", "done": false}, {"id": 51, "page": 17, "sev": "warn", "text": "Print the qualification criteria instead of “details are available through the Home Office.”", "done": false}, {"id": 52, "page": 17, "sev": "warn", "text": "Add to the contents.", "done": false}, {"id": 53, "page": 18, "sev": "crit", "text": "The Fraternal Legacy Rider passage makes a dollar and tax claim. Confirm compliance signed off on this wording.", "done": false}, {"id": 54, "page": 18, "sev": "warn", "text": "The intro asks “why COF?” and the first bolded question asks it again.", "done": false}, {"id": 55, "page": 18, "sev": "warn", "text": "Q&A questions are bolded inline. Set them on their own lines so the page scans.", "done": false}, {"id": 56, "page": 18, "sev": "warn", "text": "Add a pull quote.", "done": false}, {"id": 57, "page": 19, "sev": "warn", "text": "Credential punctuation inconsistent: M.A. with periods, FLMI and FICF without.", "done": false}, {"id": 58, "page": 19, "sev": "warn", "text": "“FIC” after Morgan Schuler is set at a different weight.", "done": false}, {"id": 59, "page": 19, "sev": "warn", "text": "Mina Patel’s row says commissions three times.", "done": false}, {"id": 60, "page": 19, "sev": "warn", "text": "Add to the contents.", "done": false}, {"id": 61, "page": 20, "sev": "note", "text": "Education chart now runs all four bars in one color.", "done": true}, {"id": 62, "page": 20, "sev": "note", "text": "Byline capitalized.", "done": true}, {"id": 63, "page": 20, "sev": "warn", "text": "The chart interrupts the read. Move both charts to the foot of their pages.", "done": false}, {"id": 64, "page": 20, "sev": "warn", "text": "Replace the ghosted cathedral with the regional map.", "done": false}, {"id": 65, "page": 21, "sev": "crit", "text": "Replace the LIMRA source line with the Pew line. This article contains no LIMRA data.", "done": false}, {"id": 66, "page": 21, "sev": "warn", "text": "Cathedral ghosted behind the body copy. Check legibility on coated stock.", "done": false}, {"id": 67, "page": 21, "sev": "warn", "text": "Add a pull quote.", "done": false}, {"id": 68, "page": 22, "sev": "warn", "text": "“Our Product Illustrator” is first person on a page written in the third.", "done": false}, {"id": 69, "page": 22, "sev": "warn", "text": "Body says Klark Software; the logo says Klark Proposal Software, Inc.", "done": false}, {"id": 70, "page": 22, "sev": "warn", "text": "Verify the Linas Sudzius biography, particularly founding AUC in 2001.", "done": false}, {"id": 71, "page": 22, "sev": "warn", "text": "Add to the contents.", "done": false}, {"id": 72, "page": 23, "sev": "crit", "text": "“all newmember cases” → “new member”.", "done": false}, {"id": 73, "page": 23, "sev": "warn", "text": "“met through a quick and non-invasive manner!” → “in a quick and non-invasive manner”.", "done": false}, {"id": 74, "page": 23, "sev": "warn", "text": "“1035 Exchanges” capitalized here, lowercase on 9 and 15.", "done": false}, {"id": 75, "page": 23, "sev": "warn", "text": "Trailing space after “Qualifying Details” pushes the underline past the text.", "done": false}, {"id": 76, "page": 23, "sev": "warn", "text": "Add to the contents.", "done": false}, {"id": 77, "page": 24, "sev": "note", "text": "Now carries a COF message instead of a partial ad over dead space.", "done": true}, {"id": 78, "page": 24, "sev": "warn", "text": "Top third of the page is bare white.", "done": false}, {"id": 79, "page": 24, "sev": "warn", "text": "No tracked URL.", "done": false}, {"id": 80, "page": 24, "sev": "warn", "text": "No QR code.", "done": false}]
 };
+
+var RX = ['\u{1F44D}','✅','\u{1F440}','❓','\u{1F525}','\u{1F389}'];
+var CHAT = { msgs:[], rx:{}, corrRx:{}, seen:0, ready:false };
 
 /* ==================== state ==================== */
 var KEY='cof-desk-v2';
@@ -1370,6 +1419,7 @@ function go(name){
     if(s) s.classList.toggle('on', v[0]===name);
     if(b) b.classList.toggle('on', v[0]===name);
   });
+  if(name==='chat'){ markSeen(); var cb=$('chatList'); if(cb) setTimeout(function(){ cb.scrollTop=cb.scrollHeight; },30); }
   if(location.hash.slice(1)!==name){ try{ location.hash=name; }catch(e){} }
   window.scrollTo(0,0);
 }
@@ -1377,30 +1427,20 @@ window.addEventListener('hashchange', function(){ go(location.hash.slice(1)||'to
 
 /* ==================== today ==================== */
 function renderToday(){
-  var ship=parseD(S.ship), frz=parseD(S.freeze), t=today();
+  var ship=parseD(S.ship), t=today();
   $('topIss').textContent=S.title;
   $('bIss').textContent=S.title;
-  if(!ship){ $('bMain').textContent='Set a ship date in Issue settings'; $('bCount').textContent=''; $('bFreeze').textContent=''; }
-  else if(t>ship){
-    $('bMain').textContent='At the printer';
-    $('bCount').textContent='Files went out '+fmtLong(ship)+'. Start the next issue in Issue settings.';
-    $('bFreeze').textContent='The Schedule page plans the next book. Eleven weeks, not five.';
-  } else {
-    var left=bizBetween(t,ship);
-    $('bMain').textContent='Press-ready files to the printer '+fmtLong(ship);
-    $('bCount').textContent= left<=1 ? 'Ship day. Preflight, final read, files out.'
-      : left+' working days left, the ship day included.';
-    $('bFreeze').textContent= frz
-      ? 'Copy freezes at close of business '+fmtLong(frz)+'. After that: factual errors, compliance problems, names and numbers. No new art, no rewrites, no reordering.'
-      : 'Set a copy freeze date in Issue settings.';
-  }
+  if(!ship){ $('bMain').textContent='Set a ship date in Issue settings'; }
+  else if(t>ship){ $('bMain').textContent='At the printer. Files went out '+fmtLong(ship)+'.'; }
+  else { $('bMain').textContent='Press-ready files to the printer '+fmtLong(ship); }
   var chip=$('topChipT');
   if(ship && t<=ship){ chip.textContent=bizBetween(t,ship)+' days to ship'; $('topChip').className='chip hot'; }
   else if(ship){ chip.textContent='Shipped'; $('topChip').className='chip'; }
   else { chip.textContent='No ship date'; $('topChip').className='chip'; }
 
-  renderWeek();
-  renderCarried();
+  /* Never rebuild the week while it is being typed in: recreating a
+     textarea throws away focus, the cursor and any selection. */
+  if(!(weekEdit && typingNow())){ renderWeek(); renderCarried(); }
 
   /* stats */
   var total=S.pages|0, done=0, laid=0;
@@ -1415,8 +1455,10 @@ function renderToday(){
     stat('Corrections open', String(copen), crit+' of them critical', copen>0) +
     stat('Checklist, round '+S.round, cdone+' / '+ctot, (ctot-cdone)+' still to check', cdone<ctot);
 
-  $('setTitle').value=S.title; $('setShip').value=S.ship;
-  $('setFreeze').value=S.freeze; $('setPages').value=S.pages;
+  if(!isFocused($('setTitle'))) $('setTitle').value=S.title;
+  if(!isFocused($('setShip')))   $('setShip').value=S.ship;
+  if(!isFocused($('setFreeze'))) $('setFreeze').value=S.freeze;
+  if(!isFocused($('setPages')))  $('setPages').value=S.pages;
   navBadges(copen, ctot-cdone, total-done);
 }
 function stat(k,v,s,hot){
@@ -1438,7 +1480,17 @@ function navBadges(corrOpen, ckLeft, pgLeft){
 var weekEdit=false;
 function rich(s){ return esc(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>'); }
 function autosize(ta){ ta.style.height='auto'; ta.style.height=(ta.scrollHeight+2)+'px'; }
-function weekSave(){ save(); push('week', S.week||[]); renderToday(); }
+function weekSave(){
+  save();
+  pushDeb('week','week',function(){ return S.week||[]; });
+  topChipOnly();
+}
+function topChipOnly(){
+  /* the only part of Today that depends on a field being typed in */
+  var ship=parseD(S.ship), t=today(), chip=$('topChipT');
+  if(!chip) return;
+  if(ship && t<=ship){ chip.textContent=bizBetween(t,ship)+' days to ship'; }
+}
 
 function renderWeek(){
   var d=$('days'); d.innerHTML='';
@@ -1518,7 +1570,10 @@ function renderCarried(){
   (S.carried||[]).forEach(function(c, i){
     var row=el('div','trow');
     var ta=el('textarea','inp task'); ta.value=c; ta.rows=1;
-    ta.addEventListener('input', function(){ S.carried[i]=ta.value; autosize(ta); save(); push('carried', S.carried); });
+    ta.addEventListener('input', function(){
+      S.carried[i]=ta.value; autosize(ta); save();
+      pushDeb('carried','carried',function(){ return S.carried||[]; });
+    });
     var x=el('button','xbtn','\u00d7'); x.type='button';
     x.addEventListener('click', function(){ S.carried.splice(i,1); save(); renderCarried(); });
     row.appendChild(ta); row.appendChild(x); box.appendChild(row);
@@ -1609,7 +1664,13 @@ function openDetail(p){
     ow.appendChild(b);
   });
   var nt=$('fpdNote'); nt.value=rec.n||'';
-  nt.oninput=function(){ setFP(p,{n:nt.value}, true); };
+  nt.oninput=function(){
+    var rec=S.fp[p]||{s:0,o:'\u2014',n:''};
+    rec.n=nt.value; S.fp[p]=rec; save();
+    pushDeb('fpn'+p,'fp/'+p,function(){ return S.fp[p]; });
+    clearTimeout(DEB['fpr'+p]);
+    DEB['fpr'+p]=setTimeout(function(){ if(!isFocused(nt)) renderFP(); }, 700);
+  };
 }
 function setFP(p,patch,quiet){
   var rec=S.fp[p]||{s:0,o:'—',n:''};
@@ -1811,7 +1872,12 @@ renderToday();
 go(location.hash.slice(1)||'today');
 
 /* issue settings */
-$('setTitle').addEventListener('input', function(){ S.title=this.value; save(); push('settings/title', S.title); renderToday(); });
+$('setTitle').addEventListener('input', function(){
+  S.title=this.value; save();
+  $('topIss').textContent=S.title; $('bIss').textContent=S.title;
+  pushDeb('title','settings/title',function(){ return S.title; });
+});
+$('setTitle').addEventListener('blur', renderToday);
 $('setShip').addEventListener('change', function(){ S.ship=this.value; save(); push('settings/ship', S.ship); renderToday(); });
 $('setFreeze').addEventListener('change', function(){ S.freeze=this.value; save(); push('settings/freeze', S.freeze); renderToday(); });
 $('setPages').addEventListener('change', function(){
@@ -1969,6 +2035,18 @@ function objToCorr(o){
   out.sort(function(a,b){ return (a.page||999)-(b.page||999) || a.id-b.id; });
   return out;
 }
+var DEB={};
+function pushDeb(key, path, getVal, ms){
+  clearTimeout(DEB[key]);
+  DEB[key]=setTimeout(function(){ push(path, getVal()); }, ms||600);
+}
+function isFocused(node){ return node && document.activeElement===node; }
+function typingNow(){
+  var a=document.activeElement;
+  if(!a) return false;
+  if(a.tagName==='TEXTAREA') return true;
+  return a.tagName==='INPUT' && a.type!=='checkbox' && a.type!=='date' && a.type!=='number';
+}
 function push(path, val){
   if(!SY.on || SY.applying || !SY.ready) return;
   try{
@@ -1984,6 +2062,14 @@ function pushShared(){
       week:S.week||[], carried:S.carried||[], fp:S.fp||{}, corr:corrToObj()
     });
   }catch(e){}
+}
+function sub(path, fn){
+  SY.db.ref('desk/'+path).on('value', function(snap){
+    if(SY.applying) return;
+    SY.applying=true;
+    try{ fn(snap.val()); }catch(e){}
+    SY.applying=false;
+  });
 }
 function applyRemote(d){
   SY.applying=true;
@@ -2028,10 +2114,28 @@ function startSync(){
       SY.db.ref('.info/connected').on('value', function(s){
         syncStatus(s.val() ? 'Live, shared' : 'Offline, will catch up', !!s.val());
       });
-      SY.db.ref('desk').on('value', function(snap){
-        var d=snap.val();
-        if(!d || !d.corr){ SY.ready=true; pushShared(); return; }  /* empty: seed it */
-        SY.ready=true; applyRemote(d);
+      /* One subscription per node, so a chat message does not re-render the
+         flat plan and a flat-plan change does not re-render the chat. */
+      SY.db.ref('desk/corr').once('value').then(function(snap){
+        SY.ready=true;
+        if(!snap.val()) pushShared();          /* empty database: seed it */
+        sub('settings', function(v){ if(!v) return;
+          if(v.title!=null) S.title=v.title; if(v.ship!=null) S.ship=v.ship;
+          if(v.freeze!=null) S.freeze=v.freeze; if(v.pages!=null) S.pages=v.pages;
+          if(v.round!=null) S.round=v.round;
+          save(); renderToday(); renderFP(); renderChecks(); });
+        sub('fp',      function(v){
+          S.fp=v||{}; save();
+          if(!typingNow()) renderFP();
+          renderToday(); });
+        sub('corr',    function(v){ S.corr=objToCorr(v||{}); save(); renderCorr(); renderToday(); });
+        sub('week',    function(v){
+          if(weekEdit && typingNow()) return;      /* someone is mid-sentence */
+          S.week=v||[]; save(); renderWeek(); });
+        sub('carried', function(v){
+          if(weekEdit && typingNow()) return;
+          S.carried=v||[]; save(); renderCarried(); });
+        startChat();
       });
     })
     .catch(function(err){
@@ -2041,6 +2145,129 @@ function startSync(){
     });
 }
 setTimeout(startSync, 50);
+
+
+/* ==================== chat and reactions ====================
+   Text from other people is never markup: every message, name and
+   reaction key goes in with textContent, never innerHTML. */
+
+function meId(){
+  var k='cof-desk-who';
+  try{ var v=localStorage.getItem(k);
+    if(!v){ v='u'+Math.random().toString(36).slice(2,9); localStorage.setItem(k,v); }
+    return v; }catch(e){ return 'anon'; }
+}
+function meName(){
+  try{ return localStorage.getItem('cof-desk-name')||''; }catch(e){ return ''; }
+}
+function setName(n){ try{ localStorage.setItem('cof-desk-name', n); }catch(e){} }
+function lastSeen(){ try{ return parseInt(localStorage.getItem('cof-desk-seen')||'0',10)||0; }catch(e){ return 0; } }
+function markSeen(){
+  var t = CHAT.msgs.length ? CHAT.msgs[CHAT.msgs.length-1].t : 0;
+  try{ localStorage.setItem('cof-desk-seen', String(t)); }catch(e){}
+  CHAT.seen=t; chatBadge();
+}
+function unread(){
+  var s=lastSeen(), n=0;
+  CHAT.msgs.forEach(function(m){ if(m.t>s && m.who!==meId()) n++; });
+  return n;
+}
+function chatBadge(){
+  var b=$('nv-chat'); if(!b) return;
+  var old=b.querySelector('.bdg'); if(old) old.remove();
+  var n=unread();
+  if(n>0) b.appendChild(el('span','bdg go', String(n)));
+}
+function when(t){
+  var d=new Date(t), n=new Date();
+  var sameDay = d.toDateString()===n.toDateString();
+  var hm = d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  return sameDay ? hm : d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' '+hm;
+}
+
+function startChat(){
+  $('chatOff').classList.add('hide');
+  $('chatLive').classList.remove('hide');
+  $('chatName').value = meName();
+  SY.db.ref('desk/chat').limitToLast(200).on('value', function(snap){
+    var v=snap.val()||{}, out=[];
+    for(var k in v){ if(v.hasOwnProperty(k)){ var m=v[k]||{};
+      out.push({id:k, n:String(m.n||'Someone'), t:+m.t||0, m:String(m.m||''), who:String(m.who||'')}); } }
+    out.sort(function(a,b){ return a.t-b.t; });
+    CHAT.msgs=out; CHAT.ready=true; renderChat();
+  });
+  SY.db.ref('desk/chatrx').on('value', function(snap){ CHAT.rx=snap.val()||{}; renderChat(); });
+  SY.db.ref('desk/corrrx').on('value', function(snap){ CHAT.corrRx=snap.val()||{}; renderCorr(); });
+}
+
+function rxRow(kind, id, store){
+  var wrap=el('div','rxrow');
+  var mine=store[id]||{};
+  RX.forEach(function(e){
+    var users=mine[e]||{}, count=0, on=false;
+    for(var u in users){ if(users.hasOwnProperty(u)){ count++; if(u===meId()) on=true; } }
+    var b=el('button','rx'+(on?' on':'')+(count?'':' bare'));
+    b.type='button';
+    b.appendChild(document.createTextNode(e + (count? ' '+count : '')));
+    b.setAttribute('aria-label', e+' reaction, '+count);
+    b.addEventListener('click', function(){
+      if(!SY.on) { toast('Reactions need the shared connection'); return; }
+      var path='desk/'+kind+'/'+id+'/'+encodeURIComponent(e)+'/'+meId();
+      try{ on ? SY.db.ref(path).remove() : SY.db.ref(path).set(true); }catch(err){}
+    });
+    wrap.appendChild(b);
+  });
+  return wrap;
+}
+
+function renderChat(){
+  var box=$('chatList'); if(!box) return;
+  var atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  box.innerHTML='';
+  if(!CHAT.msgs.length){
+    box.appendChild(el('div','empty','Nothing here yet. First message sets the tone.'));
+  }
+  var lastWho=null;
+  CHAT.msgs.forEach(function(m){
+    var row=el('div','msg'+(m.who===meId()?' mine':''));
+    if(m.who!==lastWho){
+      var h=el('div','mh');
+      var nm=el('span','mn'); nm.textContent=m.n;      /* never innerHTML */
+      var tm=el('span','mt'); tm.textContent=when(m.t);
+      h.appendChild(nm); h.appendChild(tm); row.appendChild(h);
+    }
+    var bd=el('div','mb'); bd.textContent=m.m;          /* never innerHTML */
+    row.appendChild(bd);
+    row.appendChild(rxRow('chatrx', m.id, CHAT.rx));
+    box.appendChild(row);
+    lastWho=m.who;
+  });
+  if(atBottom) box.scrollTop=box.scrollHeight;
+  chatBadge();
+  if(!$('v-chat').classList.contains('on')) return;
+  markSeen();
+}
+
+function sendMsg(){
+  var ta=$('chatMsg'), txt=ta.value.trim();
+  if(!txt) return;
+  if(!SY.on){ toast('Chat needs the shared connection'); return; }
+  var nm=($('chatName').value||'').trim();
+  if(!nm){ toast('Put your name in first'); $('chatName').focus(); return; }
+  setName(nm);
+  if(txt.length>800) txt=txt.slice(0,800);
+  try{
+    SY.db.ref('desk/chat').push({ n:nm, who:meId(), t:Date.now(), m:txt });
+    ta.value=''; ta.style.height='auto'; ta.focus();
+  }catch(e){ toast('Could not send'); }
+}
+
+$('chatSend').addEventListener('click', sendMsg);
+$('chatMsg').addEventListener('keydown', function(e){
+  if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendMsg(); }
+});
+$('chatMsg').addEventListener('input', function(){ autosize(this); });
+$('chatName').addEventListener('change', function(){ setName(this.value.trim()); });
 
 /* keep the clock honest if the tab is left open overnight */
 setInterval(renderToday, 10*60*1000);

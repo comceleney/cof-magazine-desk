@@ -27,6 +27,7 @@ linkable and the back button works.
 | Publishing | Proof books, DSC export, InSite upload and approval, the `_R1` rule, PagePro, postage statements, Library of Congress, the insert card. |
 | Specs & roles | Printer specs and file naming, outside contacts by name and role, who does what, the correction loop. |
 | Emails | Four templates. Fill the highlighted fields and the draft fills itself in, then copy. |
+| Chat | Shared chat for whatever does not belong on the correction list. Emoji reactions on messages and on every correction row. Needs the shared connection; shows an explanatory panel without it. |
 
 The sidebar carries live counts: corrections still open, checks still unchecked,
 pages not yet approved.
@@ -97,6 +98,18 @@ correction list, the week and the issue settings then become shared between
 everyone with the link, updating in about a second. Writes go to the smallest
 path that changed (`desk/fp/6`, `desk/corr/41/done`), so two people working
 different pages never overwrite each other.
+
+Chat lives at `desk/chat`, message reactions at `desk/chatrx`, correction
+reactions at `desk/corrrx`. Each node has its own subscription, so a chat
+message does not re-render the flat plan.
+
+Text written by other people is set with `textContent`, never `innerHTML`.
+Shared data is untrusted input, including names and message bodies.
+
+**Typing:** pushes from text fields are debounced, and neither a local save nor
+a remote update is allowed to rebuild a field that currently has focus.
+Rebuilding a textarea mid-sentence throws away the cursor. If you add a new
+text input, guard it the same way with `isFocused` and `typingNow`.
 
 **The proof checklist is never shared, in either mode.** Three people running
 the same checks independently catches more than one person running them once,
