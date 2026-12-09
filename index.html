@@ -1511,7 +1511,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-09t';
+var BUILD='2026-12-09u';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -1743,7 +1743,17 @@ function load(){
 function defaultSteps(){
   return STEPS.map(function(s){ return {o:s[0], t:s[1], w:s[2], m:s[3]||0, d:s[4]||''}; });
 }
+/* Reloading the issue has to include the dates. Settings live in the
+   shared database, so a date written in this file loses to whatever
+   Firebase already holds: every reload pulled December 11 straight back
+   over December 18. Seeding now restates the whole issue, dates and
+   all, and pushShared sends it up where the old values were. */
 function applySeed(){
+  S.title='Catholic Agent & Advisor, Vol. III';
+  S.ship='2026-12-18';
+  S.freeze='2026-12-16';
+  S.pages=24;
+  S.round='3';
   S.fp=JSON.parse(JSON.stringify(SEED.fp));
   S.corr=JSON.parse(JSON.stringify(SEED.corr));
   S.seq=S.corr.length+1;
