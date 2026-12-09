@@ -276,6 +276,7 @@ textarea.inp{resize:vertical;min-height:72px;line-height:1.55}
   .cta.pulse,.cta.pulse .cta-dot{animation:none}
   .cta.pulse{border-left-width:7px}
 }
+.bnext{margin-top:7px;font-size:14px;font-weight:600;opacity:.92}
 .grid24{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:16px 18px}
 /* ---- rearranging the flat plan ----
    Tiles live in separate spread containers, so a reorder cannot be a
@@ -675,7 +676,8 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
   .citem{break-inside:avoid}
   .days{display:block}
   .day{margin-bottom:10px}
-  .grid24{display:grid;grid-template-columns:repeat(4,1fr)}
+  .bnext{margin-top:7px;font-size:14px;font-weight:600;opacity:.92}
+.grid24{display:grid;grid-template-columns:repeat(4,1fr)}
   .pg{aspect-ratio:auto;min-height:62px;color:#000!important;background:#fff!important;
     box-shadow:none!important;border:1px solid #999!important}
   a[href]:after{content:""}
@@ -733,6 +735,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
     <div class="band">
       <div class="bk">Live &middot; <i id="bIss">Catholic Agent &amp; Advisor</i></div>
       <div class="bb" id="bMain">&nbsp;</div>
+      <div class="bnext hide" id="bNext"></div>
     </div>
 
     <div class="statrow" id="stats"></div>
@@ -927,7 +930,6 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
     <div class="card pad" style="margin-bottom:18px">
       <div class="frow">
         <div class="fld"><label class="fl" for="filesDate">Files to printer</label><input class="inp" type="date" id="filesDate" style="width:178px"></div>
-        <div class="fld"><label class="fl" for="lead">Printer days</label><input class="inp" type="number" id="lead" style="width:98px" value="10" min="1" max="60"></div>
         <div class="fld"><label class="fl" for="rounds">Proof rounds</label><input class="inp" type="number" id="rounds" style="width:98px" value="3" min="1" max="5"></div>
       </div>
       <div style="font-size:13px;color:var(--muted);margin-top:10px" id="inhomeOut"></div>
@@ -1509,7 +1511,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-09q';
+var BUILD='2026-12-09s';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -1653,21 +1655,30 @@ function migrate(){
 var OWNERS = ['—','C','A','J'];
 var OWNER_FULL = {'—':'unassigned','C':'Connor','A':'Amanda','J':'Jakeel'};
 
+/* The real chain for NovDec, from the printer's own dates. Two separate
+   Friday deadlines sit a week apart and are not the same deliverable:
+   the mail file and print order go on the 11th, the page files on the
+   18th. Comail and in-home are the printer's fixed dates, not anything
+   derived from a lead time. Each step carries its real date; the offset
+   beside it is only the recipe behind "Rebuild from the files date". */
 var STEPS = [
-  [38,'Kickoff meeting: theme, cover, flat plan','Connor'],
-  [33,'Interview and case list locked, requests sent','Connor'],
-  [30,'Shot list built alongside the flat plan','Connor + design'],
-  [28,'Photo requests out to every named source','Connor'],
-  [23,'Interviews complete, recordings transcribed','Connor'],
-  [20,'Compliance receives every product and tax claim','Connor'],
-  [18,'Copy deadline. Photos due. Ad files due.','All'],
-  [16,'All copy, art and ads to design','Connor'],
-  [11,'First proof','Design'],
-  [9,'First correction list returned ticked','Design'],
-  [6,'Second proof','Design',3],
-  [4,'Second correction list returned ticked','Design',3],
-  [2,'Final proof approved','Connor',2],
-  [0,'Press-ready files to printer','Design']
+  [38,'Kickoff meeting: theme, cover, flat plan','Connor',0,'2026-10-27'],
+  [33,'Interview and case list locked, requests sent','Connor',0,'2026-11-03'],
+  [30,'Shot list built alongside the flat plan','Connor + design',0,'2026-11-06'],
+  [28,'Photo requests out to every named source','Connor',0,'2026-11-10'],
+  [23,'Interviews complete, recordings transcribed','Connor',0,'2026-11-17'],
+  [20,'Compliance receives every product and tax claim','Connor',0,'2026-11-20'],
+  [18,'Copy deadline. Photos due. Ad files due.','All',0,'2026-11-24'],
+  [14,'All copy, art and ads to design','Connor',0,'2026-11-30'],
+  [11,'First proof','Design',0,'2026-12-03'],
+  [9,'First correction list returned ticked','Design',0,'2026-12-07'],
+  [6,'Second proof','Design',3,'2026-12-10'],
+  [5,'Mail file and print order to printer','Connor',0,'2026-12-11'],
+  [4,'Second correction list returned ticked','Design',3,'2026-12-14'],
+  [2,'Final proof approved','Connor',2,'2026-12-16'],
+  [0,'Page files uploaded and approved','Design',0,'2026-12-18'],
+  [-12,'Comail pool','Printer',0,'2027-01-05'],
+  [-22,'In home','Printer',0,'2027-01-19']
 ];
 
 var EMAILS = [
@@ -1730,7 +1741,7 @@ function load(){
   applySeed(); save();   /* first visit on this browser: start from the real issue */
 }
 function defaultSteps(){
-  return STEPS.map(function(s){ return {o:s[0], t:s[1], w:s[2], m:s[3]||0}; });
+  return STEPS.map(function(s){ return {o:s[0], t:s[1], w:s[2], m:s[3]||0, d:s[4]||''}; });
 }
 function applySeed(){
   S.fp=JSON.parse(JSON.stringify(SEED.fp));
@@ -1815,7 +1826,27 @@ function renderToday(){
   $('bIss').textContent=S.title;
   if(!ship){ $('bMain').textContent='Set a ship date in Issue settings'; }
   else if(t>ship){ $('bMain').textContent='At the printer. Files went out '+fmtLong(ship)+'.'; }
-  else { $('bMain').textContent='Press-ready files to the printer '+fmtLong(ship); }
+  else { $('bMain').textContent='Page files uploaded and approved '+fmtLong(ship); }
+
+  /* The ship date is not always the next thing that bites. The mail file
+     is due a week before the page files, and a banner counting only to
+     the 18th would quietly walk past it. */
+  var nextUp=null;
+  (S.steps||[]).forEach(function(s){
+    var d=s.d ? parseD(s.d) : null;
+    if(!d || d<t) return;
+    if(ship && d.getTime()===ship.getTime()) return;
+    if(!nextUp || d<nextUp.d) nextUp={d:d, t:s.t||'', w:s.w||''};
+  });
+  var bn=$('bNext');
+  if(bn){
+    if(nextUp){
+      var n=bizBetween(t,nextUp.d)-1;
+      bn.textContent='Next: '+nextUp.t+' '+(n===0?'today':n===1?'tomorrow':'in '+n+' days')+
+        ', '+fmtLong(nextUp.d)+(nextUp.w?' \u00B7 '+nextUp.w:'');
+      bn.classList.remove('hide');
+    } else bn.classList.add('hide');
+  }
   var chip=$('topChipT');
   if(ship && t<=ship){ chip.textContent=bizBetween(t,ship)+' days to ship'; $('topChip').className='chip hot'; }
   else if(ship){ chip.textContent='Shipped'; $('topChip').className='chip'; }
@@ -2670,7 +2701,6 @@ function schedSteps(){
   return S.steps;
 }
 function schedRounds(){ var r=parseInt($('rounds').value,10); return isNaN(r)?3:Math.max(1,Math.min(5,r)); }
-function schedLead(){ var l=parseInt($('lead').value,10); return isNaN(l)?10:Math.max(1,Math.min(60,l)); }
 function pushSteps(){ save(); push('steps', S.steps); }
 function fwdBiz(d,n){ var c=new Date(d.getTime()); while(n>0){ c.setDate(c.getDate()+1); var w=c.getDay(); if(w!==0&&w!==6) n--; } return c; }
 function iso(d){ var p=function(v){return (v<10?'0':'')+v;};
@@ -2684,7 +2714,11 @@ function seedDates(force){
   var files=parseD(S.ship); if(!files) return;
   var changed=false;
   schedSteps().forEach(function(s){
-    if(force || !s.d){ s.d=iso(backBiz(files, s.o|0)); changed=true; }
+    if(force || !s.d){
+      var o=s.o|0;
+      s.d=iso(o>=0 ? backBiz(files,o) : fwdBiz(files,-o));
+      changed=true;
+    }
   });
   if(changed) save();
   return changed;
@@ -2695,7 +2729,7 @@ function drawSched(){
   var body=$('schedbody'); if(!body) return;
   var files=parseD($('filesDate').value || S.ship);
   if(!files){ body.innerHTML=''; $('inhomeOut').textContent=''; return; }
-  var ld=schedLead(), rd=schedRounds();
+  var rd=schedRounds();
   seedDates(false);
 
   var list=schedSteps().filter(function(s){ return (s.m|0)<=rd; })
@@ -2708,7 +2742,8 @@ function drawSched(){
   body.innerHTML='';
   list.forEach(function(s){
     var d=stepDate(s);
-    var tr=el('tr', (d && files && d.getTime()===files.getTime()) ? 'key' : '');
+    var key = /mail file|page files|in home/i.test(s.t||'');
+    var tr=el('tr', key ? 'key' : '');
     if(schedEdit){
       var tdD=el('td','d'), idt=el('input','inp'); idt.type='date'; idt.value=s.d||'';
       idt.style.width='152px'; idt.setAttribute('aria-label','Date for '+(s.t||'this milestone'));
@@ -2745,21 +2780,17 @@ function drawSched(){
     body.appendChild(tr);
   });
 
-  var home=fwdBiz(files, ld);
-  var hr=el('tr','key');
-  hr.appendChild(el('td','d',fmt(home)));
-  hr.appendChild(el('td',null,'In home'));
-  hr.appendChild(el('td',null,'\u2014'));
-  hr.appendChild(el('td','o', schedEdit ? '' : countdown(home)));
-  body.appendChild(hr);
-
-  $('inhomeOut').textContent='In mailboxes about '+fmt(home)+', '+ld+' business days after the files go.';
+  var ih=null;
+  schedSteps().forEach(function(s){ if(/^in home/i.test(s.t||'')) ih=stepDate(s); });
+  $('inhomeOut').textContent = ih
+    ? 'In mailboxes '+fmt(ih)+'. Every date here is the printer\u2019s, not a lead time.'
+    : '';
   $('schedLeftH').textContent = schedEdit ? '' : 'Left';
 }
 function schedText(){
   var files=parseD($('filesDate').value || S.ship); if(!files) return '';
-  var ld=schedLead(), rd=schedRounds(), home=fwdBiz(files, ld);
-  var out='Production schedule\n'+S.title+'\nFiles to printer: '+fmt(files)+'\n\n';
+  var rd=schedRounds();
+  var out='Production schedule\n'+S.title+'\nPage files: '+fmt(files)+'\n\n';
   /* Built from the data, not from the table: in edit mode the cells hold
      inputs and their textContent is empty. */
   schedSteps().filter(function(s){ return (s.m|0)<=rd; })
@@ -2769,7 +2800,6 @@ function schedText(){
       var d=stepDate(s);
       out += (d?fmt(d):'\u2014')+'   '+(s.t||'')+'   ('+(s.w||'\u2014')+')\n';
     });
-  out += fmt(home)+'   In home\n';
   return out;
 }
 
@@ -2987,7 +3017,7 @@ $('ckCopyOpen').addEventListener('click', function(){
 });
 
 /* schedule */
-['filesDate','lead','rounds'].forEach(function(id){
+['filesDate','rounds'].forEach(function(id){
   $(id).addEventListener('input', drawSched); $(id).addEventListener('change', drawSched);
 });
 /* The files date is the issue's ship date. One date, one place, so the
