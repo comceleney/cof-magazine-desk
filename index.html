@@ -723,7 +723,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
       </div>
       <div class="wrapx" style="border:0;border-radius:0;box-shadow:none;background:transparent">
         <table class="tb"><thead><tr>
-          <th>Reviewer</th><th style="width:168px">Status</th><th style="width:152px">Date back</th><th>Notes</th>
+          <th>Reviewer</th><th style="width:180px">Status</th><th style="width:152px">Date back</th><th>Notes</th>
         </tr></thead><tbody id="retBody"></tbody></table>
       </div>
     </div>
@@ -1508,13 +1508,12 @@ var S = {
 /* Who gets a proof book. Keys are stable so a rename never orphans a row.
    Returns are tracked per round, because round 2 says nothing about round 3. */
 var REVIEWERS = [
-  ['mark','Mark',''], ['judy','Judy',''], ['kathleen','Kathleen',''],
-  ['matt','Matt',''], ['keith','Keith',''], ['chris','Chris',''],
-  ['lauren','Lauren',''], ['amanda','Amanda','Design'], ['jakeel','Jakeel','Design']
+  ['mark','Mark'], ['judy','Judy'], ['kathleen','Kathleen'],
+  ['matt','Matt'], ['keith','Keith'], ['chris','Chris'], ['lauren','Lauren']
 ];
 var RET_STATES = [
   ['0','Not out yet','pg'], ['1','Out, waiting','warn'],
-  ['2','Back, with changes','crit'], ['3','Back, no changes','note']
+  ['2','Back, changes','crit'], ['3','Back, clean','note']
 ];
 function load(){
   var raw=null;
@@ -2032,8 +2031,7 @@ function renderReturns(){
   REVIEWERS.forEach(function(p){
     var k=p[0], r=retOne(k), tr=el('tr');
 
-    var who=el('td',null,'<strong>'+esc(p[1])+'</strong>'+
-      (p[2] ? ' <span class="tag pg">'+esc(p[2])+'</span>' : ''));
+    var who=el('td'); who.appendChild(el('strong',null,esc(p[1])));
     tr.appendChild(who);
 
     var sd=el('td'), sel=el('select'); sel.className='inp';
