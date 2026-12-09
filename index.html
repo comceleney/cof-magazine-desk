@@ -451,6 +451,30 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
 .msg.mine .mn{color:var(--navy)}
 .msg .mt{font-size:11.5px;color:var(--muted)}
 .msg .mb{font-size:15px;color:var(--ink2);white-space:pre-wrap;word-break:break-word;margin-top:2px}
+.corrfoot{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 10px;margin-top:5px}
+.corrfoot .rxrow{margin-top:0}
+.cmwrap{min-width:0;flex:1 1 100%}
+.cmtog{background:none;border:0;padding:4px 2px;font:inherit;font-size:12.5px;font-weight:600;
+  color:var(--muted);cursor:pointer;border-radius:var(--r3);opacity:.6}
+.cmtog.has{color:var(--acc);opacity:1}
+.corr:hover .cmtog,.cmtog:focus-visible,.cmtog[aria-expanded="true"]{opacity:1}
+.cmthread{margin:6px 0 2px;padding:10px 12px;background:var(--sunk);border-radius:var(--r2);
+  border:1px solid var(--rule)}
+.cm{padding:5px 0}
+.cm + .cm{border-top:1px solid var(--hair)}
+.cmh{display:flex;gap:8px;align-items:baseline;font-size:12.5px}
+.cmh b{font-weight:700;color:var(--ink)}
+.cm.mine .cmh b{color:var(--acc)}
+.cmh .cmt{color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
+.cmh .cmx{margin-left:auto;font-size:15px;opacity:0}
+.cm:hover .cmx,.cmx:focus-visible{opacity:.75}
+.cmb{font-size:14px;line-height:1.5;color:var(--ink2);white-space:pre-wrap;
+  word-break:break-word;margin-top:1px}
+.cmempty{font-size:12.5px;color:var(--muted);padding:2px 0 6px}
+.cmform{display:flex;gap:7px;align-items:flex-end;margin-top:8px}
+.cmform textarea{flex:1;min-width:0;min-height:34px;max-height:120px;resize:none;
+  overflow:auto;font-size:14px;padding:7px 10px}
+@media(max-width:560px){ .cmform{flex-wrap:wrap} .cmform .btn{margin-left:auto} }
 .rxrow{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
 /* Who reacted, spelled out. Takes the whole row so it sits under the
    pills rather than beside them. */
@@ -466,7 +490,7 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
 .rxc .rx.bare{display:none}
 .rxc.open .rx.bare{display:inline-flex;opacity:.75}
 .rxadd{opacity:.45;font-weight:700;padding:4px 10px}
-.msg:hover .rxadd{opacity:.9}
+.msg:hover .rxadd,.corr:hover .rxadd,.rxadd:focus-visible{opacity:.9}
 .rxc.open .rxadd{opacity:1;border-color:var(--blue);color:var(--blue)}
 .msg:hover .rx.bare,.corr:hover .rx.bare,.rx.bare:focus-visible{opacity:.85}
 .msg:hover .rx.bare:hover,.corr:hover .rx.bare:hover{opacity:1}
@@ -775,8 +799,8 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
     <div class="card pad">
       <div class="frow">
         <div class="fld"><label class="fl" for="setTitle">Issue</label><input class="inp" id="setTitle" style="width:290px;max-width:100%" value="Catholic Agent &amp; Advisor, Vol. III"></div>
-        <div class="fld"><label class="fl" for="setShip">Files to printer</label><input class="inp" type="date" id="setShip" style="width:178px" value="2026-12-11"></div>
-        <div class="fld"><label class="fl" for="setFreeze">Copy freeze</label><input class="inp" type="date" id="setFreeze" style="width:178px" value="2026-12-09"></div>
+        <div class="fld"><label class="fl" for="setShip">Files to printer</label><input class="inp" type="date" id="setShip" style="width:178px" value="2026-12-18"></div>
+        <div class="fld"><label class="fl" for="setFreeze">Copy freeze</label><input class="inp" type="date" id="setFreeze" style="width:178px" value="2026-12-16"></div>
         <div class="fld"><label class="fl" for="setPages">Pages</label><input class="inp" type="number" id="setPages" style="width:92px" min="4" max="96" step="4" value="24"></div>
       </div>
       <p class="note">Changing these updates the banner, the countdown, the schedule and the flat plan. This is how you start a new issue: new dates, then <b>Reset for a new issue</b>. <b>Reload Volume III data</b> puts the flat plan and the full proof list back the way they came out of the second proof, if you need to start the round over.</p>
@@ -902,10 +926,11 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
           </div>
     <div class="card pad" style="margin-bottom:18px">
       <div class="frow">
-        <div class="fld"><label class="fl" for="inhome">In-home date</label><input class="inp" type="date" id="inhome" style="width:178px" value="2027-05-14"></div>
+        <div class="fld"><label class="fl" for="filesDate">Files to printer</label><input class="inp" type="date" id="filesDate" style="width:178px"></div>
         <div class="fld"><label class="fl" for="lead">Printer days</label><input class="inp" type="number" id="lead" style="width:98px" value="10" min="1" max="60"></div>
         <div class="fld"><label class="fl" for="rounds">Proof rounds</label><input class="inp" type="number" id="rounds" style="width:98px" value="3" min="1" max="5"></div>
       </div>
+      <div style="font-size:13px;color:var(--muted);margin-top:10px" id="inhomeOut"></div>
     </div>
     <div class="h2row" style="margin-bottom:10px">
       <h2 style="margin:0;font-size:17px">Milestones</h2>
@@ -914,7 +939,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
     <div class="wrapx"><table class="tb"><thead><tr><th>Date</th><th>Milestone</th><th>Owner</th><th id="schedLeftH">Left</th></tr></thead><tbody id="schedbody"></tbody></table></div>
     <div class="btnrow hide" id="schedTools" style="margin-top:10px">
       <button class="btn" id="schedAdd" type="button">Add a milestone</button>
-      <button class="btn dim" id="schedReset" type="button">Reset to the standard schedule</button>
+      <button class="btn dim" id="schedReset" type="button">Rebuild from the files date</button>
     </div>
     <div class="btnrow"><button class="btn" id="schedCopy">Copy schedule</button></div>
     <p class="note">Business days only; holidays are not deducted. Check the calendar around Thanksgiving, Christmas and Holy Week before committing to a date.</p>
@@ -1484,7 +1509,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-09o';
+var BUILD='2026-12-09q';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -1671,13 +1696,13 @@ var SEED={
 };
 
 var RX = [['up','\u{1F44D}'],['ok','\u2705'],['eyes','\u{1F440}'],['q','\u2753'],['fire','\u{1F525}'],['party','\u{1F389}'],['lol','\u{1F602}'],['bread','\u{1F35E}'],['shrimp','\u{1F990}']];
-var CHAT = { msgs:[], rx:{}, corrRx:{}, seen:0, ready:false, typing:{}, lastPing:0 };
+var CHAT = { msgs:[], rx:{}, corrRx:{}, corrCm:{}, seen:0, ready:false, typing:{}, lastPing:0 };
 
 /* ==================== state ==================== */
 var KEY='cof-desk-v2';
 var S = {
   title:'Catholic Agent & Advisor, Vol. III',
-  ship:'2026-12-11', freeze:'2026-12-09', pages:24,
+  ship:'2026-12-18', freeze:'2026-12-16', pages:24,
   v:0, round:'3', steps:null, fp:{}, checks:{}, corr:[], seq:1, week:null, carried:null, ret:{}
 };
 
@@ -1845,6 +1870,7 @@ function renderToday(){
 
   if(!isFocused($('setTitle'))) $('setTitle').value=S.title;
   if(!isFocused($('setShip')))   $('setShip').value=S.ship;
+  if(!isFocused($('filesDate'))) $('filesDate').value=S.ship;
   if(!isFocused($('setFreeze'))) $('setFreeze').value=S.freeze;
   if(!isFocused($('setPages')))  $('setPages').value=S.pages;
   navBadges(copen, ctot-cdone, total-done);
@@ -2317,6 +2343,80 @@ function leaveRow(row, done){
   });
   setTimeout(finish, 520);          /* a dropped transitionend must not strand the list */
 }
+/* A correction often needs a sentence, not a thumbs-up: why it is not
+   a mistake, what design did instead, which page it really belongs on.
+   Threads hang off the correction's id so they survive renumbering and
+   reordering of the list. */
+var cmOpen = {};
+function cmList(id){
+  var o=CHAT.corrCm[id]||{}, out=[];
+  for(var k in o){ if(!o.hasOwnProperty(k)) continue; var m=o[k]||{};
+    out.push({id:k, n:String(m.n||'Someone'), who:String(m.who||''), t:+m.t||0, m:String(m.m||'')}); }
+  out.sort(function(a,b){ return a.t-b.t; });
+  return out;
+}
+function cmSend(id, txt){
+  txt=String(txt||'').trim(); if(!txt) return false;
+  if(txt.length>800) txt=txt.slice(0,800);
+  if(!SY.on){ toast('Comments need the shared connection'); return false; }
+  var nm=(meName()||'').trim();
+  if(!nm){ toast('Put your name in the chat box first'); return false; }
+  try{ SY.db.ref('desk/corrcm/'+id).push({n:nm, who:meId(), t:Date.now(), m:txt}); }
+  catch(e){ toast('Could not post that'); return false; }
+  return true;
+}
+function cmBlock(c){
+  var id=String(c.id), list=cmList(id), wrap=el('div','cmwrap');
+
+  var tog=el('button','cmtog'+(list.length?' has':'')); tog.type='button';
+  tog.setAttribute('aria-expanded', cmOpen[id]?'true':'false');
+  tog.textContent = list.length ? (list.length===1?'1 comment':list.length+' comments')
+                                : 'Comment';
+  tog.addEventListener('click', function(ev){
+    ev.stopPropagation();
+    cmOpen[id]=!cmOpen[id]; renderCorr();
+    if(cmOpen[id]){ var box=document.querySelector('.cmwrap [data-cm="'+id+'"]'); if(box) box.focus(); }
+  });
+  wrap.appendChild(tog);
+  if(!cmOpen[id]) return wrap;
+
+  var thread=el('div','cmthread');
+  list.forEach(function(m){
+    var row=el('div','cm'+(m.who===meId()?' mine':''));
+    var h=el('div','cmh');
+    var nm=el('b'); nm.textContent=m.n;                 /* someone else's words */
+    var ts=el('span','cmt'); ts.textContent=when(m.t);
+    h.appendChild(nm); h.appendChild(ts);
+    if(m.who===meId()){
+      var del=el('button','xbtn cmx'); del.type='button';
+      del.setAttribute('aria-label','Delete your comment');
+      del.appendChild(document.createTextNode('\u00D7'));
+      del.addEventListener('click', function(){
+        if(!SY.on){ toast('Deleting needs the shared connection'); return; }
+        try{ SY.db.ref('desk/corrcm/'+id+'/'+m.id).remove(); }catch(e){ toast('Could not delete'); }
+      });
+      h.appendChild(del);
+    }
+    var bd=el('div','cmb'); bd.textContent=m.m;         /* never innerHTML */
+    row.appendChild(h); row.appendChild(bd); thread.appendChild(row);
+  });
+  if(!list.length) thread.appendChild(el('div','cmempty','No comments yet. Say why, or what you did instead.'));
+
+  var form=el('div','cmform');
+  var ta=el('textarea','inp'); ta.rows=1; ta.setAttribute('data-cm',id);
+  ta.placeholder='Reply to this correction\u2026';
+  ta.setAttribute('aria-label','Comment on correction '+id);
+  ta.addEventListener('input', function(){ autosize(ta); });
+  ta.addEventListener('keydown', function(e){
+    if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); if(cmSend(id, ta.value)) ta.value=''; }
+  });
+  var send=el('button','btn small pri','Post'); send.type='button';
+  send.addEventListener('click', function(){ if(cmSend(id, ta.value)) ta.value=''; });
+  form.appendChild(ta); form.appendChild(send);
+  thread.appendChild(form);
+  wrap.appendChild(thread);
+  return wrap;
+}
 function renderCorr(){
   renderFilter();
   var l=$('cList'); l.innerHTML='';
@@ -2346,7 +2446,10 @@ function renderCorr(){
         '<span class="tag pgno">p'+(c.page||'?')+'</span>'+
         '<span class="tag '+c.sev+'">'+(c.sev==='crit'?'Critical':c.sev==='warn'?'Should fix':'Note')+'</span></div>'+
         '<div class="tx">'+esc(c.text)+'</div>');
-      bd.appendChild(rxRow('corrrx', String(c.id), CHAT.corrRx));
+      var foot=el('div','corrfoot');
+      foot.appendChild(rxRow('corrrx', String(c.id), CHAT.corrRx, true));
+      foot.appendChild(cmBlock(c));
+      bd.appendChild(foot);
       row.appendChild(bd);
       var x=el('button','xbtn','×'); x.type='button'; x.title='Remove';
       x.addEventListener('click', function(){
@@ -2569,27 +2672,52 @@ function schedSteps(){
 function schedRounds(){ var r=parseInt($('rounds').value,10); return isNaN(r)?3:Math.max(1,Math.min(5,r)); }
 function schedLead(){ var l=parseInt($('lead').value,10); return isNaN(l)?10:Math.max(1,Math.min(60,l)); }
 function pushSteps(){ save(); push('steps', S.steps); }
+function fwdBiz(d,n){ var c=new Date(d.getTime()); while(n>0){ c.setDate(c.getDate()+1); var w=c.getDay(); if(w!==0&&w!==6) n--; } return c; }
+function iso(d){ var p=function(v){return (v<10?'0':'')+v;};
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+
+/* Dates are now the thing you edit, and the offset is only the recipe
+   used to lay out a schedule the first time or when you rebuild. A
+   milestone that has been moved by hand stays moved, which an
+   offset-driven table could never do. */
+function seedDates(force){
+  var files=parseD(S.ship); if(!files) return;
+  var changed=false;
+  schedSteps().forEach(function(s){
+    if(force || !s.d){ s.d=iso(backBiz(files, s.o|0)); changed=true; }
+  });
+  if(changed) save();
+  return changed;
+}
+function stepDate(s){ return s.d ? parseD(s.d) : null; }
 
 function drawSched(){
-  var v=$('inhome').value, body=$('schedbody');
-  if(!v){ body.innerHTML=''; return; }
-  var home=parseD(v), ld=schedLead(), rd=schedRounds();
-  var files=backBiz(home, ld);
-  var list=schedSteps();
+  var body=$('schedbody'); if(!body) return;
+  var files=parseD($('filesDate').value || S.ship);
+  if(!files){ body.innerHTML=''; $('inhomeOut').textContent=''; return; }
+  var ld=schedLead(), rd=schedRounds();
+  seedDates(false);
 
-  /* Rounds hide the extra proof passes. Keyed off a number on the step,
-     not off its wording, so renaming a milestone cannot silently drop
-     it from the schedule. */
-  var idx=[];
-  list.forEach(function(s,i){ if((s.m|0)<=rd) idx.push(i); });
-  idx.sort(function(a,b){ return (list[b].o|0)-(list[a].o|0); });
+  var list=schedSteps().filter(function(s){ return (s.m|0)<=rd; })
+    .sort(function(a,b){
+      var da=stepDate(a), db=stepDate(b);
+      if(!da) return 1; if(!db) return -1;
+      return da-db;
+    });
 
   body.innerHTML='';
-  idx.forEach(function(i){
-    var s=list[i], d=backBiz(files, s.o|0);
-    var tr=el('tr', (s.o|0)===18||(s.o|0)===0 ? 'key' : '');
-    tr.appendChild(el('td','d',fmt(d)));
+  list.forEach(function(s){
+    var d=stepDate(s);
+    var tr=el('tr', (d && files && d.getTime()===files.getTime()) ? 'key' : '');
     if(schedEdit){
+      var tdD=el('td','d'), idt=el('input','inp'); idt.type='date'; idt.value=s.d||'';
+      idt.style.width='152px'; idt.setAttribute('aria-label','Date for '+(s.t||'this milestone'));
+      idt.addEventListener('change', function(){
+        s.d=idt.value; pushSteps();
+        clearTimeout(DEB['sd']); DEB['sd']=setTimeout(function(){ drawSched(); }, 250);
+      });
+      tdD.appendChild(idt); tr.appendChild(tdD);
+
       var tdT=el('td'), it=el('input','inp'); it.type='text'; it.value=s.t||'';
       it.setAttribute('aria-label','Milestone');
       it.addEventListener('input', function(){ s.t=it.value; pushDeb('st','steps',function(){return S.steps;}); });
@@ -2600,50 +2728,47 @@ function drawSched(){
       iw.addEventListener('input', function(){ s.w=iw.value; pushDeb('sw','steps',function(){return S.steps;}); });
       tdW.appendChild(iw); tr.appendChild(tdW);
 
-      var tdO=el('td','o'), wrap=el('div','sdrow');
-      var io=el('input','inp'); io.type='number'; io.value=s.o|0; io.min='0'; io.max='120';
-      io.style.width='68px'; io.setAttribute('aria-label','Business days before press files');
-      io.addEventListener('input', function(){
-        var n=parseInt(io.value,10); if(isNaN(n)) return;
-        s.o=Math.max(0,Math.min(120,n)); pushDeb('so','steps',function(){return S.steps;});
-        clearTimeout(DEB['sr']); DEB['sr']=setTimeout(function(){ if(!isFocused(io)) drawSched(); },800);
-      });
-      var del=el('button','xbtn'); del.type='button'; del.title='Remove this milestone';
+      var tdX=el('td','o'), del=el('button','xbtn'); del.type='button';
+      del.title='Remove this milestone';
       del.setAttribute('aria-label','Remove '+(s.t||'this milestone'));
       del.appendChild(document.createTextNode('\u00D7'));
       del.addEventListener('click', function(){
         S.steps.splice(S.steps.indexOf(s),1); pushSteps(); drawSched(); toast('Milestone removed');
       });
-      wrap.appendChild(io); wrap.appendChild(del); tdO.appendChild(wrap); tr.appendChild(tdO);
+      tdX.appendChild(del); tr.appendChild(tdX);
     } else {
+      tr.appendChild(el('td','d', d?fmt(d):'\u2014'));
       tr.appendChild(el('td',null,esc(s.t||'')));
       tr.appendChild(el('td',null,esc(s.w||'\u2014')));
-      tr.appendChild(el('td','o',countdown(d)));
+      tr.appendChild(el('td','o', countdown(d)));
     }
     body.appendChild(tr);
   });
 
+  var home=fwdBiz(files, ld);
   var hr=el('tr','key');
   hr.appendChild(el('td','d',fmt(home)));
   hr.appendChild(el('td',null,'In home'));
   hr.appendChild(el('td',null,'\u2014'));
-  hr.appendChild(el('td','o', schedEdit ? '+'+ld : countdown(home)));
+  hr.appendChild(el('td','o', schedEdit ? '' : countdown(home)));
   body.appendChild(hr);
 
-  $('schedLeftH').textContent = schedEdit ? 'Days before files' : 'Left';
+  $('inhomeOut').textContent='In mailboxes about '+fmt(home)+', '+ld+' business days after the files go.';
+  $('schedLeftH').textContent = schedEdit ? '' : 'Left';
 }
 function schedText(){
-  var v=$('inhome').value; if(!v) return '';
-  var home=parseD(v), ld=schedLead(), rd=schedRounds(), files=backBiz(home, ld);
-  var out='Production schedule\nIn home: '+fmt(home)+'\n\n';
+  var files=parseD($('filesDate').value || S.ship); if(!files) return '';
+  var ld=schedLead(), rd=schedRounds(), home=fwdBiz(files, ld);
+  var out='Production schedule\n'+S.title+'\nFiles to printer: '+fmt(files)+'\n\n';
   /* Built from the data, not from the table: in edit mode the cells hold
      inputs and their textContent is empty. */
-  var list=schedSteps().filter(function(s){ return (s.m|0)<=rd; })
-    .sort(function(a,b){ return (b.o|0)-(a.o|0); });
-  list.forEach(function(s){
-    var d=backBiz(files, s.o|0);
-    out += fmt(d)+'   '+(s.t||'')+'   ('+(s.w||'\u2014')+')\n';
-  });
+  schedSteps().filter(function(s){ return (s.m|0)<=rd; })
+    .sort(function(a,b){ var da=stepDate(a), db=stepDate(b);
+      if(!da) return 1; if(!db) return -1; return da-db; })
+    .forEach(function(s){
+      var d=stepDate(s);
+      out += (d?fmt(d):'\u2014')+'   '+(s.t||'')+'   ('+(s.w||'\u2014')+')\n';
+    });
   out += fmt(home)+'   In home\n';
   return out;
 }
@@ -2723,6 +2848,7 @@ $('setTitle').addEventListener('input', function(){
   pushDeb('title','settings/title',function(){ return S.title; });
 });
 $('setTitle').addEventListener('blur', renderToday);
+$('setShip').addEventListener('change', function(){ var f=$('filesDate'); if(f) f.value=this.value; });
 $('setShip').addEventListener('change', function(){ S.ship=this.value; save(); push('settings/ship', S.ship); renderToday(); });
 $('setFreeze').addEventListener('change', function(){ S.freeze=this.value; save(); push('settings/freeze', S.freeze); renderToday(); });
 $('setPages').addEventListener('change', function(){
@@ -2861,8 +2987,13 @@ $('ckCopyOpen').addEventListener('click', function(){
 });
 
 /* schedule */
-['inhome','lead','rounds'].forEach(function(id){
+['filesDate','lead','rounds'].forEach(function(id){
   $(id).addEventListener('input', drawSched); $(id).addEventListener('change', drawSched);
+});
+/* The files date is the issue's ship date. One date, one place, so the
+   banner on Today and the foot of the schedule can never disagree. */
+$('filesDate').addEventListener('change', function(){
+  S.ship=this.value; save(); push('settings/ship', S.ship); renderToday();
 });
 $('schedEditBtn').addEventListener('click', function(){
   schedEdit=!schedEdit;
@@ -2871,18 +3002,20 @@ $('schedEditBtn').addEventListener('click', function(){
   drawSched();
 });
 $('schedAdd').addEventListener('click', function(){
-  schedSteps().push({o:12, t:'New milestone', w:'', m:0});
-  pushSteps(); drawSched(); toast('Milestone added. Set its days before files.');
+  var files=parseD($('filesDate').value || S.ship);
+  schedSteps().push({o:12, t:'New milestone', w:'', m:0,
+    d: files ? iso(backBiz(files,12)) : ''});
+  pushSteps(); drawSched(); toast('Milestone added. Set its date.');
 });
 $('schedReset').addEventListener('click', function(){
   if(this.getAttribute('data-arm')){
-    S.steps=defaultSteps(); pushSteps(); drawSched();
-    this.removeAttribute('data-arm'); this.textContent='Reset to the standard schedule';
-    toast('Standard schedule restored');
+    S.steps=defaultSteps(); seedDates(true); pushSteps(); drawSched();
+    this.removeAttribute('data-arm'); this.textContent='Rebuild from the files date';
+    toast('Schedule rebuilt back from '+fmt(parseD(S.ship)));
   } else {
     this.setAttribute('data-arm','1'); this.textContent='Press again to discard your edits';
     var b=this; setTimeout(function(){ b.removeAttribute('data-arm');
-      b.textContent='Reset to the standard schedule'; },4000);
+      b.textContent='Rebuild from the files date'; },4000);
   }
 });
 $('schedCopy').addEventListener('click', function(){ copyText(schedText(),'Schedule copied'); });
@@ -3100,6 +3233,11 @@ function startChat(){
   });
   SY.db.ref('desk/chatrx').on('value', function(snap){ CHAT.rx=snap.val()||{}; renderChat(); });
   SY.db.ref('desk/corrrx').on('value', function(snap){ CHAT.corrRx=snap.val()||{}; renderCorr(); });
+  SY.db.ref('desk/corrcm').on('value', function(snap){
+    CHAT.corrCm=snap.val()||{};
+    if(typingNow()) return;        /* someone is mid-comment */
+    renderCorr();
+  });
   SY.db.ref('desk/typing').on('value', function(snap){ CHAT.typing=snap.val()||{}; renderTyping(); });
   try{ SY.db.ref('desk/typing/'+meId()).onDisconnect().remove(); }catch(e){}
   setInterval(renderTyping, 1000);   /* entries expire on their own */
