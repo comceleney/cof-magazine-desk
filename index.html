@@ -337,6 +337,13 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
 .msg:hover .rx.bare,.corr:hover .rx.bare,.rx.bare:focus-visible{opacity:.85}
 .msg:hover .rx.bare:hover,.corr:hover .rx.bare:hover{opacity:1}
 @media(hover:none){.rx.bare{opacity:.6}}
+.typing{display:flex;align-items:center;gap:8px;padding:0 16px 9px;font-size:12.5px;color:var(--muted)}
+.td{display:inline-flex;gap:3px}
+.td i{width:5px;height:5px;border-radius:50%;background:var(--muted);display:block;
+  animation:bounce 1.25s ease-in-out infinite}
+.td i:nth-child(2){animation-delay:.18s}
+.td i:nth-child(3){animation-delay:.36s}
+@keyframes bounce{0%,70%,100%{opacity:.3;transform:translateY(0)}35%{opacity:1;transform:translateY(-3px)}}
 .chatbar{border-top:1px solid var(--hair);background:var(--sunk);padding:11px 13px;
   padding-bottom:calc(11px + env(safe-area-inset-bottom,0px))}
 .chatbar #chatName{width:100%;margin-bottom:8px;font-size:14px;padding:7px 10px}
@@ -1192,6 +1199,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
     </div>
     <div class="docklive hide" id="chatLive">
       <div class="chatlist" id="chatList"></div>
+      <div class="typing hide" id="typing" aria-live="polite"></div>
       <div class="chatbar">
         <input class="inp" id="chatName" placeholder="Your name" autocomplete="name">
         <div class="chatsend">
@@ -1382,7 +1390,7 @@ var SEED={
 };
 
 var RX = [['up','\u{1F44D}'],['ok','\u2705'],['eyes','\u{1F440}'],['q','\u2753'],['fire','\u{1F525}'],['party','\u{1F389}'],['lol','\u{1F602}'],['bread','\u{1F35E}'],['shrimp','\u{1F990}']];
-var CHAT = { msgs:[], rx:{}, corrRx:{}, seen:0, ready:false };
+var CHAT = { msgs:[], rx:{}, corrRx:{}, seen:0, ready:false, typing:{}, lastPing:0 };
 
 /* ==================== state ==================== */
 var KEY='cof-desk-v2';
@@ -2262,6 +2270,46 @@ function startChat(){
   });
   SY.db.ref('desk/chatrx').on('value', function(snap){ CHAT.rx=snap.val()||{}; renderChat(); });
   SY.db.ref('desk/corrrx').on('value', function(snap){ CHAT.corrRx=snap.val()||{}; renderCorr(); });
+  SY.db.ref('desk/typing').on('value', function(snap){ CHAT.typing=snap.val()||{}; renderTyping(); });
+  try{ SY.db.ref('desk/typing/'+meId()).onDisconnect().remove(); }catch(e){}
+  setInterval(renderTyping, 1000);   /* entries expire on their own */
+}
+
+/* ---- typing indicator ----
+   Broadcast while someone is actually typing rather than faking a pause
+   before a message lands. Entries carry a timestamp and are ignored after
+   four seconds, so a closed laptop cannot leave a ghost typing forever. */
+var TYPING_TTL=4000;
+function pingTyping(){
+  if(!SY.on) return;
+  var now=Date.now();
+  if(now-CHAT.lastPing < 1800) return;        /* at most one write every 1.8s */
+  CHAT.lastPing=now;
+  var nm=($('chatName').value||'').trim()||'Someone';
+  try{ SY.db.ref('desk/typing/'+meId()).set({n:nm, t:now}); }catch(e){}
+}
+function stopTyping(){
+  CHAT.lastPing=0;
+  if(!SY.on) return;
+  try{ SY.db.ref('desk/typing/'+meId()).remove(); }catch(e){}
+}
+function renderTyping(){
+  var box=$('typing'); if(!box) return;
+  var now=Date.now(), names=[];
+  for(var k in CHAT.typing){
+    if(!CHAT.typing.hasOwnProperty(k) || k===meId()) continue;
+    var v=CHAT.typing[k]||{};
+    if(now-(+v.t||0) < TYPING_TTL) names.push(String(v.n||'Someone'));
+  }
+  if(!names.length){ box.classList.add('hide'); box.textContent=''; return; }
+  var who = names.length===1 ? names[0]+' is typing'
+          : names.length===2 ? names[0]+' and '+names[1]+' are typing'
+          : names.length+' people are typing';
+  box.innerHTML='';
+  var lab=el('span','tw'); lab.textContent=who;      /* names come from others */
+  var dots=el('span','td','<i></i><i></i><i></i>');
+  box.appendChild(lab); box.appendChild(dots);
+  box.classList.remove('hide');
 }
 
 /* Reactions store a plain ASCII key, never the emoji itself. A Firebase
@@ -2327,7 +2375,7 @@ function sendMsg(){
   if(txt.length>800) txt=txt.slice(0,800);
   try{
     SY.db.ref('desk/chat').push({ n:nm, who:meId(), t:Date.now(), m:txt });
-    ta.value=''; ta.style.height='auto'; ta.focus();
+    ta.value=''; ta.style.height='auto'; ta.focus(); stopTyping();
   }catch(e){ toast('Could not send'); }
 }
 
@@ -2341,7 +2389,12 @@ $('chatSend').addEventListener('click', sendMsg);
 $('chatMsg').addEventListener('keydown', function(e){
   if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendMsg(); }
 });
-$('chatMsg').addEventListener('input', function(){ autosize(this); });
+$('chatMsg').addEventListener('input', function(){
+  autosize(this);
+  if(this.value.trim()) pingTyping(); else stopTyping();
+});
+$('chatMsg').addEventListener('blur', stopTyping);
+window.addEventListener('pagehide', stopTyping);
 $('chatName').addEventListener('change', function(){ setName(this.value.trim()); });
 
 /* keep the clock honest if the tab is left open overnight */

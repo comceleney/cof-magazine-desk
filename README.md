@@ -105,7 +105,12 @@ path that changed (`desk/fp/6`, `desk/corr/41/done`), so two people working
 different pages never overwrite each other.
 
 Chat lives at `desk/chat`, message reactions at `desk/chatrx`, correction
-reactions at `desk/corrrx`. Each node has its own subscription, so a chat
+reactions at `desk/corrrx`, typing state at `desk/typing`.
+
+Typing is broadcast, not faked. A keystroke writes `{name, timestamp}` at most
+once every 1.8s; viewers ignore any entry older than 4s and `onDisconnect`
+clears it when a tab closes, so a shut laptop cannot leave a ghost typing
+forever. Each node has its own subscription, so a chat
 message does not re-render the flat plan.
 
 Text written by other people is set with `textContent`, never `innerHTML`.
