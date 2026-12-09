@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1d2f5d">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -410,6 +410,8 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
   .dock{right:0;left:0;width:auto;max-width:none;border-left:0;border-right:0;border-radius:0}
   .dockhead{border-radius:0}
   .chatlist{height:min(38dvh,300px)}
+  /* while the on-screen keyboard is up there is far less room */
+  body.kb .chatlist{height:min(24dvh,170px)}
   main{padding-bottom:120px}
 }
 .corr .rxrow{flex-basis:100%}
@@ -1914,8 +1916,12 @@ function drawSched(){
   var v=$('inhome').value, body=$('schedbody');
   if(!v){ body.innerHTML=''; return; }
   var home=parseD(v);
-  var ld=Math.max(1, parseInt($('lead').value,10)||10);
-  var rd=Math.min(5, Math.max(1, parseInt($('rounds').value,10)||3));
+  /* `parseInt(x) || d` turns a deliberate 0 into the default, so the field
+     silently ignores what was typed. Parse, then test for NaN, then clamp. */
+  var lv=parseInt($('lead').value,10);   if(isNaN(lv)) lv=10;
+  var rv=parseInt($('rounds').value,10); if(isNaN(rv)) rv=3;
+  var ld=Math.max(1, Math.min(60, lv));
+  var rd=Math.max(1, Math.min(5, rv));
   var files=backBiz(home, ld);
   var rows=STEPS.filter(function(s){
     if(rd>=3) return true;
@@ -2016,7 +2022,8 @@ $('setTitle').addEventListener('blur', renderToday);
 $('setShip').addEventListener('change', function(){ S.ship=this.value; save(); push('settings/ship', S.ship); renderToday(); });
 $('setFreeze').addEventListener('change', function(){ S.freeze=this.value; save(); push('settings/freeze', S.freeze); renderToday(); });
 $('setPages').addEventListener('change', function(){
-  var n=parseInt(this.value,10)||24; S.pages=Math.max(4,Math.min(96,n)); this.value=S.pages;
+  var n=parseInt(this.value,10); if(isNaN(n)) n=24;
+  S.pages=Math.max(4,Math.min(96,n)); this.value=S.pages;
   save(); push('settings/pages', S.pages); renderFP(); renderToday();
 });
 $('btnExport').addEventListener('click', function(){ copyText(JSON.stringify(S), 'Everything copied. Paste it to a colleague or into a note.'); });
@@ -2206,26 +2213,6 @@ function sub(path, fn){
     try{ fn(snap.val()); }catch(e){}
     SY.applying=false;
   });
-}
-function applyRemote(d){
-  SY.applying=true;
-  try{
-    if(d.settings){
-      var s=d.settings;
-      if(s.title!=null) S.title=s.title;
-      if(s.ship!=null) S.ship=s.ship;
-      if(s.freeze!=null) S.freeze=s.freeze;
-      if(s.pages!=null) S.pages=s.pages;
-      if(s.round!=null) S.round=s.round;
-    }
-    if(d.fp) S.fp=d.fp;
-    if(d.corr) S.corr=objToCorr(d.corr);
-    if(d.week) S.week=d.week;
-    if(d.carried) S.carried=d.carried;
-    save();
-    renderFP(); renderCorr(); renderChecks(); renderWeek(); renderCarried(); renderToday();
-  }catch(e){}
-  SY.applying=false;
 }
 function loadScript(src){
   return new Promise(function(res,rej){
@@ -2769,6 +2756,34 @@ function sendGif(url){
     $('gifPanel').classList.add('hide'); $('gifBtn').setAttribute('aria-expanded','false');
   }catch(e){ toast('Could not send'); }
 }
+
+/* ---- the on-screen keyboard ----
+   A fixed element pinned to bottom:0 does not move when a phone keyboard
+   opens: the layout viewport stays put and the keyboard covers it, which
+   hides the composer exactly when it is being used. visualViewport is the
+   only thing that reports the real visible area. */
+(function(){
+  var vv = window.visualViewport;
+  if(!vv) return;
+  var dock=$('dock');
+  function fit(){
+    var hidden = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    if(hidden > 24){
+      dock.style.transform = 'translateY(-' + hidden + 'px)';
+      document.body.classList.add('kb');
+    } else {
+      dock.style.transform = '';
+      document.body.classList.remove('kb');
+    }
+  }
+  vv.addEventListener('resize', fit);
+  vv.addEventListener('scroll', fit);
+  fit();
+})();
+$('chatMsg').addEventListener('focus', function(){
+  var cb=$('chatList');
+  setTimeout(function(){ if(cb) cb.scrollTop=cb.scrollHeight; }, 320);
+});
 
 /* keep the clock honest if the tab is left open overnight */
 setInterval(renderToday, 10*60*1000);
