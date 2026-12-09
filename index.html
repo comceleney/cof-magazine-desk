@@ -904,7 +904,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
       </div>
       <div class="wrapx" style="border:0;border-radius:0;box-shadow:none;background:transparent">
         <table class="tb"><thead><tr>
-          <th>Reviewer</th><th style="width:180px">Status</th><th style="width:152px">Date back</th><th>Notes</th>
+          <th style="min-width:148px">Reviewer</th><th style="width:180px">Status</th><th style="width:152px">Date back</th><th>Notes</th>
         </tr></thead><tbody id="retBody"></tbody></table>
       </div>
     </div>
@@ -1511,7 +1511,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-09v';
+var BUILD='2026-12-09w';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -1719,10 +1719,13 @@ var S = {
 
 /* Who gets a proof book. Keys are stable so a rename never orphans a row.
    Returns are tracked per round, because round 2 says nothing about round 3. */
+/* Keys stay short and stay put: returns are stored against them, so
+   renaming a reviewer must never orphan their row. */
 var REVIEWERS = [
-  ['mark','Mark'], ['judy','Judy'], ['kathleen','Kathleen'],
-  ['matt','Matt'], ['keith','Keith'], ['chris','Chris'],
-  ['lauren','Lauren'], ['tim','Tim']
+  ['mark','Mark Walsworth'], ['judy','Judy James'],
+  ['kathleen','Kathleen Sparbanie'], ['matt','Matt Korienek'],
+  ['keith','Keith Halla'], ['chris','Chris Nowotarski'],
+  ['lauren','Lauren Konagel'], ['tim','Tim Powers']
 ];
 var RET_STATES = [
   ['0','Not out yet','pg'], ['1','Out, waiting','warn'],
