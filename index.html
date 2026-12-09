@@ -50,7 +50,7 @@ src:url(data:font/woff2;base64,d09GMgABAAAAALhoABYAAAABSPwAALfvAAEAAAAAAAAAAAAAA
   --band:#1d2f5d; --band-ink:#ffffff;
   --navy-soft:#e7ebf3; --blue-soft:#e4edf8; --gold-soft:#f4efe4;
   --brick-soft:#fbeae7; --green-soft:#e4edf8; --plum-soft:#e7ebf3;
-  --pg1:#eef3fa; --pg2:#dce9f8; --pg4:#c3d8f0; --pg5:#10b981; --pg5-ink:#0b2b20;
+  --pg0:#eff1f5; --pg0-ink:#5b6577; --pg1:#a78bfa; --pg1-ink:#2a1a5e; --pg2:#4da3f5; --pg2-ink:#08284a; --pg3:#f0b429; --pg3-ink:#3d2a04; --pg4:#22d3ee; --pg4-ink:#053240; --pg5:#10b981; --pg5-ink:#0b2b20;
   --r:12px; --r2:8px; --r3:6px; --r4:4px;
   --sh:0 1px 2px rgba(22,32,58,.06),0 3px 10px rgba(22,32,58,.045);
   --shup:0 2px 4px rgba(22,32,58,.09),0 8px 24px rgba(22,32,58,.07);
@@ -68,7 +68,7 @@ src:url(data:font/woff2;base64,d09GMgABAAAAALhoABYAAAABSPwAALfvAAEAAAAAAAAAAAAAA
   --band:#16233f; --band-ink:#e9eef7;
   --navy-soft:#1b2437; --blue-soft:#15263c; --gold-soft:#2c2619;
   --brick-soft:#33201c; --green-soft:#15263c; --plum-soft:#1b2437;
-  --pg1:#172338; --pg2:#1c3050; --pg4:#24436f; --pg5:#18a06f; --pg5-ink:#06281c;
+  --pg0:#1b2231; --pg0-ink:#8d97a9; --pg1:#8b6ff0; --pg1-ink:#140a37; --pg2:#3d8fe0; --pg2-ink:#04192f; --pg3:#d19a1f; --pg3-ink:#2e2003; --pg4:#1fb8d4; --pg4-ink:#042932; --pg5:#18a06f; --pg5-ink:#06281c;
   --sh:0 1px 2px rgba(0,0,0,.36),0 3px 10px rgba(0,0,0,.26);
   --shup:0 2px 4px rgba(0,0,0,.44),0 8px 24px rgba(0,0,0,.34);
   color-scheme:dark;}}
@@ -83,7 +83,7 @@ src:url(data:font/woff2;base64,d09GMgABAAAAALhoABYAAAABSPwAALfvAAEAAAAAAAAAAAAAA
   --band:#16233f; --band-ink:#e9eef7;
   --navy-soft:#1b2437; --blue-soft:#15263c; --gold-soft:#2c2619;
   --brick-soft:#33201c; --green-soft:#15263c; --plum-soft:#1b2437;
-  --pg1:#172338; --pg2:#1c3050; --pg4:#24436f; --pg5:#18a06f; --pg5-ink:#06281c;
+  --pg0:#1b2231; --pg0-ink:#8d97a9; --pg1:#8b6ff0; --pg1-ink:#140a37; --pg2:#3d8fe0; --pg2-ink:#04192f; --pg3:#d19a1f; --pg3-ink:#2e2003; --pg4:#1fb8d4; --pg4-ink:#042932; --pg5:#18a06f; --pg5-ink:#06281c;
   --sh:0 1px 2px rgba(0,0,0,.36),0 3px 10px rgba(0,0,0,.26);
   --shup:0 2px 4px rgba(0,0,0,.44),0 8px 24px rgba(0,0,0,.34);
   color-scheme:dark;}
@@ -255,14 +255,21 @@ textarea.inp{resize:vertical;min-height:72px;line-height:1.55}
 .pg .st{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;line-height:1.25;opacity:.85}
 .pg .ow{position:absolute;top:5px;right:6px;font-size:10px;font-weight:700;width:17px;height:17px;border-radius:50%;
   display:grid;place-items:center;background:var(--sunk2);color:var(--muted)}
-.pg[data-s="0"]{background:var(--card);color:var(--muted)}
-.pg[data-s="1"]{background:var(--pg1);color:var(--blue);border-color:transparent}
-.pg[data-s="2"]{background:var(--pg2);color:var(--blue);border-color:transparent}
-.pg[data-s="3"]{background:var(--gold-soft);color:var(--gold);border-color:transparent;box-shadow:inset 0 0 0 2px var(--gold-br)}
-.pg[data-s="4"]{background:var(--pg4);color:var(--navy);border-color:transparent}
+/* One bright fill and one dark ink per status, so the grid reads as a
+   journey: grey nothing, violet claimed, blue copy, gold design, cyan
+   checked, green done. Every label clears 4.5:1 on its own fill and no
+   two fills sit closer than 34 CIELAB, so a page's state is legible
+   from across the grid and still named in words on the tile. */
+.pg[data-s="0"]{background:var(--pg0);color:var(--pg0-ink)}
+.pg[data-s="1"]{background:var(--pg1);color:var(--pg1-ink);border-color:transparent}
+.pg[data-s="2"]{background:var(--pg2);color:var(--pg2-ink);border-color:transparent}
+.pg[data-s="3"]{background:var(--pg3);color:var(--pg3-ink);border-color:transparent}
+.pg[data-s="4"]{background:var(--pg4);color:var(--pg4-ink);border-color:transparent}
 .pg[data-s="5"]{background:var(--pg5);color:var(--pg5-ink);border-color:transparent}
-.pg[data-s="4"] .ow{background:rgba(22,32,58,.13);color:var(--navy)}
-.pg[data-s="5"] .ow{background:rgba(255,255,255,.22);color:var(--pg5-ink)}
+/* Empty keeps the default chip: it is the one tile that is dark-on-light
+   in one theme and light-on-dark in the other, so a white wash fails it. */
+.pg[data-s="1"] .ow,.pg[data-s="2"] .ow,.pg[data-s="3"] .ow,
+.pg[data-s="4"] .ow,.pg[data-s="5"] .ow{background:rgba(255,255,255,.3);color:inherit}
 .legend{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 0}
 .lg{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);padding:4px 11px;border-radius:999px;background:var(--sunk)}
 .lg i{width:11px;height:11px;border-radius:var(--r4);display:block;border:1px solid rgba(23,41,58,.22)}
@@ -1358,7 +1365,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-09d';
+var BUILD='2026-12-09e';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -1854,7 +1861,7 @@ function renderFP(){
     sum[0]+' not started, '+sum[3]+' laid out, '+sum[4]+' proofed.';
   var lg=$('fpLegend'); lg.innerHTML='';
   STATUS.forEach(function(s,i){ lg.appendChild(el('span','lg','<i data-sw="'+i+'"></i>'+esc(s))); });
-  var cols=['var(--card)','var(--pg1)','var(--pg2)','var(--gold-br)','var(--pg4)','var(--pg5)'];
+  var cols=['var(--pg0)','var(--pg1)','var(--pg2)','var(--pg3)','var(--pg4)','var(--pg5)'];
   [].forEach.call(lg.querySelectorAll('i[data-sw]'), function(n){ n.style.background=cols[+n.getAttribute('data-sw')]; });
 }
 function openDetail(p){
