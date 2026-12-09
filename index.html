@@ -1511,7 +1511,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-09s';
+var BUILD='2026-12-09t';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -3796,7 +3796,28 @@ setInterval(renderToday, 10*60*1000);
 try{
   if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){
     window.addEventListener('load', function(){
-      navigator.serviceWorker.register('sw.js').catch(function(){});
+      navigator.serviceWorker.register('sw.js').then(function(reg){
+        /* Registering is not the same as checking. Without this the
+           browser may sit on a cached worker for a day, which is how a
+           deployed fix can stay invisible: the thing that would fetch
+           the new version is itself the stale thing. Check now, then
+           every two minutes while the desk is open. */
+        var check=function(){ try{ reg.update(); }catch(e){} };
+        check();
+        setInterval(check, 120000);
+        document.addEventListener('visibilitychange', function(){
+          if(document.visibilityState==='visible') check();
+        });
+      }).catch(function(){});
+
+      /* A new worker taking control means the files underneath changed.
+         Reload once, and only once, so nobody is left reading a page
+         whose code has already been replaced. */
+      var swapped=false;
+      navigator.serviceWorker.addEventListener('controllerchange', function(){
+        if(swapped) return; swapped=true;
+        location.reload();
+      });
     });
   }
 }catch(e){}
