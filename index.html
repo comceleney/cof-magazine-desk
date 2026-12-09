@@ -1509,7 +1509,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-09ad';
+var BUILD='2026-12-09ae';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -1641,13 +1641,10 @@ var STATUS = ['Empty','Assigned','Copy in','Designing','Designed','Proofed','App
    Laid out 3, Proofed 4, Approved 5, so anything saved before this is
    lifted once, guarded by a schema number so it cannot run twice. */
 var SCHEMA = 2;
-/* Bumped whenever a new proof review ships. Shared state always beats a
-   value written in this file, so without a marker a new review sits in
-   the code while Firebase keeps serving the old one and the only way
-   across is a button somebody has to know to press. */
-var SEED_ID = 'proof3-73';
+/* Named so the button can say what it just loaded. Loading stays
+   manual: pressing it replaces the shared list for everyone, and that
+   is a moment to choose rather than one to have chosen for you. */
 var SEED_LABEL = 'third proof review: 73 items, 24 critical';
-var seedUpgraded = false;
 function migrate(){
   if((S.v|0) >= SCHEMA){ S.v=SCHEMA; return false; }
   var bump={5:6, 4:5, 3:4};
@@ -1719,7 +1716,7 @@ var KEY='cof-desk-v2';
 var S = {
   title:'Catholic Agent & Advisor, Vol. III',
   ship:'2026-12-18', freeze:'2026-12-16', pages:24,
-  v:0, seedId:'', round:'3', steps:null, fp:{}, checks:{}, corr:[], seq:1, week:null, carried:null, ret:{}
+  v:0, round:'3', steps:null, fp:{}, checks:{}, corr:[], seq:1, week:null, carried:null, ret:{}
 };
 
 /* Who gets a proof book. Keys are stable so a rename never orphans a row.
@@ -1745,10 +1742,6 @@ function load(){
     if(!S.carried) S.carried=JSON.parse(JSON.stringify(SEED_CARRIED));
     if(!S.steps) S.steps=defaultSteps();
     if(migrate()) save();
-    /* A review newer than the stored one replaces it here, before sync
-       is even attempted, so it lands whether or not Firebase answers.
-       The push happens once the connection is up. */
-    if(S.seedId !== SEED_ID){ applySeed(); save(); seedUpgraded=true; }
     return;
   }catch(e){} }
   applySeed(); save();   /* first visit on this browser: start from the real issue */
@@ -1774,7 +1767,6 @@ function applySeed(){
   S.carried=JSON.parse(JSON.stringify(SEED_CARRIED));
   S.steps=defaultSteps();
   S.v=SCHEMA;            /* seeded data is already in the new shape */
-  S.seedId=SEED_ID;
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 load();
@@ -3177,11 +3169,6 @@ function startSync(){
       SY.db.ref('desk/corr').once('value').then(function(snap){
         SY.ready=true;
         if(!snap.val()) pushShared();          /* empty database: seed it */
-        else if(seedUpgraded){
-          /* Already applied at load. Push it up before any subscription
-             can hand the old review back from the database. */
-          pushShared();
-        }
         sub('settings', function(v){ if(!v) return;
           if(v.title!=null) S.title=v.title; if(v.ship!=null) S.ship=v.ship;
           if(v.freeze!=null) S.freeze=v.freeze; if(v.pages!=null) S.pages=v.pages;
@@ -3218,7 +3205,6 @@ function startSync(){
     });
 }
 setTimeout(startSync, 50);
-if(seedUpgraded) setTimeout(function(){ toast('Loaded the ' + SEED_LABEL); }, 700);
 
 
 /* ==================== chat and reactions ====================
