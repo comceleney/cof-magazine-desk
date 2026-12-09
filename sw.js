@@ -2,7 +2,7 @@
    Network-first so an edit deployed to Pages lands on the next load, with a
    cache fallback so the page works with no connection at all. Everything the
    page needs is in index.html, fonts included, so the whole app is ~250KB. */
-var V = 'cof-desk-v4';
+var V = 'cof-desk-v5';
 var ASSETS = ['./','./index.html','./favicon.svg','./favicon-32.png',
   './favicon-192.png','./favicon-512.png','./apple-touch-icon.png','./site.webmanifest'];
 

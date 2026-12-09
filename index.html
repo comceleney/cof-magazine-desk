@@ -340,7 +340,11 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
   background:var(--band);color:var(--band-ink);border:0;padding:13px 16px;
   border-radius:var(--r) var(--r) 0 0;font-family:var(--ui)}
 .dockhead:hover{filter:brightness(1.12)}
-.dock.min .dockhead{border-radius:var(--r) var(--r) 0 0}
+/* Collapsed, the dock is a tab, not a band. Full width for a two-word
+   label reads as a page element rather than something to press. */
+.dock.min{width:auto;max-width:calc(100vw - 32px);left:auto;right:16px}
+.dock.min .dockhead{border-radius:var(--r) var(--r) 0 0;padding:11px 15px}
+.dock.min .dh-t{font-size:14.5px}
 .dh-t{font-weight:700;font-size:15.5px;letter-spacing:-.015em;flex:none}
 .dh-b{flex:none;font-size:11.5px;font-weight:700;min-width:20px;text-align:center;
   padding:1px 7px;border-radius:999px;background:var(--brick);color:#fff}
@@ -419,6 +423,11 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
 @media(max-width:760px){
   .dock{right:0;left:0;width:auto;max-width:none;border-left:0;border-right:0;border-radius:0}
   .dockhead{border-radius:0}
+  /* Expanded it still spans the screen; collapsed it returns to a corner
+     tab, clear of the safe-area inset on a phone with a side bar. */
+  .dock.min{left:auto;right:max(14px,env(safe-area-inset-right,0px));width:auto;max-width:calc(100vw - 28px);
+    border-left:1px solid var(--rule);border-right:1px solid var(--rule);border-radius:var(--r) var(--r) 0 0}
+  .dock.min .dockhead{border-radius:var(--r) var(--r) 0 0}
   .chatlist{height:min(38dvh,300px)}
   /* while the on-screen keyboard is up there is far less room */
   body.kb .chatlist{height:min(24dvh,170px)}
@@ -433,6 +442,27 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
 .btn.small{font-size:13px;padding:7px 13px}
 .btn.ico{padding:7px;width:34px;height:34px;justify-content:center;flex:none}
 .btn.ico svg{width:17px;height:17px;display:block}
+
+/* Proof book returns, colored by state so the table can be read at a
+   glance rather than row by row. Gold is the only loud one: it is the
+   chase list. "Not out yet" is the resting state every row starts in,
+   so it stays neutral and does not shout before anything is wrong.
+   Color is never the only signal; every row still names its state. */
+#retBody tr td{background:transparent}
+#retBody tr td:first-child{box-shadow:inset 3px 0 0 var(--rule)}
+#retBody tr[data-s="1"] td{background:var(--gold-soft)}
+#retBody tr[data-s="1"] td:first-child{box-shadow:inset 3px 0 0 var(--gold-br)}
+#retBody tr[data-s="2"] td{background:var(--blue-soft)}
+#retBody tr[data-s="2"] td:first-child{box-shadow:inset 3px 0 0 var(--blue)}
+#retBody tr[data-s="3"] td{background:var(--navy-soft)}
+#retBody tr[data-s="3"] td:first-child{box-shadow:inset 3px 0 0 var(--navy)}
+#retBody tr[data-s="3"] td:first-child strong{color:var(--muted)}
+#retCount.wait{color:var(--gold)}
+#retCount.done{color:var(--blue)}
+@media (forced-colors:active){
+  #retBody tr td{background:Canvas!important}
+  #retBody tr td:first-child{box-shadow:none}
+}
 .days.editing .day{opacity:1}
 .dh.edit{display:flex;gap:8px;align-items:center;background:var(--sunk);border-bottom:1px solid var(--hair);padding:9px 12px}
 .mini{font-size:14px;font-weight:600;padding:6px 9px;border:1px solid var(--rule);border-radius:var(--r3);
@@ -2017,12 +2047,19 @@ function retBack(k){ var s=retOne(k).s; return s==='2'||s==='3'; }
 /* Header only. Called after a local edit so the row the cursor is in
    is never rebuilt underneath it. */
 function retStats(){
-  var back=0;
-  REVIEWERS.forEach(function(p){ if(retBack(p[0])) back++; });
+  var back=0, waiting=0;
+  REVIEWERS.forEach(function(p){
+    if(retBack(p[0])) back++;
+    else if(retOne(p[0]).s==='1') waiting++;
+  });
   var tot=REVIEWERS.length;
   $('retRound').textContent=retRound();
   $('retBar').style.width=Math.round(back/tot*100)+'%';
-  $('retCount').textContent=back+'/'+tot+' back';
+  var c=$('retCount');
+  c.textContent = back===tot ? 'All '+tot+' back'
+                : waiting ? back+'/'+tot+' back, '+waiting+' out'
+                : back+'/'+tot+' back';
+  c.className='c'+(back===tot ? ' done' : waiting ? ' wait' : '');
 }
 
 function renderReturns(){
@@ -2030,6 +2067,7 @@ function renderReturns(){
   body.innerHTML='';
   REVIEWERS.forEach(function(p){
     var k=p[0], r=retOne(k), tr=el('tr');
+    tr.setAttribute('data-s', String(r.s||'0'));
 
     var who=el('td'); who.appendChild(el('strong',null,esc(p[1])));
     tr.appendChild(who);
