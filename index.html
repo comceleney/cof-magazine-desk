@@ -357,13 +357,17 @@ textarea.inp{resize:vertical;min-height:72px;line-height:1.55}
 .corr.done .tx{text-decoration:line-through;color:var(--muted)}
 .corr .meta{display:flex;gap:6px;align-items:center;flex:none;order:-1}
 .corr .meta .tag{width:78px;text-align:center}
-.corr .meta .tag.pg{width:40px}
+/* Renamed off .pg: that class is the flat plan's page tile, which
+   carries display:flex and aspect-ratio 17/22, so a 40px wide badge
+   was inheriting a 52px height and rendering as a lozenge. */
+.corr .meta .tag.pgno{width:42px}
 @media(max-width:560px){.corr .meta .tag{width:auto}}
-.tag{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 9px;border-radius:999px}
+.tag{display:inline-block;align-self:center;font-size:11px;font-weight:700;letter-spacing:.05em;
+  text-transform:uppercase;line-height:18px;padding:0 9px;border-radius:999px;white-space:nowrap}
 .tag.crit{background:var(--brick-soft);color:var(--brick)}
 .tag.warn{background:var(--gold-soft);color:var(--gold)}
 .tag.note{background:var(--blue-soft);color:var(--blue)}
-.tag.pg{background:var(--sunk2);color:var(--ink2)}
+.tag.pgno{background:var(--sunk2);color:var(--ink2)}
 .sdrow{display:flex;align-items:center;gap:4px;justify-content:flex-end}
 .xbtn{background:none;border:0;color:var(--muted);cursor:pointer;font-size:17px;line-height:1;padding:3px 6px;border-radius:var(--r3);flex:none}
 .xbtn:hover{color:var(--brick);background:var(--brick-soft)}
@@ -1466,7 +1470,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-09l';
+var BUILD='2026-12-09m';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -2295,7 +2299,7 @@ function renderCorr(){
       row.appendChild(cb);
       row.appendChild(el('span','num',(i+1)+'.'));
       var bd=el('div','bd','<div class="meta">'+
-        '<span class="tag pg">p'+(c.page||'?')+'</span>'+
+        '<span class="tag pgno">p'+(c.page||'?')+'</span>'+
         '<span class="tag '+c.sev+'">'+(c.sev==='crit'?'Critical':c.sev==='warn'?'Should fix':'Note')+'</span></div>'+
         '<div class="tx">'+esc(c.text)+'</div>');
       bd.appendChild(rxRow('corrrx', String(c.id), CHAT.corrRx));
