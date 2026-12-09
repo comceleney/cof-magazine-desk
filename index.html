@@ -349,6 +349,20 @@ textarea.inp{resize:vertical;min-height:72px;line-height:1.55}
 
 /* ---------- corrections ---------- */
 .corr{display:flex;gap:11px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--hair)}
+/* Ticked and on its way out: the tick registers, the row drifts off to
+   the right, then folds. Opacity and transform lead so the fold reads
+   as a consequence of the tick rather than a jump cut. */
+.corr.leaving{height:0!important;padding-top:0;padding-bottom:0;opacity:0;
+  transform:translateX(26px);border-bottom-color:transparent;
+  transition:height .26s cubic-bezier(.4,0,.2,1) .09s,
+             padding .26s cubic-bezier(.4,0,.2,1) .09s,
+             opacity .2s ease-out .04s,
+             transform .25s cubic-bezier(.4,0,1,1)}
+.corr.leaving input,.corr.leaving .xbtn,.corr.leaving .rxrow{pointer-events:none}
+.corr.leaving input[type=checkbox]{transform:scale(1.25);transition:transform .16s cubic-bezier(.34,1.8,.64,1)}
+@media (prefers-reduced-motion:reduce){
+  .corr.leaving{transition:none}
+}
 .corr:last-child{border-bottom:0}
 .corr input[type=checkbox]{margin-top:4px;flex:none;accent-color:var(--blue);width:17px;height:17px;cursor:pointer}
 .corr .num{font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted);flex:none;width:24px;font-size:14px;margin-top:1px}
@@ -1470,7 +1484,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-09m';
+var BUILD='2026-12-09o';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -2268,7 +2282,7 @@ function setFP(p,patch,quiet){
 }
 
 /* ==================== corrections ==================== */
-var corrFilter='all';
+var corrFilter='open';
 var FILTERS=[['all','Everything'],['crit','Critical only'],['open','Still open'],['done','Ticked off']];
 function corrMatch(c){
   if(corrFilter==='crit') return c.sev==='crit' && !c.done;
@@ -2284,6 +2298,25 @@ function renderFilter(){
     f.appendChild(b);
   });
 }
+function reduceMotion(){
+  try{ return window.matchMedia('(prefers-reduced-motion:reduce)').matches; }catch(e){ return false; }
+}
+/* Collapse a row out of the list, then hand back. The height has to be
+   pinned to its measured pixel value first: a transition from auto goes
+   nowhere, so the row would vanish on the frame instead of folding. */
+function leaveRow(row, done){
+  var h=row.getBoundingClientRect().height;
+  row.style.height=h+'px';
+  row.style.overflow='hidden';
+  void row.offsetWidth;
+  row.classList.add('leaving');
+  var fired=false;
+  var finish=function(){ if(fired) return; fired=true; done(); };
+  row.addEventListener('transitionend', function(e){
+    if(e.propertyName==='height') finish();
+  });
+  setTimeout(finish, 520);          /* a dropped transitionend must not strand the list */
+}
 function renderCorr(){
   renderFilter();
   var l=$('cList'); l.innerHTML='';
@@ -2295,7 +2328,18 @@ function renderCorr(){
     sorted.forEach(function(c,i){
       var row=el('div','corr'+(c.done?' done':''));
       var cb=el('input'); cb.type='checkbox'; cb.checked=!!c.done;
-      cb.addEventListener('change', function(){ c.done=cb.checked; save(); push('corr/'+c.id+'/done', cb.checked); renderCorr(); renderToday(); });
+      cb.addEventListener('change', function(){
+        c.done=cb.checked; save(); push('corr/'+c.id+'/done', cb.checked);
+        /* Let the row play its exit before the list rebuilds under it.
+           Only when it is actually leaving: under Everything or Ticked
+           off it stays on screen, and animating it out then back in
+           would just be a flinch. */
+        /* Either direction: unticking under "Ticked off" takes the row
+           out of that view too, and it should leave the same way. */
+        if(!corrMatch(c) && !reduceMotion()){
+          leaveRow(row, function(){ renderCorr(); renderToday(); });
+        } else { renderCorr(); renderToday(); }
+      });
       row.appendChild(cb);
       row.appendChild(el('span','num',(i+1)+'.'));
       var bd=el('div','bd','<div class="meta">'+
