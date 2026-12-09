@@ -37,6 +37,16 @@ than showing an empty box.
 The sidebar carries live counts: corrections still open, checks still unchecked,
 pages not yet approved.
 
+A search box in the top bar walks the rendered text of every view plus the
+chat, so all 80 corrections, every style rule and every InDesign step are
+findable by any word. Press `/` or Ctrl+K to focus it, arrow keys to move,
+Enter to jump; the target scrolls into view and flashes. Matches are attributed
+to the nearest block element, so adding a view needs no indexing work.
+
+Chat messages can be replied to: hover a message, press the arrow, and the
+quoted text is stored as a snapshot on the reply so it survives the original
+being deleted. Clicking a quote jumps to the original when it is still loaded.
+
 ## The data it ships with
 
 A browser that has never opened the page starts loaded with the real Volume III
