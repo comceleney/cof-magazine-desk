@@ -43,6 +43,17 @@ findable by any word. Press `/` or Ctrl+K to focus it, arrow keys to move,
 Enter to jump; the target scrolls into view and flashes. Matches are attributed
 to the nearest block element, so adding a view needs no indexing work.
 
+You can edit and delete your own chat messages, never anyone else's. An edit
+stamps `ed` and the message shows "edited"; a delete removes the message and
+its reactions. Delete asks twice rather than using `confirm()`, which artifact
+viewers refuse.
+
+A pasted image or GIF link renders inline. The URL must be https and either end
+in .gif/.png/.jpg/.webp or come from a known media host (giphy, tenor, imgur).
+Anything else from another person stays plain text, because a URL someone else
+typed is untrusted. A searchable GIF picker would need a free Tenor or Giphy
+API key; without one, pasting a link is the whole feature.
+
 Chat messages can be replied to: hover a message, press the arrow, and the
 quoted text is stored as a snapshot on the reply so it survives the original
 being deleted. Clicking a quote jumps to the original when it is still loaded.
