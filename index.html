@@ -353,6 +353,11 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
 .rx:hover{border-color:var(--blue);background:var(--blue-soft)}
 .rx.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:600}
 .rx.bare{opacity:.4}
+.rxc .rx.bare{display:none}
+.rxc.open .rx.bare{display:inline-flex;opacity:.75}
+.rxadd{opacity:.45;font-weight:700;padding:4px 10px}
+.msg:hover .rxadd{opacity:.9}
+.rxc.open .rxadd{opacity:1;border-color:var(--blue);color:var(--blue)}
 .msg:hover .rx.bare,.corr:hover .rx.bare,.rx.bare:focus-visible{opacity:.85}
 .msg:hover .rx.bare:hover,.corr:hover .rx.bare:hover{opacity:1}
 @media(hover:none){.rx.bare{opacity:.6}}
@@ -2363,8 +2368,8 @@ function renderTyping(){
 /* Reactions store a plain ASCII key, never the emoji itself. A Firebase
    path segment of percent-encoded bytes reads back as a different string
    than the glyph, so the counts never matched the writes. */
-function rxRow(kind, id, store){
-  var wrap=el('div','rxrow');
+function rxRow(kind, id, store, compact){
+  var wrap=el('div','rxrow'+(compact?' rxc':''));
   var mine=store[id]||{};
   RX.forEach(function(pair){
     var key=pair[0], glyph=pair[1];
@@ -2383,6 +2388,19 @@ function rxRow(kind, id, store){
     });
     wrap.appendChild(b);
   });
+  if(compact){
+    /* Nine buttons under every message swamps a narrow dock, so only the
+       ones already used show until someone asks for the rest. */
+    var add=el('button','rx rxadd'); add.type='button';
+    add.appendChild(document.createTextNode('+'));
+    add.setAttribute('aria-label','Add a reaction');
+    add.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      wrap.classList.toggle('open');
+      add.setAttribute('aria-expanded', wrap.classList.contains('open') ? 'true' : 'false');
+    });
+    wrap.appendChild(add);
+  }
   return wrap;
 }
 
@@ -2407,16 +2425,16 @@ function renderChat(){
   if(!CHAT.msgs.length){
     box.appendChild(el('div','empty','Nothing here yet. First message sets the tone.'));
   }
-  var lastWho=null;
   CHAT.msgs.forEach(function(m){
     var row=el('div','msg'+(m.who===meId()?' mine':''));
     row.setAttribute('data-id', m.id);
+    /* Every message names its author. Grouping consecutive messages saved a
+       line but left a reply to your own message with no name on it, and in a
+       three-person chat the space is not worth the ambiguity. */
     var h=el('div','mh mhead');
-    if(m.who!==lastWho){
-      var nm=el('span','mn'); nm.textContent=m.n;      /* never innerHTML */
-      var tm=el('span','mt'); tm.textContent=when(m.t);
-      h.appendChild(nm); h.appendChild(tm);
-    } else { h.appendChild(el('span','mt','')); }
+    var nm=el('span','mn'); nm.textContent=m.n;        /* never innerHTML */
+    var tm=el('span','mt'); tm.textContent=when(m.t);
+    h.appendChild(nm); h.appendChild(tm);
     var rb=el('button','replybtn'); rb.type='button'; rb.title='Reply to this message';
     rb.setAttribute('aria-label','Reply to '+m.n);
     rb.appendChild(document.createTextNode('\u21A9'));
@@ -2439,9 +2457,8 @@ function renderChat(){
 
     var bd=el('div','mb'); bd.textContent=m.m;          /* never innerHTML */
     row.appendChild(bd);
-    row.appendChild(rxRow('chatrx', m.id, CHAT.rx));
+    row.appendChild(rxRow('chatrx', m.id, CHAT.rx, true));
     box.appendChild(row);
-    lastWho=m.who;
   });
   if(atBottom) box.scrollTop=box.scrollHeight;
   if(dockOpen()) markSeen();
