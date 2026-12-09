@@ -276,7 +276,6 @@ textarea.inp{resize:vertical;min-height:72px;line-height:1.55}
   .cta.pulse,.cta.pulse .cta-dot{animation:none}
   .cta.pulse{border-left-width:7px}
 }
-.bnext{margin-top:7px;font-size:14px;font-weight:600;opacity:.92}
 .grid24{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:16px 18px}
 /* ---- rearranging the flat plan ----
    Tiles live in separate spread containers, so a reorder cannot be a
@@ -677,8 +676,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
   .citem{break-inside:avoid}
   .days{display:block}
   .day{margin-bottom:10px}
-  .bnext{margin-top:7px;font-size:14px;font-weight:600;opacity:.92}
-.grid24{display:grid;grid-template-columns:repeat(4,1fr)}
+  .grid24{display:grid;grid-template-columns:repeat(4,1fr)}
   .pg{aspect-ratio:auto;min-height:62px;color:#000!important;background:#fff!important;
     box-shadow:none!important;border:1px solid #999!important}
   a[href]:after{content:""}
@@ -736,7 +734,6 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
     <div class="band">
       <div class="bk">Live &middot; <i id="bIss">Catholic Agent &amp; Advisor</i></div>
       <div class="bb" id="bMain">&nbsp;</div>
-      <div class="bnext hide" id="bNext"></div>
     </div>
 
     <div class="statrow" id="stats"></div>
@@ -1512,7 +1509,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-09aa';
+var BUILD='2026-12-09ab';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -1843,25 +1840,6 @@ function renderToday(){
   else if(t>ship){ $('bMain').textContent='At the printer. Files went out '+fmtLong(ship)+'.'; }
   else { $('bMain').textContent='Page files uploaded and approved '+fmtLong(ship); }
 
-  /* The ship date is not always the next thing that bites. The mail file
-     is due a week before the page files, and a banner counting only to
-     the 18th would quietly walk past it. */
-  var nextUp=null;
-  (S.steps||[]).forEach(function(s){
-    var d=s.d ? parseD(s.d) : null;
-    if(!d || d<t) return;
-    if(ship && d.getTime()===ship.getTime()) return;
-    if(!nextUp || d<nextUp.d) nextUp={d:d, t:s.t||'', w:s.w||''};
-  });
-  var bn=$('bNext');
-  if(bn){
-    if(nextUp){
-      var n=bizBetween(t,nextUp.d)-1;
-      bn.textContent='Next: '+nextUp.t+' '+(n===0?'today':n===1?'tomorrow':'in '+n+' days')+
-        ', '+fmtLong(nextUp.d)+(nextUp.w?' \u00B7 '+nextUp.w:'');
-      bn.classList.remove('hide');
-    } else bn.classList.add('hide');
-  }
   var chip=$('topChipT');
   if(ship && t<=ship){ chip.textContent=bizBetween(t,ship)+' days to ship'; $('topChip').className='chip hot'; }
   else if(ship){ chip.textContent='Shipped'; $('topChip').className='chip'; }
