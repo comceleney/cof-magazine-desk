@@ -245,6 +245,18 @@ stops Pages trying to run the file through Jekyll.
   critical is it.
 - Every foreground/background pair in both themes clears 4.5:1. If you change a
   token, check the pair before shipping it.
+- Print rules exist and print the **current view only**, with the chrome,
+  the composer and the add-correction form stripped. The correction list and
+  the proof checklist are meant to be worked on paper, so long lists flow
+  across pages while individual rows stay whole. Test with Ctrl+P after any
+  layout change.
+- A `forced-colors` block restores borders for Windows high contrast, where
+  tinted borders are discarded.
+- Every `.wrapx` is given `tabindex="0"`, `role="region"` and a label at
+  startup, because a horizontally scrollable table is unreachable by keyboard
+  otherwise.
+- The toast and the sharing chip are `aria-live` regions. Flat plan tiles name
+  their owner in the accessible label, not just the one-letter badge.
 - The favicon is CF in white on COF navy, shipped as real files rather than a
   data URI: `favicon.svg`, `favicon-32.png`, `favicon-192.png`,
   `favicon-512.png`, `apple-touch-icon.png` and `site.webmanifest`. A data URI
