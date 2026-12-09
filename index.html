@@ -313,7 +313,6 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
 .dockhead:hover{filter:brightness(1.12)}
 .dock.min .dockhead{border-radius:var(--r) var(--r) 0 0}
 .dh-t{font-weight:700;font-size:15.5px;letter-spacing:-.015em;flex:none}
-.dh-s{font-size:12px;opacity:.82;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dh-b{flex:none;font-size:11.5px;font-weight:700;min-width:20px;text-align:center;
   padding:1px 7px;border-radius:999px;background:var(--brick);color:#fff}
 .dh-c{flex:none;font-size:10px;opacity:.8;transition:transform .15s}
@@ -1176,7 +1175,6 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
   <section class="view" id="v-emails">
     <div class="vhead">
       <h1>Standard emails</h1>
-      <p class="lede">Four asks we make every issue. Fill the boxes and the draft fills itself in, then copy it. Rewrite them whenever you have a better version.</p>
     </div>
     <div id="emails"></div>
   </section>
@@ -1187,7 +1185,6 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
   <button class="dockhead" id="dockHead" type="button" aria-expanded="true" aria-controls="dockBody">
     <span class="dh-t">Chat</span>
     <span class="dh-b hide" id="dockBadge">0</span>
-    <span class="dh-s" id="dockState">Shared with everyone on the link</span>
     <span class="dh-c" id="dockCaret">&#9660;</span>
   </button>
   <div class="dockbody" id="dockBody">
@@ -2256,7 +2253,6 @@ function when(t){
 function startChat(){
   $('chatOff').classList.add('hide');
   $('chatLive').classList.remove('hide');
-  $('dockState').textContent='Shared with everyone on the link';
   $('chatName').value = meName();
   SY.db.ref('desk/chat').limitToLast(200).on('value', function(snap){
     var v=snap.val()||{}, out=[];
@@ -2341,7 +2337,6 @@ $('dockHead').addEventListener('click', function(){ setDock(!dockOpen()); });
   var saved=null;
   try{ saved=localStorage.getItem('cof-desk-dock'); }catch(e){}
   setDock(saved===null ? (window.innerWidth > 760) : saved==='1');
-  $('dockState').textContent='Local only, nothing shared yet';
 })();
 $('chatSend').addEventListener('click', sendMsg);
 $('chatMsg').addEventListener('keydown', function(e){
