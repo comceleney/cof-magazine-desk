@@ -11,9 +11,6 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="shortcut icon" href="favicon-32.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="application-name" content="Production Desk">
-<meta name="apple-mobile-web-app-title" content="Production Desk">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Magazine Production Desk</title>
 <meta name="description" content="Internal production tool for Catholic Forester and Catholic Agent &amp; Advisor: flat plan, correction lists, proof checklist, schedule and house style.">
 <style>
@@ -705,6 +702,24 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
         <div style="font-size:14px;font-weight:600;color:var(--muted)" id="ckCount"></div>
       </div>
     </div>
+    <div class="ck" id="retCard">
+      <div class="ckh">
+        <span class="t">Proof book returns, round <span id="retRound">3</span></span>
+        <span class="bar" id="retBarWrap"><i id="retBar" style="width:0%"></i></span>
+        <span class="c" id="retCount"></span>
+      </div>
+      <div class="wrapx" style="border:0;border-radius:0;box-shadow:none;background:transparent">
+        <table class="tb"><thead><tr>
+          <th>Reviewer</th><th style="width:168px">Status</th><th style="width:152px">Date back</th><th>Notes</th>
+        </tr></thead><tbody id="retBody"></tbody></table>
+      </div>
+    </div>
+    <div class="btnrow" style="margin-bottom:22px">
+      <button class="btn" id="retCopy">Copy who we are waiting on</button>
+      <button class="btn dim" id="retReset">Reset returns for a new round</button>
+    </div>
+    <p class="note" style="margin-bottom:22px">Returns are shared, unlike the ticks below. There is one true answer to whether a book came back, so everyone sees the same table.</p>
+
     <div id="ckGroups"></div>
     <div class="btnrow">
       <button class="btn dim" id="ckReset">Clear all for a new round</button>
@@ -1474,8 +1489,20 @@ var KEY='cof-desk-v2';
 var S = {
   title:'Catholic Agent & Advisor, Vol. III',
   ship:'2026-12-11', freeze:'2026-12-09', pages:24,
-  round:'3', fp:{}, checks:{}, corr:[], seq:1, week:null, carried:null
+  round:'3', fp:{}, checks:{}, corr:[], seq:1, week:null, carried:null, ret:{}
 };
+
+/* Who gets a proof book. Keys are stable so a rename never orphans a row.
+   Returns are tracked per round, because round 2 says nothing about round 3. */
+var REVIEWERS = [
+  ['mark','Mark',''], ['judy','Judy',''], ['kathleen','Kathleen',''],
+  ['matt','Matt',''], ['keith','Keith',''], ['chris','Chris',''],
+  ['lauren','Lauren',''], ['amanda','Amanda','Design'], ['jakeel','Jakeel','Design']
+];
+var RET_STATES = [
+  ['0','Not out yet','pg'], ['1','Out, waiting','warn'],
+  ['2','Back, with changes','crit'], ['3','Back, no changes','note']
+];
 function load(){
   var raw=null;
   try{ raw=localStorage.getItem(KEY); }catch(e){}
@@ -1503,6 +1530,8 @@ function el(t,c,h){ var n=document.createElement(t); if(c)n.className=c; if(h!==
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function parseD(v){ if(!v) return null; var p=v.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
 function today(){ var n=new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate()); }
+function isoToday(){ var n=today(), p=function(v){ return (v<10?'0':'')+v; };
+  return n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate()); }
 function fmt(d){ return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}); }
 function fmtLong(d){ return d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}); }
 function bizBetween(a,b){ var n=0,c=new Date(a.getTime()); while(c<=b){ var w=c.getDay(); if(w!==0&&w!==6) n++; c.setDate(c.getDate()+1);} return n; }
@@ -1578,9 +1607,12 @@ function renderToday(){
   var copen=0; S.corr.forEach(function(c){ if(!c.done) copen++; });
   var crit=0; S.corr.forEach(function(c){ if(!c.done && c.sev==='crit') crit++; });
 
+  var rback=0; REVIEWERS.forEach(function(p){ if(retBack(p[0])) rback++; });
+
   $('stats').innerHTML=
     stat('Pages approved', done+' / '+total, '', done<total) +
     stat('Corrections open', String(copen), '', copen>0) +
+    stat('Proof books back', rback+' / '+REVIEWERS.length, '', rback<REVIEWERS.length) +
     stat('Checklist, round '+S.round, cdone+' / '+ctot, '', cdone<ctot);
 
   if(!isFocused($('setTitle'))) $('setTitle').value=S.title;
@@ -1914,6 +1946,81 @@ function renderChecks(){
   $('ckRound').value=S.round;
 }
 
+/* ==================== proof book returns ==================== */
+function retRound(){ return String(S.round||'1'); }
+function retAll(){ if(!S.ret) S.ret={}; var r=retRound(); if(!S.ret[r]) S.ret[r]={}; return S.ret[r]; }
+function retOne(k){ var a=retAll(); if(!a[k]) a[k]={s:'0',d:'',n:''}; return a[k]; }
+function retBack(k){ var s=retOne(k).s; return s==='2'||s==='3'; }
+
+/* Header only. Called after a local edit so the row the cursor is in
+   is never rebuilt underneath it. */
+function retStats(){
+  var back=0;
+  REVIEWERS.forEach(function(p){ if(retBack(p[0])) back++; });
+  var tot=REVIEWERS.length;
+  $('retRound').textContent=retRound();
+  $('retBar').style.width=Math.round(back/tot*100)+'%';
+  $('retCount').textContent=back+'/'+tot+' back';
+}
+
+function renderReturns(){
+  var body=$('retBody'); if(!body) return;
+  body.innerHTML='';
+  REVIEWERS.forEach(function(p){
+    var k=p[0], r=retOne(k), tr=el('tr');
+
+    var who=el('td',null,'<strong>'+esc(p[1])+'</strong>'+
+      (p[2] ? ' <span class="tag pg">'+esc(p[2])+'</span>' : ''));
+    tr.appendChild(who);
+
+    var sd=el('td'), sel=el('select'); sel.className='inp';
+    sel.setAttribute('aria-label','Status for '+p[1]);
+    RET_STATES.forEach(function(st){
+      var o=el('option',null,esc(st[1])); o.value=st[0];
+      if(st[0]===String(r.s||'0')) o.selected=true;
+      sel.appendChild(o);
+    });
+    sel.addEventListener('change', function(){
+      var o=retOne(k); o.s=sel.value;
+      /* Coming back stamps today unless a date is already set; going back
+         to waiting clears it, so a stale date never reads as a return. */
+      if((o.s==='2'||o.s==='3') && !o.d) o.d=isoToday();
+      if(o.s==='0'||o.s==='1') o.d='';
+      save(); push('returns', S.ret); retStats(); renderReturns(); renderToday();
+    });
+    sd.appendChild(sel); tr.appendChild(sd);
+
+    var dd=el('td'), dt=el('input'); dt.className='inp'; dt.type='date';
+    dt.value=r.d||''; dt.setAttribute('aria-label','Date back for '+p[1]);
+    dt.addEventListener('change', function(){
+      retOne(k).d=dt.value; save(); push('returns', S.ret); retStats();
+    });
+    dd.appendChild(dt); tr.appendChild(dd);
+
+    var nd=el('td'), nt=el('input'); nt.className='inp'; nt.type='text';
+    nt.value=r.n||''; nt.placeholder='Pages, or what they flagged';
+    nt.setAttribute('aria-label','Notes for '+p[1]);
+    nt.addEventListener('input', function(){
+      retOne(k).n=nt.value; save();
+      pushDeb('ret', 'returns', function(){ return S.ret; });
+    });
+    nd.appendChild(nt); tr.appendChild(nd);
+
+    body.appendChild(tr);
+  });
+  retStats();
+}
+
+function retOutstanding(){
+  var out=[];
+  REVIEWERS.forEach(function(p){
+    if(retBack(p[0])) return;
+    var s=retOne(p[0]).s;
+    out.push(p[1]+(s==='0' ? ' (book not out yet)' : ''));
+  });
+  return out;
+}
+
 /* ==================== schedule ==================== */
 function drawSched(){
   var v=$('inhome').value, body=$('schedbody');
@@ -2009,6 +2116,7 @@ function renderEmails(){
 buildNav();
 renderEmails();
 renderChecks();
+renderReturns();
 renderCorr();
 renderFP();
 drawSched();
@@ -2038,7 +2146,7 @@ $('btnImportGo').addEventListener('click', function(){
     if(!o || typeof o!=='object') throw 0;
     for(var k in S){ if(o.hasOwnProperty(k)) S[k]=o[k]; }
     save(); $('importBox').classList.add('hide'); $('importTxt').value='';
-    pushShared(); renderFP(); renderChecks(); renderCorr(); renderToday(); renderEmails(); renderWeek(); renderCarried();
+    pushShared(); renderFP(); renderChecks(); renderReturns(); renderCorr(); renderToday(); renderEmails(); renderWeek(); renderCarried();
     toast('Loaded');
   }catch(e){ toast('That does not look like desk data'); }
 });
@@ -2050,7 +2158,7 @@ $('btnNewIssue').addEventListener('click', function(){
   if(this.getAttribute('data-arm')){
     S.fp={}; S.checks={}; S.corr=[]; S.seq=1; S.round='1';
     S.week=weekFromShip()||[]; S.carried=[];
-    save(); pushShared(); renderFP(); renderChecks(); renderCorr(); renderToday(); renderWeek(); renderCarried();
+    save(); pushShared(); renderFP(); renderChecks(); renderReturns(); renderCorr(); renderToday(); renderWeek(); renderCarried();
     this.removeAttribute('data-arm'); this.textContent='Reset for a new issue'; this.classList.remove('pri');
     toast('Flat plan, checklist and corrections cleared');
   } else {
@@ -2111,9 +2219,29 @@ $('cClearAll').addEventListener('click', function(){
 });
 
 /* checklist */
-$('ckRound').addEventListener('change', function(){ S.round=this.value; save(); push('settings/round', S.round); renderToday(); });
+$('ckRound').addEventListener('change', function(){ S.round=this.value; save(); push('settings/round', S.round); renderReturns(); renderToday(); });
 $('ckReset').addEventListener('click', function(){
   S.checks={}; save(); renderChecks(); renderToday(); toast('Cleared for a new round');
+});
+
+/* proof book returns */
+$('retCopy').addEventListener('click', function(){
+  var out=retOutstanding();
+  if(!out.length){ toast('Every book is back'); return; }
+  copyText('Proof books still out, round '+retRound()+'\n\n'+
+    out.map(function(n){ return '  [ ] '+n; }).join('\n')+'\n', 'Copied');
+});
+$('retReset').addEventListener('click', function(){
+  if(this.getAttribute('data-arm')){
+    retAll(); S.ret[retRound()]={}; save(); push('returns', S.ret);
+    renderReturns(); renderToday();
+    this.removeAttribute('data-arm'); this.textContent='Reset returns for a new round';
+    toast('Returns cleared for round '+retRound());
+  } else {
+    this.setAttribute('data-arm','1'); this.textContent='Press again to reset round '+retRound();
+    var b=this; setTimeout(function(){ b.removeAttribute('data-arm');
+      b.textContent='Reset returns for a new round'; },4000);
+  }
 });
 $('ckCopyOpen').addEventListener('click', function(){
   var out='Proof checklist, still unchecked\n\n', n=0;
@@ -2205,7 +2333,7 @@ function pushShared(){
   try{
     SY.db.ref('desk').update({
       settings:{title:S.title,ship:S.ship,freeze:S.freeze,pages:S.pages,round:S.round},
-      week:S.week||[], carried:S.carried||[], fp:S.fp||{}, corr:corrToObj()
+      week:S.week||[], carried:S.carried||[], fp:S.fp||{}, corr:corrToObj(), returns:S.ret||{}
     });
   }catch(e){}
 }
@@ -2249,12 +2377,18 @@ function startSync(){
           if(v.title!=null) S.title=v.title; if(v.ship!=null) S.ship=v.ship;
           if(v.freeze!=null) S.freeze=v.freeze; if(v.pages!=null) S.pages=v.pages;
           if(v.round!=null) S.round=v.round;
-          save(); renderToday(); renderFP(); renderChecks(); });
+          save(); renderToday(); renderFP(); renderChecks(); renderReturns(); });
         sub('fp',      function(v){
           S.fp=v||{}; save();
           if(!typingNow()) renderFP();
           renderToday(); });
         sub('corr',    function(v){ S.corr=objToCorr(v||{}); save(); renderCorr(); renderToday(); });
+        sub('returns', function(v){
+          S.ret=v||{}; save();
+          /* Rebuilding the table would steal the cursor out of a notes
+             field mid-word; the header still updates either way. */
+          if(typingNow()) retStats(); else renderReturns();
+          renderToday(); });
         sub('week',    function(v){
           if(weekEdit && typingNow()) return;      /* someone is mid-sentence */
           S.week=v||[]; save(); renderWeek(); });
