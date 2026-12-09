@@ -257,21 +257,21 @@ textarea.inp{resize:vertical;min-height:72px;line-height:1.55}
   .pg.shift{transition:none}
 }
 .spread{min-width:0}
-.spread .sl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
-  margin-bottom:5px;display:flex;justify-content:space-between;gap:10px;align-items:baseline;
-  height:16px;line-height:16px;white-space:nowrap}
-.spread .sl span{overflow:hidden;text-overflow:ellipsis}
-.spread .sl span:first-child{flex:none}
-.spread .sl span:last-child{text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink2);min-width:0}
 .spread .pair{display:grid;grid-template-columns:1fr 1fr;gap:3px}
 .spread.single .pair{grid-template-columns:1fr;max-width:50%}
+/* A page box carries what is on the page. That is what a flat plan is;
+   a header strip above each pair could only hold one truncated line for
+   two pages, which is what made the old labels unreadable. */
 .pg{position:relative;aspect-ratio:17/22;border:1px solid var(--rule);border-radius:var(--r2);background:var(--card);
-  cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  transition:transform .1s,box-shadow .12s,border-color .12s;padding:6px;text-align:center}
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;
+  transition:transform .1s,box-shadow .12s,border-color .12s;padding:9px 7px 7px;text-align:center}
 .pg:hover{transform:translateY(-2px);box-shadow:var(--shup)}
 .pg.sel{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
-.pg .n{font-size:19px;font-weight:700;letter-spacing:-.03em}
-.pg .st{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;line-height:1.25;opacity:.85}
+.pg .n{font-size:15px;font-weight:700;letter-spacing:-.03em;line-height:1;opacity:.75}
+.pg .nm{font-size:10.5px;font-weight:600;line-height:1.26;margin:auto 0;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.pg .st{margin-top:0}
+.pg .st{font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;line-height:1.2;opacity:.72}
 .pg .ow{position:absolute;top:5px;right:6px;font-size:10px;font-weight:700;width:17px;height:17px;border-radius:50%;
   display:grid;place-items:center;background:var(--sunk2);color:var(--muted)}
 /* One bright fill and one dark ink per status, so the grid reads as a
@@ -1389,7 +1389,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-09g';
+var BUILD='2026-12-09h';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -1849,36 +1849,6 @@ function weekFromShip(){
 
 /* ==================== flat plan ==================== */
 var selPage=null;
-/* What a spread is about, in as few words as it takes.
-   A continuation carries no new information, so "The Market" beside
-   "The Market, cont." is one article, not two, and "Policy, cont." adds
-   nothing to "The Policy That Bends". What a continuation does add
-   after a plus sign is kept. Nothing is cut to a character count here:
-   the label ellipsises in CSS, which knows how wide the column is. */
-function spreadName(pair, lab){
-  var parts=[];
-  pair.forEach(function(n){
-    var nm=((S.fp[n]||{}).n||'').trim();
-    if(!nm) return;
-    var m=nm.match(/^(.*?),\s*cont\.?\s*(?:\+\s*(.+))?$/i);
-    if(m){ if(m[2]) parts.push('+ '+m[2].trim()); return; }
-    parts.push(nm);
-  });
-  var seen={}, keep=[];
-  parts.forEach(function(s){
-    var k=s.toLowerCase().replace(/[^a-z0-9]+/g,'');
-    if(!seen[k]){ seen[k]=1; keep.push(s); }
-  });
-  var out='';
-  keep.forEach(function(s,i){
-    out += !i ? s : (s.indexOf('+ ')===0 ? ' '+s : ' / '+s);
-  });
-  /* "Front cover / Cover" tells you the same thing twice. */
-  var a=out.toLowerCase().replace(/[^a-z0-9]+/g,'');
-  var b=String(lab||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
-  if(a && b && (a===b || b.indexOf(a)>=0 || a.indexOf(b)>=0)) return '';
-  return out;
-}
 function renderFP(){
   var g=$('fp'); g.innerHTML=''; var total=S.pages|0, done=0, sum=[0,0,0,0,0,0];
   for(var i=1;i<=total;i++){ var r=S.fp[i]||{s:0}; sum[r.s|0]++; if((r.s|0)>=5) done++; }
@@ -1890,9 +1860,6 @@ function renderFP(){
 
   groups.forEach(function(pair){
     var sp=el('div','spread'+(pair.length===1?' single':''));
-    var lab = pair.length===2 ? pair[0]+'\u2013'+pair[1]
-            : (pair[0]===1 ? 'Front cover' : (pair[0]===total ? 'Back cover' : 'Page '+pair[0]));
-    sp.appendChild(el('div','sl','<span>'+esc(lab)+'</span><span>'+esc(spreadName(pair,lab))+'</span>'));
     var pr=el('div','pair');
     pair.forEach(function(n){
       var rec=S.fp[n]||{s:0,o:'\u2014',n:''};
@@ -1900,7 +1867,9 @@ function renderFP(){
          nothing. It appears only once a page actually has an owner. */
       var own=(rec.o && rec.o!=='\u2014') ? '<span class="ow">'+esc(rec.o)+'</span>' : '';
       var b=el('button','pg'+(selPage===n?' sel':''),
-        own+'<span class="n">'+n+'</span><span class="st">'+esc(STATUS[rec.s|0])+'</span>');
+        own+'<span class="n">'+n+'</span>'+
+        (rec.n ? '<span class="nm">'+esc(rec.n)+'</span>' : '')+
+        '<span class="st">'+esc(STATUS[rec.s|0])+'</span>');
       b.setAttribute('data-s', rec.s|0); b.type='button';
       b.setAttribute('aria-label','Page '+n+', '+STATUS[rec.s|0]+
         ', owner '+(OWNER_FULL[rec.o]||'unassigned')+(rec.n?', '+rec.n:''));
