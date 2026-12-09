@@ -407,6 +407,7 @@ table.tb th{text-align:left;font-size:11.5px;font-weight:700;letter-spacing:.07e
 table.tb td{padding:11px 15px;vertical-align:top;color:var(--ink2);overflow-wrap:anywhere}
 table.tb tbody tr:nth-child(even) td{background:rgba(23,41,58,.035)}
 table.tb td.d{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;width:142px;color:var(--ink)}
+table.tb td.x{width:36px;text-align:right;padding-left:0}
 table.tb td.o{white-space:nowrap;color:var(--muted);font-size:13px;width:80px;text-align:right}
 table.tb tr.key td{background:var(--blue-soft)!important;font-weight:600;color:var(--ink)}
 table.tb tr.key td.d{color:var(--brick)}
@@ -938,7 +939,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
       <h2 style="margin:0;font-size:17px">Milestones</h2>
       <button class="btn" id="schedEditBtn" type="button">Edit the schedule</button>
     </div>
-    <div class="wrapx"><table class="tb"><thead><tr><th>Date</th><th>Milestone</th><th>Owner</th><th id="schedLeftH">Left</th></tr></thead><tbody id="schedbody"></tbody></table></div>
+    <div class="wrapx"><table class="tb"><thead><tr><th>Date</th><th>Milestone</th><th>Owner</th><th id="schedLeftH">Working days</th><th id="schedXH" class="hide" style="width:36px"></th></tr></thead><tbody id="schedbody"></tbody></table></div>
     <div class="btnrow hide" id="schedTools" style="margin-top:10px">
       <button class="btn" id="schedAdd" type="button">Add a milestone</button>
       <button class="btn dim" id="schedReset" type="button">Rebuild from the files date</button>
@@ -1511,7 +1512,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-09w';
+var BUILD='2026-12-09x';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -2701,13 +2702,18 @@ function retOutstanding(){
    because nobody lays out a page on a Saturday. Counted from the day
    after today, so tomorrow reads as 1, and a date that has gone by says
    so rather than showing a bare negative. */
+function calDays(a,b){ return Math.round((b-a)/86400000); }
 function countdown(d){
   if(!d) return '';
   var t0=today();
-  if(d.getTime()===t0.getTime()) return '<b class="cd now">today</b>';
-  if(d<t0) return '<span class="cd past">'+(bizBetween(d,t0)-1)+'d ago</span>';
-  var left=bizBetween(t0,d)-1;
-  return '<b class="cd'+(left<=2?' soon':left<=5?' near':'')+'">'+left+'d</b>';
+  if(d.getTime()===t0.getTime()) return '<b class="cd now" title="Today">today</b>';
+  if(d<t0){
+    var g=bizBetween(d,t0)-1, gc=calDays(d,t0);
+    return '<span class="cd past" title="'+g+' working days, '+gc+' calendar days ago">'+g+'d ago</span>';
+  }
+  var left=bizBetween(t0,d)-1, cal=calDays(t0,d);
+  var tip=left+' working day'+(left===1?'':'s')+', '+cal+' calendar day'+(cal===1?'':'s');
+  return '<b class="cd'+(left<=2?' soon':left<=5?' near':'')+'" title="'+tip+'">'+left+'d</b>';
 }
 var schedEdit=false;
 function schedSteps(){
@@ -2777,7 +2783,8 @@ function drawSched(){
       iw.addEventListener('input', function(){ s.w=iw.value; pushDeb('sw','steps',function(){return S.steps;}); });
       tdW.appendChild(iw); tr.appendChild(tdW);
 
-      var tdX=el('td','o'), del=el('button','xbtn'); del.type='button';
+      tr.appendChild(el('td','o', countdown(d)));
+      var tdX=el('td','x'), del=el('button','xbtn'); del.type='button';
       del.title='Remove this milestone';
       del.setAttribute('aria-label','Remove '+(s.t||'this milestone'));
       del.appendChild(document.createTextNode('\u00D7'));
@@ -2799,7 +2806,8 @@ function drawSched(){
   $('inhomeOut').textContent = ih
     ? 'In mailboxes '+fmt(ih)+'. Every date here is the printer\u2019s, not a lead time.'
     : '';
-  $('schedLeftH').textContent = schedEdit ? '' : 'Left';
+  $('schedLeftH').textContent = 'Working days';
+  var xh=$('schedXH'); if(xh) xh.classList.toggle('hide', !schedEdit);
 }
 function schedText(){
   var files=parseD($('filesDate').value || S.ship); if(!files) return '';
