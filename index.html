@@ -1512,7 +1512,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-09y';
+var BUILD='2026-12-09z';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -1554,51 +1554,36 @@ var FB = {
    plus anonymous auth, and those allow anyone who can open this page. Set FB
    back to null to go local-only. */
 
-/* Eight working days, not four. The run now ends on page files the
-   18th, and the mail file on the 11th sits inside it as a separate
-   deadline that belongs to distribution rather than design. */
 var SEED_WEEK = [
-  {d:'2026-12-09', l:'Wed 12/9', t:'Third proof read', items:[
-    '**Connor:** 101 corrections open, 35 critical. The list in Corrections is the third proof read end to end.',
-    '**Connor:** decide whether Quick Start Contacts was cut on purpose. Both rewritten spreads send readers to it and there is no such page.',
-    '**Connor + design:** walk the 35 criticals on a call in page order, not over email.',
-    '**Design:** the empty grey boxes on 9, 12, 13, 14 and 15 are one defect. They are unfilled pull quote frames. Fill them or delete them.']},
-  {d:'2026-12-10', l:'Thu 12/10', t:'Second proof', items:[
-    '**Design:** second proof out.',
-    '**Design:** contents first. Five of its seven real entries point at the wrong page and two list articles that are not in the book.',
-    '**Design:** the year. Cover and masthead say 2027, all 23 folios and the copyright line say 2026. One mistake, 26 surfaces.',
-    '**Connor:** place the de-named rewrites for 12 to 15. Rob and Rick approved the named versions and have to see these.']},
-  {d:'2026-12-11', l:'Fri 12/11', t:'Mail file', items:[
-    '**Mail file and print order to the printer.** This one is not ours to move: it holds the 1/5 comail pool and the 1/19 in-home.',
-    '**Connor:** quantity and list confirmed with distribution before the order goes.',
-    '**Connor:** copy for 16, 17 and 22 written, so design has the weekend clear.']},
-  {d:'2026-12-14', l:'Mon 12/14', t:'Corrections back', items:[
-    '**Design:** second correction list returned ticked, item by item.',
-    '**Design:** pages 7 and 21 have each other\u2019s source lines. Third proof running.',
-    '**Connor:** page 19 is cut off mid sentence and its $52 figure reads as per person when it is for both lives. Sponsor page, so fix it properly.']},
-  {d:'2026-12-15', l:'Tue 12/15', t:'New pages', items:[
-    '**Design:** 16, 17 and 22 laid out from the copy delivered Friday.',
+  {d:'2026-12-07', l:'Mon 12/7', t:'Day 1', items:[
+    'Second proof read and marked. Twenty criticals logged.',
+    'Correction list sent to Amanda and Jakeel.']},
+  {d:'2026-12-08', l:'Tue 12/8', t:'Day 2', items:[
+    '**Connor:** settle the three attribution lines. Confirm with Tim Powers and Matt Korienek whether those two pieces were actually reported. If nobody was interviewed, the lines come out today.',
+    '**Connor:** walk the twenty criticals with Amanda and Jakeel on a call, in page order, not over email.',
+    '**Design:** contents, folios and the edition line first. Those are the errors a reader sees without reading.',
+    '**Design:** decide on the three unused graphics. Placed or cut, in writing, today.']},
+  {d:'2026-12-09', l:'Wed 12/9', t:'Freeze', items:[
+    '**Design:** all twenty criticals cleared. Correction list returned ticked.',
+    '**Design:** pull quotes set on any page running short.',
     '**Connor:** compliance sign-off on every sentence whose wording changed since the last pass. Changed wording means no sign-off.',
-    '**Connor:** contents rebuilt against the actual folios, line by line.']},
-  {d:'2026-12-16', l:'Wed 12/16', t:'Freeze', items:[
-    '**Final proof approved.**',
-    '**Copy freezes at close of business.** Anything that is not an error waits for Volume IV.',
-    'Whole book read start to finish on paper by someone who has not been editing it.']},
-  {d:'2026-12-17', l:'Thu 12/17', t:'Last pass', items:[
+    '**Connor:** contents rebuilt against the actual folios, line by line.',
+    '**Copy freezes at close of business.** Anything that is not an error waits for the next volume.']},
+  {d:'2026-12-10', l:'Thu 12/10', t:'Third proof', items:[
+    '**Design:** third proof out by midday.',
     '**Connor:** re-check only the ticked items. Do not re-read the book for style.',
-    '**Design:** preflight clean, fonts embedded, images at full resolution.',
-    'Last corrections back to design by end of day. Friday is not an editing day.']},
-  {d:'2026-12-18', l:'Fri 12/18', t:'Page files', items:[
-    'Morning: cover and masthead edition line read one more time.',
-    '**Page files uploaded and approved.**',
+    'Whole book read start to finish on paper by someone who has not been editing it.',
+    'Final corrections back to design by end of day. Friday is not an editing day.']},
+  {d:'2026-12-11', l:'Fri 12/11', t:'Ship', items:[
+    'Morning: last corrections in, preflight clean, cover and masthead edition line read one more time.',
+    'Press-ready PDF/X-1a to the printer.',
+    'Mail file and quantity confirmed with distribution.',
     'Archive the final file, the approved proof and every release in one folder before anyone leaves.']}
 ];
 var SEED_CARRIED = [
-  '**Quick Start Contacts does not exist.** Page 19 is the Relevant Radio page. Both rewritten spreads end by sending readers to it.',
-  '**Pages 16, 17 and 22 are unwritten.** Two replace the St. Maarten spread, one replaces Business Tools.',
-  '**Rob and Rick approved the named versions.** The de-named rewrites are a change to what they agreed to, so they have to see them.',
-  '**Five empty pull quote frames** on 9, 12, 13, 14 and 15, and eighteen unused pull quotes written for exactly those holes.',
-  '**Pew and LIMRA source lines are swapped** between pages 7 and 21. Flagged on every proof so far.'
+  '**Three attribution lines** that have survived two rounds. They claim reporting, and nobody has confirmed the reporting happened.',
+  '**Three of four graphics unplaced.** Each was drawn to replace a stock photo that means nothing. Place them or cut them, but decide.',
+  '**Eighteen pull quotes unused.** They exist for exactly the pages that run short. Any page with a hole should take one before anything is bought or invented.'
 ];
 
 var CHECKS = [
