@@ -386,6 +386,17 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
 .mimg img{display:block;max-width:100%;max-height:220px;width:auto;border-radius:var(--r2);
   border:1px solid var(--rule);background:var(--sunk)}
 @keyframes flash{0%,40%{background:var(--blue-soft)}100%{background:transparent}}
+.gifbtn{flex:none;font-size:12px;font-weight:700;letter-spacing:.04em;padding:9px 11px}
+.gifpanel{border-top:1px solid var(--hair);background:var(--sunk);padding:11px 13px 9px}
+.gifpanel .inp{font-size:14px;padding:7px 11px;margin-bottom:9px}
+.gifgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;max-height:230px;overflow-y:auto;
+  overscroll-behavior:contain;scrollbar-gutter:stable}
+.gifgrid button{padding:0;border:1px solid var(--rule);border-radius:var(--r2);overflow:hidden;
+  background:var(--card);cursor:pointer;aspect-ratio:4/3}
+.gifgrid button:hover{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-soft)}
+.gifgrid img{width:100%;height:100%;object-fit:cover;display:block}
+.gifmsg{grid-column:1/-1;font-size:13px;color:var(--muted);padding:12px 2px}
+.gifnote{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:8px;text-align:right}
 .replybar{display:none;align-items:center;gap:8px;padding:8px 13px;background:var(--blue-soft);
   border-top:1px solid var(--hair);border-left:3px solid var(--blue);font-size:12.5px;color:var(--ink2)}
 .replybar.on{display:flex}
@@ -1251,6 +1262,11 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
     <div class="docklive hide" id="chatLive">
       <div class="chatlist" id="chatList"></div>
       <div class="typing hide" id="typing" aria-live="polite"></div>
+      <div class="gifpanel hide" id="gifPanel">
+        <input class="inp" id="gifQ" type="search" placeholder="Search GIFs" aria-label="Search GIFs" autocomplete="off">
+        <div class="gifgrid" id="gifGrid"></div>
+        <div class="gifnote">Powered by GIPHY</div>
+      </div>
       <div class="replybar" id="replyBar">
         <span id="replyBarText"></span>
         <button type="button" class="xbtn" id="replyCancel" aria-label="Cancel reply">&times;</button>
@@ -1258,6 +1274,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
       <div class="chatbar">
         <input class="inp" id="chatName" placeholder="Your name" autocomplete="name">
         <div class="chatsend">
+          <button class="btn gifbtn" id="gifBtn" type="button" aria-expanded="false" aria-controls="gifPanel" title="Add a GIF">GIF</button>
           <textarea class="inp" id="chatMsg" rows="1" placeholder="Message the team"></textarea>
           <button class="btn pri" id="chatSend" type="button">Send</button>
         </div>
@@ -2570,6 +2587,14 @@ $('chatMsg').addEventListener('input', function(){
 });
 $('chatMsg').addEventListener('blur', stopTyping);
 $('replyCancel').addEventListener('click', clearReply);
+$('gifBtn').addEventListener('click', toggleGif);
+$('gifQ').addEventListener('input', function(){
+  var v=this.value.trim();
+  clearTimeout(gifT); gifT=setTimeout(function(){ loadGifs(v); }, 350);
+});
+$('gifQ').addEventListener('keydown', function(e){
+  if(e.key==='Escape'){ this.value=''; toggleGif(); $('chatMsg').focus(); }
+});
 
 /* search wiring */
 var qT;
@@ -2677,6 +2702,72 @@ function moveSel(d){
   qSel=(qSel+d+items.length)%items.length;
   items[qSel].classList.add('sel');
   items[qSel].scrollIntoView({block:'nearest'});
+}
+
+
+/* ==================== GIF picker ====================
+   Giphy's key is a client-side key by design, like the Firebase one: it
+   carries no billing, only a rate limit. Rating is held at pg, this being
+   a work tool. Every URL Giphy returns is still checked against the same
+   media-host test as a pasted link before it is used. */
+var GIPHY_KEY = 'Krdlc212lwJYCe8vOrZJMGur6GuhJf6L';
+var gifT=null, gifLoaded=false;
+
+function gifPanelOpen(){ return !$('gifPanel').classList.contains('hide'); }
+function toggleGif(){
+  var open=!gifPanelOpen();
+  $('gifPanel').classList.toggle('hide', !open);
+  $('gifBtn').setAttribute('aria-expanded', open?'true':'false');
+  if(open){ $('gifQ').focus(); if(!gifLoaded){ gifLoaded=true; loadGifs(''); } }
+}
+function gifNote(msg){
+  var g=$('gifGrid'); g.innerHTML='';
+  g.appendChild(el('div','gifmsg', esc(msg)));
+}
+function loadGifs(q){
+  if(!GIPHY_KEY){ gifNote('No GIPHY key set.'); return; }
+  gifNote('Loading…');
+  var base='https://api.giphy.com/v1/gifs/';
+  var url = q ? base+'search?api_key='+GIPHY_KEY+'&q='+encodeURIComponent(q)+'&limit=24&rating=pg&bundle=messaging_non_clips'
+              : base+'trending?api_key='+GIPHY_KEY+'&limit=24&rating=pg';
+  fetch(url).then(function(r){
+    if(!r.ok) throw new Error('GIPHY returned '+r.status);
+    return r.json();
+  }).then(function(d){
+    var items=(d && d.data) || [];
+    var g=$('gifGrid'); g.innerHTML='';
+    var shown=0;
+    items.forEach(function(it){
+      var im=it.images||{};
+      var thumb=(im.fixed_width_downsampled||im.fixed_height_small||{}).url;
+      var full=(im.downsized_medium||im.downsized||im.original||{}).url;
+      if(!thumb || !full) return;
+      if(!MEDIA_HOST.test(full) || !MEDIA_HOST.test(thumb)) return;  /* never trust blindly */
+      var btn=el('button'); btn.type='button';
+      btn.setAttribute('aria-label', 'Send GIF: '+String(it.title||'untitled'));
+      var i=el('img'); i.src=thumb; i.loading='lazy'; i.alt='';
+      btn.appendChild(i);
+      btn.addEventListener('click', function(){ sendGif(full); });
+      g.appendChild(btn); shown++;
+    });
+    if(!shown) gifNote('Nothing for that. Try another word.');
+  }).catch(function(e){
+    gifNote('Could not reach GIPHY. '+(e && e.message ? e.message : ''));
+  });
+}
+function sendGif(url){
+  if(!SY.on){ toast('Chat needs the shared connection'); return; }
+  var nm=($('chatName').value||'').trim();
+  if(!nm){ toast('Put your name in first'); $('chatName').focus(); return; }
+  setName(nm);
+  var typed=($('chatMsg').value||'').trim();
+  var payload={ n:nm, who:meId(), t:Date.now(), m:(typed? typed+' ' : '')+url };
+  if(replyTo) payload.rq=replyTo;
+  try{
+    SY.db.ref('desk/chat').push(payload);
+    $('chatMsg').value=''; clearReply(); stopTyping();
+    $('gifPanel').classList.add('hide'); $('gifBtn').setAttribute('aria-expanded','false');
+  }catch(e){ toast('Could not send'); }
 }
 
 /* keep the clock honest if the tab is left open overnight */

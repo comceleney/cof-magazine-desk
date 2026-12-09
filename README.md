@@ -51,8 +51,15 @@ viewers refuse.
 A pasted image or GIF link renders inline. The URL must be https and either end
 in .gif/.png/.jpg/.webp or come from a known media host (giphy, tenor, imgur).
 Anything else from another person stays plain text, because a URL someone else
-typed is untrusted. A searchable GIF picker would need a free Tenor or Giphy
-API key; without one, pasting a link is the whole feature.
+typed is untrusted. The GIF button in the composer searches GIPHY. `GIPHY_KEY` near the picker
+is a client-side key by design, like the Firebase one: no billing attached,
+only a rate limit, and rotating it is one paste. Rating is pinned to `pg`,
+this being a work tool. Every URL GIPHY returns is checked against the same
+media-host test as a pasted link before it is rendered or sent.
+
+Both the picker and inline images need the network: inside the Claude artifact
+the CSP blocks api.giphy.com and media.giphy.com, so GIFs are a GitHub Pages
+feature.
 
 Chat messages can be replied to: hover a message, press the arrow, and the
 quoted text is stored as a snapshot on the reply so it survives the original
