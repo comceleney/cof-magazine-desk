@@ -1509,7 +1509,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-09ae';
+var BUILD='2026-12-10a';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -1744,16 +1744,18 @@ function load(){
     if(migrate()) save();
     return;
   }catch(e){} }
-  applySeed(); save();   /* first visit on this browser: start from the real issue */
+  applySeed(); seedWorkspace(); save();   /* first visit: start from the real issue */
 }
 function defaultSteps(){
   return STEPS.map(function(s){ return {o:s[0], t:s[1], w:s[2], m:s[3]||0, d:s[4]||''}; });
 }
-/* Reloading the issue has to include the dates. Settings live in the
-   shared database, so a date written in this file loses to whatever
-   Firebase already holds: every reload pulled December 11 straight back
-   over December 18. Seeding now restates the whole issue, dates and
-   all, and pushShared sends it up where the old values were. */
+/* Reloading the issue means the review and the dates that define the
+   issue: the flat plan, the corrections, the title, ship and freeze.
+   It does not mean the week, the carried list or the schedule. Those
+   are written by hand, they each have their own rebuild control, and a
+   data reload has no business quietly discarding an afternoon of edits.
+   Settings are included because they live in the shared database, where
+   a date written in this file loses to whatever Firebase already holds. */
 function applySeed(){
   S.title='Catholic Agent & Advisor, Vol. III';
   S.ship='2026-12-18';
@@ -1763,10 +1765,14 @@ function applySeed(){
   S.fp=JSON.parse(JSON.stringify(SEED.fp));
   S.corr=JSON.parse(JSON.stringify(SEED.corr));
   S.seq=S.corr.length+1;
+  S.v=SCHEMA;            /* seeded data is already in the new shape */
+}
+/* First visit only: a browser with nothing saved still needs a week, a
+   carried list and a schedule to start from. */
+function seedWorkspace(){
   S.week=JSON.parse(JSON.stringify(SEED_WEEK));
   S.carried=JSON.parse(JSON.stringify(SEED_CARRIED));
   S.steps=defaultSteps();
-  S.v=SCHEMA;            /* seeded data is already in the new shape */
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 load();
@@ -2904,7 +2910,7 @@ $('btnImportGo').addEventListener('click', function(){
   }catch(e){ toast('That does not look like desk data'); }
 });
 $('btnSeed').addEventListener('click', function(){
-  applySeed(); save(); pushShared(); renderFP(); renderCorr(); renderToday(); renderWeek(); renderCarried();
+  applySeed(); save(); pushShared(); renderFP(); renderCorr(); renderToday();
   toast('Loaded the ' + SEED_LABEL);
 });
 $('btnNewIssue').addEventListener('click', function(){
@@ -3106,9 +3112,14 @@ function objToCorr(o){
   return out;
 }
 var DEB={};
+/* Debounced persist, not just a debounced push. Sending the value to
+   Firebase without also writing it locally left the schedule's
+   milestone and owner fields unsaved: type, reload, and the edit was
+   gone, because nothing had put it in local storage. Saving inside the
+   timer keeps it to one write per pause rather than one per keystroke. */
 function pushDeb(key, path, getVal, ms){
   clearTimeout(DEB[key]);
-  DEB[key]=setTimeout(function(){ push(path, getVal()); }, ms||600);
+  DEB[key]=setTimeout(function(){ save(); push(path, getVal()); }, ms||600);
 }
 function isFocused(node){ return node && document.activeElement===node; }
 function typingNow(){
