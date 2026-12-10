@@ -10,14 +10,14 @@
    The page and the manifest are therefore fetched with cache:'no-store',
    which skips that cache entirely. Fonts and icons still go through it,
    because they are the bytes worth reusing and they change with a name. */
-var V = 'cof-desk-v35';
+var V = 'cof-desk-v36';
 function isShell(req){
   if(req.mode === 'navigate') return true;
   var p = new URL(req.url).pathname;
   return /\/(index\.html|site\.webmanifest)$/.test(p) || /\/$/.test(p);
 }
-var ASSETS = ['./','./index.html','./favicon-v2.svg','./favicon-32-v2.png',
-  './favicon-192-v2.png','./favicon-512-v2.png','./apple-touch-icon-v2.png','./site.webmanifest'];
+var ASSETS = ['./','./index.html','./favicon-v3.svg','./favicon-32-v3.png',
+  './favicon-192-v3.png','./favicon-512-v3.png','./apple-touch-icon-v3.png','./site.webmanifest'];
 
 self.addEventListener('install', function(e){
   e.waitUntil(
