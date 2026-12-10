@@ -561,6 +561,37 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
 .build{font-size:11px;color:var(--muted);margin-top:14px;font-variant-numeric:tabular-nums}
 .h2row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:6px 0 14px}
 .btn.small{font-size:13px;padding:7px 13px}
+.chip.save{border:0;background:none;cursor:pointer;font:inherit;display:inline-flex;align-items:center;
+  gap:5px;padding:4px 8px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--muted);
+  transition:color .18s,background .18s}
+.chip.save .sv{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;
+  stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:0}
+.chip.save:hover{background:var(--sunk2);color:var(--ink2)}
+.chip.save:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* The tick draws itself once, on the change, and then stops. */
+.chip.save.just{color:var(--pg6);background:var(--sunk)}
+.chip.save.just .sv{animation:drawTick .34s cubic-bezier(.65,0,.35,1)}
+.chip.save.saving{color:var(--gold)}
+.chip.save.saving .sv{animation:spinDot .9s linear infinite;stroke-dasharray:6 6}
+@keyframes drawTick{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@keyframes spinDot{to{stroke-dashoffset:-12}}
+@media (prefers-reduced-motion:reduce){
+  .chip.save.just .sv,.chip.save.saving .sv{animation:none}
+}
+/* On a phone the tick carries it alone: the word is what pushed the top
+   bar wide enough to scroll sideways. */
+/* Below this the brand, the two chips and the buttons no longer fit on
+   one line. Wrapping keeps all of it; hiding the ship countdown to save
+   28 pixels would cost the one number people glance up for. */
+@media(max-width:360px){
+  .top{flex-wrap:wrap;row-gap:6px}
+  .top #topChip{order:9}
+}
+@media(max-width:620px){
+  .chip.save{padding:4px 6px;gap:0}
+  .chip.save #saveChipT{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .chip.save .sv{width:16px;height:16px}
+}
 .btn.ico{padding:7px;width:34px;height:34px;justify-content:center;flex:none}
 .btn.ico svg{width:17px;height:17px;display:block}
 
@@ -694,6 +725,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
   </div>
   <span class="sp"></span>
   <span class="chip hide" id="syncChip" title="Shared state" role="status" aria-live="polite"><span class="dot"></span><span id="syncChipT">&nbsp;</span></span>
+  <button class="chip save" id="saveChip" type="button" title="Everything saves as you work. Press to commit anything still typing." aria-live="polite" aria-label="All changes saved"><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.2 5.2L20 7"/></svg><span id="saveChipT">Saved</span></button>
   <button class="btn small hide" id="installBtn" type="button">Install</button>
   <button class="btn small ico" id="themeBtn" type="button" aria-label="Theme" title="Theme"></button>
   <span class="chip hot" id="topChip" role="status"><span class="dot"></span><span id="topChipT">&nbsp;</span></span>
@@ -1509,7 +1541,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-10a';
+var BUILD='2026-12-10b';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -1774,7 +1806,11 @@ function seedWorkspace(){
   S.carried=JSON.parse(JSON.stringify(SEED_CARRIED));
   S.steps=defaultSteps();
 }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+var booted=false;
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+  saveState(pendCount() ? 'saving' : 'saved');
+}
 load();
 
 /* ==================== helpers ==================== */
@@ -3116,10 +3152,44 @@ var DEB={};
    Firebase without also writing it locally left the schedule's
    milestone and owner fields unsaved: type, reload, and the edit was
    gone, because nothing had put it in local storage. Saving inside the
-   timer keeps it to one write per pause rather than one per keystroke. */
+   timer keeps it to one write per pause rather than one per keystroke.
+
+   Each pending edit also keeps its own callback, so it can be run early
+   rather than only on its timer. That is what closes the real gap: for
+   600ms after a keystroke the edit lives in memory and nowhere else,
+   and closing the tab in that window loses it. */
+var PEND={};
 function pushDeb(key, path, getVal, ms){
   clearTimeout(DEB[key]);
-  DEB[key]=setTimeout(function(){ save(); push(path, getVal()); }, ms||600);
+  PEND[key]=function(){ save(); push(path, getVal()); };
+  saveState('saving');
+  DEB[key]=setTimeout(function(){ runPend(key); }, ms||600);
+}
+function runPend(key){
+  var fn=PEND[key]; if(!fn) return;
+  delete PEND[key]; clearTimeout(DEB[key]);
+  fn();
+}
+function flushPend(){ for(var k in PEND){ if(PEND.hasOwnProperty(k)) runPend(k); } }
+function pendCount(){ var n=0; for(var k in PEND){ if(PEND.hasOwnProperty(k)) n++; } return n; }
+
+/* Honest, not decorative: the desk saves continuously, so the chip
+   reports what already happened rather than offering to make it happen.
+   Pressing it commits anything still inside its debounce window. */
+var SAVEF=null;
+function saveState(mode){
+  var c=$('saveChip'); if(!c || !booted) return;
+  clearTimeout(SAVEF);
+  if(mode==='saving'){
+    c.className='chip save saving';
+    $('saveChipT').textContent='Saving';
+    c.setAttribute('aria-label','Saving your changes');
+    return;
+  }
+  c.className='chip save just';
+  $('saveChipT').textContent='Saved';
+  c.setAttribute('aria-label','All changes saved');
+  SAVEF=setTimeout(function(){ c.className='chip save'; }, 1500);
 }
 function isFocused(node){ return node && document.activeElement===node; }
 function typingNow(){
@@ -3215,6 +3285,16 @@ function startSync(){
       var c=$('syncChip'); if(c) c.title='Sync unavailable: '+(err&&err.message?err.message:'unknown');
     });
 }
+booted=true;
+
+/* Nothing should die inside the debounce window. */
+$('saveChip').addEventListener('click', function(){ flushPend(); save(); });
+window.addEventListener('blur', flushPend);
+window.addEventListener('pagehide', flushPend);
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState==='hidden') flushPend();
+});
+
 setTimeout(startSync, 50);
 
 
