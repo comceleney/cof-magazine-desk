@@ -44,7 +44,7 @@ src:url(data:font/woff2;base64,d09GMgABAAAAALhoABYAAAABSPwAALfvAAEAAAAAAAAAAAAAA
   --ink:#16203a; --ink2:#46536b; --muted:#65718a;
   --rule:#d8dee9; --hair:#eef1f6;
   --cof-navy:#1d2f5d; --cof-blue:#235dab; --cof-gold:#a18958;
-  --navy:#1d2f5d; --blue:#235dab; --gold:#8a7244; --gold-br:#a18958;
+  --navy:#1d2f5d; --blue:#235dab; --gold:#8a7244; --gold-br:#a18958; --ship-ink:#ffffff;
   --brick:#a8372a; --green:#235dab; --plum:#1d2f5d;
   --acc:#235dab; --acc-ink:#ffffff;
   --band:#1d2f5d; --band-ink:#ffffff;
@@ -62,7 +62,7 @@ src:url(data:font/woff2;base64,d09GMgABAAAAALhoABYAAAABSPwAALfvAAEAAAAAAAAAAAAAA
   --ink:#e7ebf2; --ink2:#aeb8ca; --muted:#8d97a9;
   --rule:#2f3950; --hair:#232c3e;
   --cof-navy:#1d2f5d; --cof-blue:#235dab; --cof-gold:#a18958;
-  --navy:#9db4e0; --blue:#6ea8ea; --gold:#c9ab76; --gold-br:#c9ab76;
+  --navy:#9db4e0; --blue:#6ea8ea; --gold:#c9ab76; --gold-br:#c9ab76; --ship-ink:#1b2231;
   --brick:#e8836b; --green:#6ea8ea; --plum:#9db4e0;
   --acc:#6ea8ea; --acc-ink:#0b1017;
   --band:#16233f; --band-ink:#e9eef7;
@@ -77,7 +77,7 @@ src:url(data:font/woff2;base64,d09GMgABAAAAALhoABYAAAABSPwAALfvAAEAAAAAAAAAAAAAA
   --ink:#e7ebf2; --ink2:#aeb8ca; --muted:#8d97a9;
   --rule:#2f3950; --hair:#232c3e;
   --cof-navy:#1d2f5d; --cof-blue:#235dab; --cof-gold:#a18958;
-  --navy:#9db4e0; --blue:#6ea8ea; --gold:#c9ab76; --gold-br:#c9ab76;
+  --navy:#9db4e0; --blue:#6ea8ea; --gold:#c9ab76; --gold-br:#c9ab76; --ship-ink:#1b2231;
   --brick:#e8836b; --green:#6ea8ea; --plum:#9db4e0;
   --acc:#6ea8ea; --acc-ink:#0b1017;
   --band:#16233f; --band-ink:#e9eef7;
@@ -106,6 +106,13 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 .chip.hot{background:var(--brick-soft);color:var(--brick)}
 .chip.live{background:var(--brick-soft);color:var(--brick)}
 .chip.live .dot{animation:pulse 2.4s ease-in-out infinite}
+/* Ship countdown. Solid, not a pale wash: it sits beside the red Live chip
+   and two pale fills only 6 dE apart would read as the same chip. Red is
+   reserved for the connection state, so the countdown escalates with motion
+   rather than a third hue. */
+.chip.ship{background:var(--gold);color:var(--ship-ink);font-weight:700;letter-spacing:.01em}
+.chip.ship .dot{opacity:.8}
+.chip.ship.soon .dot{animation:pulse 1.5s ease-in-out infinite;opacity:1}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 @media(max-width:700px){#syncChip{display:none!important}}
 .chip .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
@@ -1541,7 +1548,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-10h';
+var BUILD='2026-12-10i';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -1887,7 +1894,11 @@ function renderToday(){
   else { $('bMain').textContent='Page files uploaded and approved '+fmtLong(ship); }
 
   var chip=$('topChipT');
-  if(ship && t<=ship){ chip.textContent=bizBetween(t,ship)+' days to ship'; $('topChip').className='chip hot'; }
+  if(ship && t<=ship){
+    var left=bizBetween(t,ship);
+    chip.textContent=left+' day'+(left===1?'':'s')+' to ship';
+    $('topChip').className='chip ship'+(left<=2?' soon':'');
+  }
   else if(ship){ chip.textContent='Shipped'; $('topChip').className='chip'; }
   else { chip.textContent='No ship date'; $('topChip').className='chip'; }
 
@@ -1974,7 +1985,11 @@ function topChipOnly(){
   /* the only part of Today that depends on a field being typed in */
   var ship=parseD(S.ship), t=today(), chip=$('topChipT');
   if(!chip) return;
-  if(ship && t<=ship){ chip.textContent=bizBetween(t,ship)+' days to ship'; }
+  if(ship && t<=ship){
+    var left=bizBetween(t,ship);
+    chip.textContent=left+' day'+(left===1?'':'s')+' to ship';
+    $('topChip').className='chip ship'+(left<=2?' soon':'');
+  }
 }
 
 function renderWeek(){

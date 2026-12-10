@@ -10,7 +10,7 @@
    The page and the manifest are therefore fetched with cache:'no-store',
    which skips that cache entirely. Fonts and icons still go through it,
    because they are the bytes worth reusing and they change with a name. */
-var V = 'cof-desk-v40';
+var V = 'cof-desk-v41';
 function isShell(req){
   if(req.mode === 'navigate') return true;
   var p = new URL(req.url).pathname;
