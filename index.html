@@ -104,7 +104,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 .chip{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;
   background:var(--blue-soft);color:var(--blue);white-space:nowrap}
 .chip.hot{background:var(--brick-soft);color:var(--brick)}
-.chip.live{background:var(--gold-soft);color:var(--gold)}
+.chip.live{background:var(--brick-soft);color:var(--brick)}
 .chip.live .dot{animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 @media(max-width:700px){#syncChip{display:none!important}}
@@ -1541,7 +1541,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-10f';
+var BUILD='2026-12-10g';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
