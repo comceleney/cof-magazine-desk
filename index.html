@@ -734,6 +734,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
   <span class="chip hide" id="syncChip" title="Shared state" role="status" aria-live="polite"><span class="dot"></span><span id="syncChipT">&nbsp;</span></span>
   <button class="chip save" id="saveChip" type="button" title="Everything saves as you work. Press to commit anything still typing." aria-live="polite" aria-label="All changes saved"><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.2 5.2L20 7"/></svg><span id="saveChipT">Saved</span></button>
   <button class="btn small hide" id="installBtn" type="button">Install</button>
+  <button class="btn small pri hide" id="updateBtn" type="button" title="A new version of the desk is ready. Reload when you are done typing.">Update ready</button>
   <button class="btn small ico" id="themeBtn" type="button" aria-label="Theme" title="Theme"></button>
   <span class="chip hot" id="topChip" role="status"><span class="dot"></span><span id="topChipT">&nbsp;</span></span>
 </header>
@@ -927,7 +928,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
     <div class="card pad" style="margin-bottom:18px">
       <div class="frow" style="align-items:center">
         <div class="fld" style="width:132px"><label class="fl" for="ckRound">Proof round</label>
-          <select class="inp" id="ckRound"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+          <select class="inp" id="ckRound"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
         <div class="fld" style="flex:1;min-width:180px"><label class="fl">Progress</label>
           <div class="bar" style="margin-top:7px"><i id="ckBar" style="width:0%"></i></div></div>
         <div style="font-size:14px;font-weight:600;color:var(--muted)" id="ckCount"></div>
@@ -1516,7 +1517,13 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
   </button>
   <div class="dockbody" id="dockBody">
     <div class="dockoff" id="chatOff">
-      Chat needs the shared connection. This browser is running local-only, so there is nothing to show. The chip in the top bar says which mode you are in.
+      <span id="chatOffMsg">Chat needs the shared connection. This browser is running local-only, so there is nothing to show. The chip in the top bar says which mode you are in.</span>
+      <div class="signin hide" id="signin">
+        <label class="fl" for="signinEmail">Your work email</label>
+        <input class="inp" id="signinEmail" type="email" autocomplete="email" placeholder="name@example.org">
+        <div class="btnrow" style="margin:8px 0 0"><button class="btn small pri" id="signinGo" type="button">Email me a sign-in link</button></div>
+        <div id="signinNote" style="margin-top:8px"></div>
+      </div>
     </div>
     <div class="docklive hide" id="chatLive">
       <div class="chatlist" id="chatList"></div>
@@ -1548,7 +1555,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-10i';
+var BUILD='2026-12-11a';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -1824,6 +1831,11 @@ load();
 function $(id){ return document.getElementById(id); }
 function el(t,c,h){ var n=document.createElement(t); if(c)n.className=c; if(h!==undefined)n.innerHTML=h; return n; }
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+/* Shared data is untrusted. sev ends up in a class name and page in the
+   row's markup, so both are pinned to the shapes the page writes itself. */
+var SEVS={crit:1,warn:1,note:1};
+function cleanSev(v){ return (typeof v==='string' && SEVS.hasOwnProperty(v)) ? v : 'note'; }
+function cleanPage(v){ var n=parseInt(v,10); return (isNaN(n)||n<0) ? 0 : n; }
 function parseD(v){ if(!v) return null; var p=v.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
 function today(){ var n=new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate()); }
 function isoToday(){ var n=today(), p=function(v){ return (v<10?'0':'')+v; };
@@ -1893,14 +1905,7 @@ function renderToday(){
   else if(t>ship){ $('bMain').textContent='At the printer. Files went out '+fmtLong(ship)+'.'; }
   else { $('bMain').textContent='Page files uploaded and approved '+fmtLong(ship); }
 
-  var chip=$('topChipT');
-  if(ship && t<=ship){
-    var left=bizBetween(t,ship);
-    chip.textContent=left+' day'+(left===1?'':'s')+' to ship';
-    $('topChip').className='chip ship'+(left<=2?' soon':'');
-  }
-  else if(ship){ chip.textContent='Shipped'; $('topChip').className='chip'; }
-  else { chip.textContent='No ship date'; $('topChip').className='chip'; }
+  topChipOnly();
 
   /* Never rebuild the week while it is being typed in: recreating a
      textarea throws away focus, the cursor and any selection. */
@@ -1976,20 +1981,35 @@ function navBadges(corrOpen, ckLeft, pgLeft){
 var weekEdit=false;
 function rich(s){ return esc(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>'); }
 function autosize(ta){ ta.style.height='auto'; ta.style.height=(ta.scrollHeight+2)+'px'; }
+function carriedSave(){
+  save();
+  pushDeb('carried','carried',function(){ return S.carried||[]; });
+}
 function weekSave(){
   save();
   pushDeb('week','week',function(){ return S.week||[]; });
   topChipOnly();
 }
+/* Same rule as the schedule's countdown: working days after today, so
+   tomorrow is 1 and the ship date itself reads as today. Counting today
+   as well put the chip one ahead of the schedule, and on ship day it
+   still said there was a day to go. */
 function topChipOnly(){
-  /* the only part of Today that depends on a field being typed in */
   var ship=parseD(S.ship), t=today(), chip=$('topChipT');
   if(!chip) return;
   if(ship && t<=ship){
-    var left=bizBetween(t,ship);
-    chip.textContent=left+' day'+(left===1?'':'s')+' to ship';
+    var left=bizBetween(t,ship)-1;
+    if(left<=0){
+      /* zero working days left: today, or a weekend before a Monday ship */
+      chip.textContent = t.getTime()===ship.getTime() ? 'Ships today'
+        : 'Ships '+ship.toLocaleDateString('en-US',{weekday:'long'});
+      $('topChip').className='chip ship soon'; return;
+    }
+    chip.textContent=left+' working day'+(left===1?'':'s')+' to ship';
     $('topChip').className='chip ship'+(left<=2?' soon':'');
   }
+  else if(ship){ chip.textContent='Shipped'; $('topChip').className='chip'; }
+  else { chip.textContent='No ship date'; $('topChip').className='chip'; }
 }
 
 function renderWeek(){
@@ -2019,7 +2039,7 @@ function renderWeek(){
     var tag=el('input','mini tag'); tag.value=w.t||''; tag.placeholder='Day 1'; tag.setAttribute('aria-label','Day tag');
     tag.addEventListener('input', function(){ w.t=tag.value; weekSave(); });
     var x=el('button','xbtn','\u00d7'); x.type='button'; x.title='Remove this day';
-    x.addEventListener('click', function(){ S.week.splice(wi,1); save(); renderWeek(); renderToday(); });
+    x.addEventListener('click', function(){ S.week.splice(wi,1); weekSave(); renderWeek(); renderToday(); });
     hd.appendChild(lab); hd.appendChild(tag); hd.appendChild(x);
     card.appendChild(hd);
 
@@ -2036,14 +2056,14 @@ function renderWeek(){
       var ta=el('textarea','inp task'); ta.value=it; ta.rows=1;
       ta.addEventListener('input', function(){ w.items[ii]=ta.value; autosize(ta); weekSave(); });
       var tx=el('button','xbtn','\u00d7'); tx.type='button'; tx.title='Remove';
-      tx.addEventListener('click', function(){ w.items.splice(ii,1); save(); renderWeek(); });
+      tx.addEventListener('click', function(){ w.items.splice(ii,1); weekSave(); renderWeek(); });
       row.appendChild(ta); row.appendChild(tx);
       body.appendChild(row);
       setTimeout(function(){ autosize(ta); },0);
     });
     var add=el('button','btn small','Add a task'); add.type='button';
     add.addEventListener('click', function(){
-      w.items=w.items||[]; w.items.push(''); save(); renderWeek();
+      w.items=w.items||[]; w.items.push(''); weekSave(); renderWeek();
       var tas=d.children[wi].querySelectorAll('textarea'); if(tas.length) tas[tas.length-1].focus();
     });
     body.appendChild(add);
@@ -2071,17 +2091,16 @@ function renderCarried(){
     var row=el('div','trow');
     var ta=el('textarea','inp task'); ta.value=c; ta.rows=1;
     ta.addEventListener('input', function(){
-      S.carried[i]=ta.value; autosize(ta); save();
-      pushDeb('carried','carried',function(){ return S.carried||[]; });
+      S.carried[i]=ta.value; autosize(ta); carriedSave();
     });
     var x=el('button','xbtn','\u00d7'); x.type='button';
-    x.addEventListener('click', function(){ S.carried.splice(i,1); save(); renderCarried(); });
+    x.addEventListener('click', function(){ S.carried.splice(i,1); carriedSave(); renderCarried(); });
     row.appendChild(ta); row.appendChild(x); box.appendChild(row);
     setTimeout(function(){ autosize(ta); },0);
   });
   var add=el('button','btn small','Add an item'); add.type='button';
   add.addEventListener('click', function(){
-    S.carried=S.carried||[]; S.carried.push(''); save(); renderCarried();
+    S.carried=S.carried||[]; S.carried.push(''); carriedSave(); renderCarried();
     var tas=box.querySelectorAll('textarea'); if(tas.length) tas[tas.length-1].focus();
   });
   box.appendChild(add);
@@ -2433,6 +2452,18 @@ function leaveRow(row, done){
    Threads hang off the correction's id so they survive renumbering and
    reordering of the list. */
 var cmOpen = {};
+/* Drafts live outside the DOM, so a rebuild of the list cannot take the
+   words with it. */
+var cmDraft = {};
+var corrDirty = false;
+function typingInCorr(){
+  var a=document.activeElement, l=$('cList');
+  return !!(a && l && l.contains(a) && a.tagName==='TEXTAREA');
+}
+function renderCorrSafe(){
+  if(typingInCorr()){ corrDirty=true; return; }
+  corrDirty=false; renderCorr();
+}
 function cmList(id){
   var o=CHAT.corrCm[id]||{}, out=[];
   for(var k in o){ if(!o.hasOwnProperty(k)) continue; var m=o[k]||{};
@@ -2489,14 +2520,15 @@ function cmBlock(c){
 
   var form=el('div','cmform');
   var ta=el('textarea','inp'); ta.rows=1; ta.setAttribute('data-cm',id);
+  ta.value=cmDraft[id]||'';
   ta.placeholder='Reply to this correction\u2026';
   ta.setAttribute('aria-label','Comment on correction '+id);
-  ta.addEventListener('input', function(){ autosize(ta); });
+  ta.addEventListener('input', function(){ cmDraft[id]=ta.value; autosize(ta); });
   ta.addEventListener('keydown', function(e){
-    if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); if(cmSend(id, ta.value)) ta.value=''; }
+    if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); if(cmSend(id, ta.value)){ ta.value=''; delete cmDraft[id]; } }
   });
   var send=el('button','btn small pri','Post'); send.type='button';
-  send.addEventListener('click', function(){ if(cmSend(id, ta.value)) ta.value=''; });
+  send.addEventListener('click', function(){ if(cmSend(id, ta.value)){ ta.value=''; delete cmDraft[id]; } });
   form.appendChild(ta); form.appendChild(send);
   thread.appendChild(form);
   wrap.appendChild(thread);
@@ -2528,8 +2560,8 @@ function renderCorr(){
       row.appendChild(cb);
       row.appendChild(el('span','num',(i+1)+'.'));
       var bd=el('div','bd','<div class="meta">'+
-        '<span class="tag pgno">p'+(c.page||'?')+'</span>'+
-        '<span class="tag '+c.sev+'">'+(c.sev==='crit'?'Critical':c.sev==='warn'?'Should fix':'Note')+'</span></div>'+
+        '<span class="tag pgno">p'+esc(c.page||'?')+'</span>'+
+        '<span class="tag '+esc(cleanSev(c.sev))+'">'+(c.sev==='crit'?'Critical':c.sev==='warn'?'Should fix':'Note')+'</span></div>'+
         '<div class="tx">'+esc(c.text)+'</div>');
       var foot=el('div','corrfoot');
       foot.appendChild(rxRow('corrrx', String(c.id), CHAT.corrRx, true));
@@ -2564,13 +2596,33 @@ function corrText(openOnly){
   out += 'Anything that survives two rounds gets a phone call, not a third email.\n';
   return out;
 }
+/* Ids are never reused. A per-browser counter let two people (or one
+   person on two devices) hand out the same number, and the second write
+   replaced the first correction. Live, the next id comes from a counter in
+   the database, taken in a transaction; local, it is one past the highest
+   id this browser has seen. */
+function corrMaxId(){ var m=0; (S.corr||[]).forEach(function(c){ if((c.id|0)>m) m=c.id|0; }); return m; }
+function bumpSeq(){ var m=corrMaxId(); if((S.seq|0)<=m) S.seq=m+1; }
+function nextCorrId(cb){
+  bumpSeq();
+  if(SY.on && SY.ready && SY.connected){
+    var floor=S.seq-1;
+    SY.db.ref('desk/seq').transaction(function(cur){ return Math.max(cur|0, floor)+1; }, function(err, ok, snap){
+      if(err || !ok){ toast('Could not number that correction. Try again.'); return; }
+      var id=snap.val()|0; if(S.seq<=id) S.seq=id+1; cb(id);
+    }, false);
+  } else { cb(S.seq++); }
+}
 function addCorr(){
   var t=$('cText').value.trim();
   if(!t){ $('cText').focus(); return; }
-  var nc={id:S.seq++, page:parseInt($('cPage').value,10)||0, sev:$('cSev').value, text:t, done:false};
-  S.corr.push(nc); push('corr/'+nc.id, {page:nc.page,sev:nc.sev,text:nc.text,done:false});
+  var page=parseInt($('cPage').value,10)||0, sev=cleanSev($('cSev').value);
   $('cText').value=''; $('cText').focus();
-  save(); renderCorr(); renderToday();
+  nextCorrId(function(id){
+    var nc={id:id, page:page, sev:sev, text:t, done:false};
+    S.corr.push(nc); push('corr/'+nc.id, {page:nc.page,sev:nc.sev,text:nc.text,done:false});
+    save(); renderCorr(); renderToday();
+  });
 }
 
 /* ==================== checklist ==================== */
@@ -2960,13 +3012,24 @@ $('btnImportGo').addEventListener('click', function(){
     toast('Loaded');
   }catch(e){ toast('That does not look like desk data'); }
 });
+/* Asks twice, like the reset beside it: with sync on, one press replaces
+   the flat plan and the correction list for everyone. */
 $('btnSeed').addEventListener('click', function(){
-  applySeed(); save(); pushShared(); renderFP(); renderCorr(); renderToday();
+  var b=this;
+  if(!b.getAttribute('data-arm')){
+    b.setAttribute('data-arm','1'); b.textContent='Press again to replace it for everyone'; b.classList.add('pri');
+    setTimeout(function(){ if(b.getAttribute('data-arm')){ b.removeAttribute('data-arm');
+      b.textContent='Reload Volume III data'; b.classList.remove('pri'); } }, 5000);
+    return;
+  }
+  b.removeAttribute('data-arm'); b.textContent='Reload Volume III data'; b.classList.remove('pri');
+  applySeed(); bumpSeq(); save(); pushShared(); renderFP(); renderCorr(); renderToday();
   toast('Loaded the ' + SEED_LABEL);
 });
 $('btnNewIssue').addEventListener('click', function(){
   if(this.getAttribute('data-arm')){
-    S.fp={}; S.checks={}; S.corr=[]; S.seq=1; S.round='1';
+    bumpSeq();   /* keep counting: old comments and reactions are keyed by id */
+    S.fp={}; S.checks={}; S.corr=[]; S.round='1';
     S.week=weekFromShip()||[]; S.carried=[];
     save(); pushShared(); renderFP(); renderChecks(); renderReturns(); renderCorr(); renderToday(); renderWeek(); renderCarried();
     this.removeAttribute('data-arm'); this.textContent='Reset for a new issue'; this.classList.remove('pri');
@@ -2983,13 +3046,13 @@ $('weekEditBtn').addEventListener('click', function(){
   if(!weekEdit) toast('Saved');
 });
 $('weekAddDay').addEventListener('click', function(){
-  S.week=S.week||[]; S.week.push({d:'',l:'New day',t:'',items:['']}); save(); renderWeek();
+  S.week=S.week||[]; S.week.push({d:'',l:'New day',t:'',items:['']}); weekSave(); renderWeek();
 });
 $('weekRebuild').addEventListener('click', function(){
   var w=weekFromShip();
   if(!w){ toast('Set a ship date first'); return; }
   if(this.getAttribute('data-arm')){
-    S.week=w; save(); renderWeek(); renderToday();
+    S.week=w; weekSave(); renderWeek(); renderToday();
     this.removeAttribute('data-arm'); this.textContent='Rebuild from ship date';
     toast('Five blank weekdays ending on the ship date');
   } else {
@@ -3143,7 +3206,7 @@ if(bn){ var bd=el('div','build','build '+BUILD); bn.parentNode.appendChild(bd); 
    Writes go to the smallest path that changed, so two people editing
    different pages or different corrections never overwrite each other.
    Only a whole-array field (week, carried) is written entire. */
-var SY = { on:false, db:null, applying:false, ready:false };
+var SY = { on:false, db:null, applying:false, ready:false, connected:false };
 
 function syncStatus(txt, live){
   var c=$('syncChip'); if(!c) return;
@@ -3158,7 +3221,7 @@ function corrToObj(){
 }
 function objToCorr(o){
   var out=[]; for(var k in o){ if(o.hasOwnProperty(k)){ var v=o[k]||{};
-    out.push({id:parseInt(k,10)||0, page:v.page||0, sev:v.sev||'note', text:v.text||'', done:!!v.done}); } }
+    out.push({id:parseInt(k,10)||0, page:cleanPage(v.page), sev:cleanSev(v.sev), text:String(v.text||''), done:!!v.done}); } }
   out.sort(function(a,b){ return (a.page||999)-(b.page||999) || a.id-b.id; });
   return out;
 }
@@ -3244,6 +3307,54 @@ function loadScript(src){
     document.head.appendChild(s);
   });
 }
+/* ---- sign-in ----
+   Sharing used to sign everyone in anonymously, which meant anyone who
+   found the public repo could read and write the desk. Now each person
+   signs in once per browser with a link emailed to them, and the database
+   rules let in only the addresses listed there. Firebase keeps the
+   sign-in, so this is a one-time step on each device. */
+var LINK_EMAIL='cof-desk-signin-email';
+function authUser(){
+  return new Promise(function(res){
+    var off=firebase.auth().onAuthStateChanged(function(u){ off(); res(u); });
+  });
+}
+function finishEmailLink(){
+  var a=firebase.auth(), href=location.href;
+  if(!a.isSignInWithEmailLink(href)) return Promise.resolve();
+  var email=null; try{ email=localStorage.getItem(LINK_EMAIL); }catch(e){}
+  if(!email) email=window.prompt('Confirm the email address this link was sent to');
+  if(!email) return Promise.resolve();
+  return a.signInWithEmailLink(email, href).then(function(){
+    try{ localStorage.removeItem(LINK_EMAIL); }catch(e){}
+    history.replaceState(null, '', location.pathname+location.hash);
+    toast('Signed in. The desk is shared on this device now.');
+  }).catch(function(){
+    showSignIn('That link has expired or was already used. Send a new one.');
+  });
+}
+function showSignIn(msg){
+  var box=$('signin'); if(!box) return;
+  $('chatOffMsg').textContent='Chat and sharing need a one-time sign-in on this device. Enter your work email and open the link it sends you here, in this browser.';
+  box.classList.remove('hide');
+  $('signinNote').textContent=msg||'';
+  try{ if(!$('signinEmail').value) $('signinEmail').value=localStorage.getItem(LINK_EMAIL)||''; }catch(e){}
+}
+function sendSignInLink(){
+  var email=($('signinEmail').value||'').trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ $('signinEmail').focus(); toast('That does not look like an email address'); return; }
+  if(typeof firebase==='undefined' || !firebase.apps || !firebase.apps.length){ toast('Sharing is not available on this network'); return; }
+  var url=location.origin+location.pathname;
+  firebase.auth().sendSignInLinkToEmail(email, {url:url, handleCodeInApp:true}).then(function(){
+    try{ localStorage.setItem(LINK_EMAIL, email); }catch(e){}
+    $('signinNote').textContent='Link sent to '+email+'. Open it in this browser. It can take a minute; check junk mail too.';
+  }).catch(function(e){
+    $('signinNote').textContent='Could not send the link'+(e && e.code ? ' ('+e.code+')' : '')+'.';
+  });
+}
+$('signinGo').addEventListener('click', sendSignInLink);
+$('signinEmail').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); sendSignInLink(); } });
+
 function startSync(){
   if(!FB){ syncStatus('This browser only', false); return; }
   syncStatus('Connecting', false);
@@ -3253,16 +3364,25 @@ function startSync(){
     .then(function(){ return loadScript(base+'firebase-database-compat.js'); })
     .then(function(){
       firebase.initializeApp(FB);
-      return firebase.auth().signInAnonymously();
+      return finishEmailLink();
     })
-    .then(function(){
+    .then(authUser)
+    .then(function(user){
+      /* An anonymous session left over from the old setup is not a sign-in. */
+      if(!user || user.isAnonymous){ showSignIn(''); throw new Error('Not signed in'); }
       SY.db=firebase.database(); SY.on=true;
       SY.db.ref('.info/connected').on('value', function(s){
+        if(!SY.on) return;     /* signed in but refused: stay local */
+        SY.connected=!!s.val();
         syncStatus(s.val() ? 'Live, shared' : 'Offline, will catch up', !!s.val());
       });
       /* One subscription per node, so a chat message does not re-render the
          flat plan and a flat-plan change does not re-render the chat. */
-      SY.db.ref('desk/corr').once('value').then(function(snap){
+      /* Settings are the test for an empty database, not corrections: an
+         empty correction list is normal after Clear all or a new issue,
+         and treating it as empty pushed this browser's stale copy of the
+         whole desk over everyone else's. */
+      return SY.db.ref('desk/settings').once('value').then(function(snap){
         SY.ready=true;
         if(!snap.val()) pushShared();          /* empty database: seed it */
         sub('settings', function(v){ if(!v) return;
@@ -3274,7 +3394,7 @@ function startSync(){
           S.fp=v||{}; save();
           if(!typingNow()) renderFP();
           renderToday(); });
-        sub('corr',    function(v){ S.corr=objToCorr(v||{}); save(); renderCorr(); renderToday(); });
+        sub('corr',    function(v){ S.corr=objToCorr(v||{}); bumpSeq(); save(); renderCorrSafe(); renderToday(); });
         sub('steps', function(v){
           if(!v || !v.length) return;
           if(schedEdit && typingNow()) return;    /* someone is mid-word */
@@ -3296,8 +3416,16 @@ function startSync(){
     })
     .catch(function(err){
       SY.on=false;
-      syncStatus('This browser only', false);
-      var c=$('syncChip'); if(c) c.title='Sync unavailable: '+(err&&err.message?err.message:'unknown');
+      var m=String((err && (err.message||err.code))||'');
+      if(/permission/i.test(m)){
+        showSignIn('This email is not on the desk\u2019s list. Ask Connor to add it, or sign in with another.');
+        syncStatus('Not on the list', false);
+      } else if(m==='Not signed in'){
+        syncStatus('Sign in to share', false);
+      } else {
+        syncStatus('This browser only', false);
+      }
+      var c=$('syncChip'); if(c) c.title='Sync unavailable: '+(m||'unknown');
     });
 }
 booted=true;
@@ -3372,11 +3500,12 @@ function startChat(){
     CHAT.msgs=out; CHAT.ready=true; renderChat();
   });
   SY.db.ref('desk/chatrx').on('value', function(snap){ CHAT.rx=snap.val()||{}; renderChat(); });
-  SY.db.ref('desk/corrrx').on('value', function(snap){ CHAT.corrRx=snap.val()||{}; renderCorr(); });
-  SY.db.ref('desk/corrcm').on('value', function(snap){
-    CHAT.corrCm=snap.val()||{};
-    if(typingNow()) return;        /* someone is mid-comment */
-    renderCorr();
+  SY.db.ref('desk/corrrx').on('value', function(snap){ CHAT.corrRx=snap.val()||{}; renderCorrSafe(); });
+  SY.db.ref('desk/corrcm').on('value', function(snap){ CHAT.corrCm=snap.val()||{}; renderCorrSafe(); });
+  /* Anything held back while a comment was being written lands as soon
+     as the cursor leaves the list. */
+  $('cList').addEventListener('focusout', function(){
+    setTimeout(function(){ if(corrDirty && !typingInCorr()){ corrDirty=false; renderCorr(); } }, 0);
   });
   SY.db.ref('desk/typing').on('value', function(snap){ CHAT.typing=snap.val()||{}; renderTyping(); });
   try{ SY.db.ref('desk/typing/'+meId()).onDisconnect().remove(); }catch(e){}
@@ -3923,15 +4052,29 @@ try{
       /* A new worker taking control means the files underneath changed.
          Reload once, and only once, so nobody is left reading a page
          whose code has already been replaced. */
+      /* ...but never under someone's half-written sentence. With a draft
+         open the page offers the update instead, and takes it by itself
+         once the drafts are gone. */
       var swapped=false;
       navigator.serviceWorker.addEventListener('controllerchange', function(){
         if(swapped) return; swapped=true;
-        location.reload();
+        if(!hasDraft()){ flushPend(); location.reload(); return; }
+        $('updateBtn').classList.remove('hide');
+        var w=setInterval(function(){
+          if(!hasDraft()){ clearInterval(w); flushPend(); location.reload(); }
+        }, 3000);
       });
     });
   }
 }catch(e){}
 
+function hasDraft(){
+  if(typingNow() || weekEdit || schedEdit || editing!==null) return true;
+  if(($('cText').value||'').trim() || ($('chatMsg').value||'').trim()) return true;
+  for(var k in cmDraft){ if(cmDraft.hasOwnProperty(k) && String(cmDraft[k]||'').trim()) return true; }
+  return false;
+}
+$('updateBtn').addEventListener('click', function(){ flushPend(); location.reload(); });
 var installEvt=null, iBtn=$('installBtn');
 function standalone(){
   try{ return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone===true; }

@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "desk": {
+      ".read":  "auth != null && auth.token.email_verified == true && (auth.token.email == 'EMAIL_ONE' || auth.token.email == 'EMAIL_TWO' || auth.token.email == 'EMAIL_THREE')",
+      ".write": "auth != null && auth.token.email_verified == true && (auth.token.email == 'EMAIL_ONE' || auth.token.email == 'EMAIL_TWO' || auth.token.email == 'EMAIL_THREE')"
+    }
+  }
+}

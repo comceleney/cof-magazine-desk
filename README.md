@@ -123,17 +123,20 @@ browser that has never opened the page.
 
 ## Live sync
 
-Off by default. `FB` at the top of the `<script>` is `null`, and the page is
-local to each browser.
+On. `FB` at the top of the `<script>` holds the Firebase web config. Set it
+back to `null` and the page is local to each browser.
 
-To turn it on, paste a Firebase web config into `FB`. The flat plan, the
+With `FB` set, The flat plan, the
 correction list, the week and the issue settings then become shared between
 everyone with the link, updating in about a second. Writes go to the smallest
 path that changed (`desk/fp/6`, `desk/corr/41/done`), so two people working
 different pages never overwrite each other.
 
 Chat lives at `desk/chat`, message reactions at `desk/chatrx`, correction
-reactions at `desk/corrrx`, typing state at `desk/typing`.
+reactions at `desk/corrrx`, typing state at `desk/typing`. `desk/seq` is the
+counter that numbers new corrections, taken in a transaction so two people
+adding at once never get the same id. Ids are never reused, even across a new
+issue, because comments and reactions are stored against them.
 
 Typing is broadcast, not faked. A keystroke writes `{name, timestamp}` at most
 once every 1.8s; viewers ignore any entry older than 4s and `onDisconnect`
@@ -153,30 +156,37 @@ text input, guard it the same way with `isFocused` and `typingNow`.
 the same checks independently catches more than one person running them once,
 and a shared checklist quietly becomes one person's checklist.
 
+**Sign-in.** Each person signs in once per browser with a link emailed to
+them, from the box in the chat dock. Firebase keeps the sign-in after that.
+`database.rules.json` lets in only the three listed email addresses; the
+addresses themselves live only in the Firebase console, never in this repo.
+
 Setup, about ten minutes:
 
 1. console.firebase.google.com, Add project. Skip Analytics.
 2. Build, Realtime Database, Create database. Pick a US region. Start in
    **locked mode**.
-3. Rules tab, replace with:
-
-   ```json
-   { "rules": { "desk": { ".read": "auth != null", ".write": "auth != null" } } }
-   ```
-
-4. Build, Authentication, Get started, Sign-in method, enable **Anonymous**.
+3. Build, Authentication, Get started, Sign-in method, Add new provider,
+   **Email/Password**, and turn on **Email link (passwordless sign-in)**.
+   Disable **Anonymous** if it is on.
+4. Authentication, Settings, Authorized domains: make sure
+   `comceleney.github.io` is listed.
 5. Project settings, General, Your apps, Web (`</>`), register the app, copy
-   the `firebaseConfig` object.
-6. Paste it into `FB` and push.
+   the `firebaseConfig` object, paste it into `FB` and push.
+6. Everyone signs in once from the chat dock.
+7. Realtime Database, Rules tab: paste `database.rules.json`, replace
+   `EMAIL_ONE`, `EMAIL_TWO` and `EMAIL_THREE` with the three addresses in
+   lower case, and publish. Do this last, after everyone has signed in, so a
+   typo in an address shows up as one person locked out rather than all three.
 
 The SDK loads from `gstatic.com` only when `FB` is set, so with sync off there
 are still no network requests at all.
 
-**What this is not.** Anyone who can open the page gets an anonymous sign-in,
-so anyone with the URL can read and write the shared data. The rules stop
-drive-by scanners, not a person with the link. That is the same exposure the
-page itself already has, and the data is production status rather than anything
-confidential, but it is a real decision and not a technical oversight.
+**What this protects.** The page itself is public, and so is the Firebase
+config in it; that is by design. The shared data is not: corrections, comments
+and chat are readable and writable only by the three signed-in addresses the
+rules name. Anything a browser reads from the database is still treated as
+untrusted, so a bad write cannot put markup on anyone's screen.
 
 If the Firebase CDN is blocked on the network, the page falls back to local
 mode and the chip says so. Nothing breaks.
