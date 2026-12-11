@@ -44,7 +44,7 @@ src:url(data:font/woff2;base64,d09GMgABAAAAALhoABYAAAABSPwAALfvAAEAAAAAAAAAAAAAA
   --ink:#16203a; --ink2:#46536b; --muted:#65718a;
   --rule:#d8dee9; --hair:#eef1f6;
   --cof-navy:#1d2f5d; --cof-blue:#235dab; --cof-gold:#a18958;
-  --navy:#1d2f5d; --blue:#235dab; --gold:#8a7244; --gold-br:#a18958; --ship-ink:#ffffff;
+  --navy:#1d2f5d; --blue:#235dab; --gold:#8a7244; --gold-br:#a18958; --on-solid:#ffffff;
   --brick:#a8372a; --green:#235dab; --plum:#1d2f5d;
   --acc:#235dab; --acc-ink:#ffffff;
   --band:#1d2f5d; --band-ink:#ffffff;
@@ -62,7 +62,7 @@ src:url(data:font/woff2;base64,d09GMgABAAAAALhoABYAAAABSPwAALfvAAEAAAAAAAAAAAAAA
   --ink:#e7ebf2; --ink2:#aeb8ca; --muted:#8d97a9;
   --rule:#2f3950; --hair:#232c3e;
   --cof-navy:#1d2f5d; --cof-blue:#235dab; --cof-gold:#a18958;
-  --navy:#9db4e0; --blue:#6ea8ea; --gold:#c9ab76; --gold-br:#c9ab76; --ship-ink:#1b2231;
+  --navy:#9db4e0; --blue:#6ea8ea; --gold:#c9ab76; --gold-br:#c9ab76; --on-solid:#1b2231;
   --brick:#e8836b; --green:#6ea8ea; --plum:#9db4e0;
   --acc:#6ea8ea; --acc-ink:#0b1017;
   --band:#16233f; --band-ink:#e9eef7;
@@ -77,7 +77,7 @@ src:url(data:font/woff2;base64,d09GMgABAAAAALhoABYAAAABSPwAALfvAAEAAAAAAAAAAAAAA
   --ink:#e7ebf2; --ink2:#aeb8ca; --muted:#8d97a9;
   --rule:#2f3950; --hair:#232c3e;
   --cof-navy:#1d2f5d; --cof-blue:#235dab; --cof-gold:#a18958;
-  --navy:#9db4e0; --blue:#6ea8ea; --gold:#c9ab76; --gold-br:#c9ab76; --ship-ink:#1b2231;
+  --navy:#9db4e0; --blue:#6ea8ea; --gold:#c9ab76; --gold-br:#c9ab76; --on-solid:#1b2231;
   --brick:#e8836b; --green:#6ea8ea; --plum:#9db4e0;
   --acc:#6ea8ea; --acc-ink:#0b1017;
   --band:#16233f; --band-ink:#e9eef7;
@@ -110,8 +110,23 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
    and two pale fills only 6 dE apart would read as the same chip. Red is
    reserved for the connection state, so the countdown escalates with motion
    rather than a third hue. */
-.chip.ship{background:var(--gold);color:var(--ship-ink);font-weight:700;letter-spacing:.01em}
+.chip.ship{background:var(--gold);color:var(--on-solid);font-weight:700;letter-spacing:.01em}
 .chip.ship .dot{opacity:.8}
+/* How long an item has been open. No badge in the round it was found:
+   that is the default and 50 marks saying "new" would say nothing. */
+.tag.age{background:var(--gold-soft);color:var(--gold)}
+.tag.age.old{background:var(--brick-soft);color:var(--brick)}
+/* Corrections for one page, inside the flat plan detail panel */
+.fpdcorr{margin-top:14px;border-top:1px solid var(--hair);padding-top:12px}
+.fpdcorr>.lbl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:8px}
+.fpdcorr .pc{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--hair)}
+.fpdcorr .pc:last-child{border-bottom:0}
+.fpdcorr .pc input{margin-top:2px;flex:0 0 auto}
+.fpdcorr .pc .bd{min-width:0;flex:1 1 auto}
+.fpdcorr .pc .tx{font-size:12.5px;line-height:1.45;margin-top:4px}
+.fpdcorr .pc.done .tx{text-decoration:line-through;opacity:.5}
+.fpdcorr .none{font-size:12.5px;color:var(--muted)}
 .chip.ship.soon .dot{animation:pulse 1.5s ease-in-out infinite;opacity:1}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 @media(max-width:700px){#syncChip{display:none!important}}
@@ -322,6 +337,16 @@ textarea.inp{resize:vertical;min-height:72px;line-height:1.55}
   display:grid;place-items:center;font-size:9px;font-weight:700;line-height:1;
   background:rgba(255,255,255,.42);color:inherit}
 .pg[data-s="0"] .nt{background:var(--sunk2);color:var(--muted)}
+/* Open-correction count, bottom right, so a page's workload reads off the
+   plan itself. Solid, because the tile under it is already a pastel. */
+.pg .cnt{position:absolute;right:5px;bottom:5px;min-width:16px;height:16px;padding:0 4px;
+  border-radius:8px;font-size:9.5px;font-weight:700;line-height:16px;text-align:center;
+  background:var(--gold);color:var(--on-solid);letter-spacing:0;
+  /* ring in the tile's own colour: a brick badge sits 14 dE from the
+     Copy in fill in dark mode and would otherwise melt into it */
+  box-shadow:0 0 0 1.5px var(--tile,var(--card))}
+.pg .cnt.crit{background:var(--brick)}
+.pg.hasc .st{padding-right:22px}
 .pg .st{font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;line-height:1.2;opacity:.72}
 .pg .ow{position:absolute;top:5px;right:6px;font-size:10px;font-weight:700;width:17px;height:17px;border-radius:50%;
   display:grid;place-items:center;background:var(--sunk2);color:var(--muted)}
@@ -330,13 +355,13 @@ textarea.inp{resize:vertical;min-height:72px;line-height:1.55}
    checked, green done. Every label clears 4.5:1 on its own fill and no
    two fills sit closer than 34 CIELAB, so a page's state is legible
    from across the grid and still named in words on the tile. */
-.pg[data-s="0"]{background:var(--pg0);color:var(--pg0-ink)}
-.pg[data-s="1"]{background:var(--pg1);color:var(--pg1-ink);border-color:transparent}
-.pg[data-s="2"]{background:var(--pg2);color:var(--pg2-ink);border-color:transparent}
-.pg[data-s="3"]{background:var(--pg3);color:var(--pg3-ink);border-color:transparent}
-.pg[data-s="4"]{background:var(--pg4);color:var(--pg4-ink);border-color:transparent}
-.pg[data-s="5"]{background:var(--pg5);color:var(--pg5-ink);border-color:transparent}
-.pg[data-s="6"]{background:var(--pg6);color:var(--pg6-ink);border-color:transparent}
+.pg[data-s="0"]{--tile:var(--pg0);background:var(--tile);color:var(--pg0-ink)}
+.pg[data-s="1"]{--tile:var(--pg1);background:var(--tile);color:var(--pg1-ink);border-color:transparent}
+.pg[data-s="2"]{--tile:var(--pg2);background:var(--tile);color:var(--pg2-ink);border-color:transparent}
+.pg[data-s="3"]{--tile:var(--pg3);background:var(--tile);color:var(--pg3-ink);border-color:transparent}
+.pg[data-s="4"]{--tile:var(--pg4);background:var(--tile);color:var(--pg4-ink);border-color:transparent}
+.pg[data-s="5"]{--tile:var(--pg5);background:var(--tile);color:var(--pg5-ink);border-color:transparent}
+.pg[data-s="6"]{--tile:var(--pg6);background:var(--tile);color:var(--pg6-ink);border-color:transparent}
 /* Empty keeps the default chip: it is the one tile that is dark-on-light
    in one theme and light-on-dark in the other, so a white wash fails it. */
 .pg[data-s="1"] .ow,.pg[data-s="2"] .ow,.pg[data-s="3"] .ow,.pg[data-s="4"] .ow,
@@ -885,6 +910,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
       <input class="inp" id="fpdNote" placeholder="Contents, A Catholic Conversation, half-page ad&hellip;">
       <div class="sublab">Notes</div>
       <textarea class="inp task" id="fpdNotes" rows="3" placeholder="Anything the next person needs to know about this page&hellip;"></textarea>
+      <div class="fpdcorr" id="fpdCorr"></div>
       <div class="btnrow"><button class="btn dim" id="fpdClose">Close</button></div>
     </div>
     <div class="btnrow"><button class="btn" id="fpCopy">Copy flat plan as text</button></div>
@@ -1548,7 +1574,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-10i';
+var BUILD='2026-12-11a';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -1679,13 +1705,23 @@ var STATUS = ['Empty','Assigned','Copy in','Designing','Designed','Proofed','App
    no way to say whether a designer is still in it. Old records used
    Laid out 3, Proofed 4, Approved 5, so anything saved before this is
    lifted once, guarded by a schema number so it cannot run twice. */
-var SCHEMA = 2;
+var SCHEMA = 3;
 /* Named so the button can say what it just loaded. Loading stays
    manual: pressing it replaces the shared list for everyone, and that
    is a moment to choose rather than one to have chosen for you. */
 var SEED_LABEL = 'fifth proof review: 57 items, 26 critical';
 function migrate(){
   if((S.v|0) >= SCHEMA){ S.v=SCHEMA; return false; }
+  /* v3: stamp the round an item was first seen. Anything already on the
+     list without one is credited to the current round, never an older
+     one: guessing older would invent a history we cannot vouch for. */
+  if((S.v|0) < 3){
+    var now=parseInt(S.round,10)||1;
+    for(var ci=0; ci<S.corr.length; ci++){
+      if(!S.corr[ci].r) S.corr[ci].r=now;
+    }
+  }
+  if((S.v|0) >= 2){ S.v=SCHEMA; return true; }
   var bump={5:6, 4:5, 3:4};
   for(var k in S.fp){ if(!S.fp.hasOwnProperty(k)) continue;
     var r=S.fp[k]; if(!r) continue;
@@ -1744,7 +1780,7 @@ var VIEWS = [
    from Issue settings. Replace it when Volume IV starts. */
 var SEED={
   fp:{"1": {"s": 5, "o": "—", "n": "Cover", "note": ""}, "2": {"s": 5, "o": "—", "n": "Spring2Life", "note": ""}, "3": {"s": 5, "o": "—", "n": "Contents & masthead", "note": ""}, "4": {"s": 5, "o": "—", "n": "The Market", "note": "was p6 in the 4th proof"}, "5": {"s": 5, "o": "—", "n": "The Market, cont. + Arimathea", "note": "was p7 in the 4th proof"}, "6": {"s": 5, "o": "—", "n": "The Catholic Market", "note": "was p20 in the 4th proof"}, "7": {"s": 5, "o": "—", "n": "Catholic Market, cont.", "note": "was p21 in the 4th proof"}, "8": {"s": 5, "o": "—", "n": "A Catholic Conversation", "note": "was p10 in the 4th proof"}, "9": {"s": 5, "o": "—", "n": "Conversation, cont.", "note": "was p11 in the 4th proof"}, "10": {"s": 5, "o": "—", "n": "Service After the Sale", "note": "was p8 in the 4th proof"}, "11": {"s": 5, "o": "—", "n": "Service, cont.", "note": "was p9 in the 4th proof"}, "12": {"s": 5, "o": "—", "n": "The Policy That Bends", "note": ""}, "13": {"s": 5, "o": "—", "n": "Policy, cont.", "note": ""}, "14": {"s": 5, "o": "—", "n": "The Five-Year Window", "note": ""}, "15": {"s": 5, "o": "—", "n": "Five-Year Window, cont.", "note": ""}, "16": {"s": 5, "o": "—", "n": "Why I Sell With COF", "note": "was p18 in the 4th proof"}, "17": {"s": 5, "o": "—", "n": "Five Minutes", "note": "was p22 in the 4th proof"}, "18": {"s": 5, "o": "—", "n": "Put Your Clients' Faith to Work", "note": "was p4 in the 4th proof"}, "19": {"s": 5, "o": "—", "n": "Relevant Radio", "note": ""}, "20": {"s": 2, "o": "—", "n": "Genesis Life", "note": "new page"}, "21": {"s": 5, "o": "—", "n": "Express Plus", "note": "was p23 in the 4th proof"}, "22": {"s": 5, "o": "—", "n": "Become Appointed", "note": "was p5 in the 4th proof"}, "23": {"s": 2, "o": "—", "n": "Quick Start Contacts", "note": "new page"}, "24": {"s": 5, "o": "—", "n": "Back cover", "note": ""}},
-  corr:[{"page": 3, "sev": "crit", "text": "RUNNING ORDER. The new order was not applied to this proof. The move instructions below still stand: 6-7 to 4-5, 20-21 to 6-7, 10-11 to 8-9, 8-9 to 10-11, 18 to 16, 22 to 17, 4 to 18, 23 to 21, 5 to 22. 19 and the two case studies do not move.", "done": false, "id": 1}, {"page": 4, "sev": "crit", "text": "The copy was rewritten longer, not corrected. About a hundred words added and nothing fixed. \"a minimum death benefit of at least $50,000\" says minimum twice. \"a dedicated pediatrician\", \"generously support\" and \"demonstrating the real-world impact this rider can have on Catholic communities\" are opinions added to a factual product page. Revert to the fourth-proof text and fix only what is on this list.", "done": false, "id": 2}, {"page": 21, "sev": "crit", "text": "Same rewrite pass, same result. \"the variation in educational attainment is truly massive\" and \"any financial advisor who has been told otherwise should reconsider their assumptions carefully\" are longer and say less than what they replaced.", "done": false, "id": 3}, {"page": 21, "sev": "crit", "text": "FACTUAL. The rewrite changed Pew’s 47 percent to \"current practicing Catholics\". Pew counts current Catholics, practising or not. The chart on this same page says only 29 percent attend Mass weekly, so the page now contradicts itself. Cut \"practicing\".", "done": false, "id": 4}, {"page": 3, "sev": "crit", "text": "Contents is byte-for-byte unchanged. The Market still reads 04 and sits on 6. Service After The Sale still reads 06 and sits on 8. Two rows still carry a page number and no title, one of them a second 20. Fifth proof.", "done": false, "id": 5}, {"page": 3, "sev": "warn", "text": "Ten pages still unlisted: 2, 4, 5, 7, 16, 17, 19, 22, 23, 24.", "done": false, "id": 6}, {"page": 3, "sev": "warn", "text": "Folio still reads \"Catholic Agent & Advisor 3\" with no issue date.", "done": false, "id": 7}, {"page": 7, "sev": "crit", "text": "The Pew line was deleted from this page instead of swapped, so The Market now has no source line at all. Its $17.5 billion, 10 percent, 37 percent, 8 percent and $4.7 billion are unattributed. Put the LIMRA line here.", "done": false, "id": 8}, {"page": 20, "sev": "crit", "text": "The LIMRA line is still on this page, crediting a sales survey for an article built entirely on Pew data. Fifth proof. It belongs on 7.", "done": false, "id": 9}, {"page": 7, "sev": "crit", "text": "Empty grey box between the body copy and the Arimathea ad.", "done": false, "id": 10}, {"page": 9, "sev": "crit", "text": "Empty grey box across the foot of the page. Fifth proof.", "done": false, "id": 11}, {"page": 11, "sev": "crit", "text": "Empty grey box across the foot of the page.", "done": false, "id": 12}, {"page": 13, "sev": "crit", "text": "Empty grey box at the foot of the left columns.", "done": false, "id": 13}, {"page": 15, "sev": "crit", "text": "Empty grey box at the foot of the left columns.", "done": false, "id": 14}, {"page": 12, "sev": "warn", "text": "Unfilled frame bleeding off the right edge at the foot of the page.", "done": false, "id": 15}, {"page": 14, "sev": "warn", "text": "Unfilled frame bleeding off the right edge at the foot of the page.", "done": false, "id": 16}, {"page": 14, "sev": "crit", "text": "The table still names Naden and Bryant. Fifth proof. The body of this feature is de-named and the table is not.", "done": false, "id": 17}, {"page": 12, "sev": "crit", "text": "The deck still reads \"One brother qualified, the other didn’t.\" With the men unnamed, this line is the only place in the book announcing that a specific man was declined.", "done": false, "id": 18}, {"page": 13, "sev": "crit", "text": "\"Not every client fits the mold, he says., but for the ones who do\" still carries a period and a comma together. Fifth proof.", "done": false, "id": 19}, {"page": 13, "sev": "warn", "text": "Two opening quotation marks are still followed by a wide gap: at \"I was like, ‘Wow…\" and at \"Yes, we’re a smaller company\".", "done": false, "id": 20}, {"page": 16, "sev": "crit", "text": "Blank but for the folio. Fifth proof. Copy for Quick Start Contacts was delivered.", "done": false, "id": 21}, {"page": 17, "sev": "crit", "text": "Blank but for the folio. Fifth proof. Copy for Genesis Life was delivered.", "done": false, "id": 22}, {"page": 4, "sev": "crit", "text": "Footnote marker on \"Fraternal Legacy Rider¹\" with no footnote on the page. Its text is on 19. Fifth proof.", "done": false, "id": 23}, {"page": 18, "sev": "crit", "text": "The Fraternal Legacy Rider passage makes a dollar and tax claim with no footnote, while pages 4 and 19 carry disclosure for the same claim.", "done": false, "id": 24}, {"page": 19, "sev": "crit", "text": "\"You and your spouse can each get $1,000,000 ... for less than $52 a month.\" Footnote 3 says $52 is the combined premium for both lives. \"Each\" plus a combined figure reads as $52 per person.", "done": false, "id": 25}, {"page": 22, "sev": "crit", "text": "Unchanged. The deck says \"the ’60s\" and the body says 1968.", "done": false, "id": 26}, {"page": 22, "sev": "crit", "text": "Unchanged. No production figures, so nothing says why this advisor is being recognised, and the Quarterly Spotlight name appears nowhere.", "done": false, "id": 27}, {"page": 1, "sev": "crit", "text": "Still no sell lines. The cover promises a reader nothing.", "done": false, "id": 28}, {"page": 1, "sev": "warn", "text": "Still no credit for the ceiling fresco photograph anywhere in the book.", "done": false, "id": 29}, {"page": 6, "sev": "warn", "text": "\"It was the fourth record in five years!\" Remove the exclamation point. Fifth proof.", "done": false, "id": 30}, {"page": 6, "sev": "warn", "text": "The stray mark under Figure 1 is still there.", "done": false, "id": 31}, {"page": 6, "sev": "warn", "text": "The pale block bleeding off the right edge at the foot of the page is still empty.", "done": false, "id": 32}, {"page": 6, "sev": "warn", "text": "The header image changed from a market chart to a generic blue gradient, which now reads as the same art as the chevrons on 12. The green chart said what the article was about.", "done": false, "id": 33}, {"page": 2, "sev": "warn", "text": "\"April 13 - 15, 2027\" still has a space before the hyphen and none after.", "done": false, "id": 34}, {"page": 5, "sev": "warn", "text": "Still no tracked URL or QR code on the recruiting page.", "done": false, "id": 35}, {"page": 7, "sev": "warn", "text": "\"the biggest single piece of the market\" is still bolded mid-sentence.", "done": false, "id": 36}, {"page": 8, "sev": "warn", "text": "Deck \"The work after the policy issues\" is still a fragment.", "done": false, "id": 37}, {"page": 8, "sev": "warn", "text": "Page 8 sets two columns, page 10 sets three.", "done": false, "id": 38}, {"page": 10, "sev": "warn", "text": "Headline is still a lighter blue than every other headline in the book.", "done": false, "id": 39}, {"page": 10, "sev": "warn", "text": "The photograph is still Prague.", "done": false, "id": 40}, {"page": 11, "sev": "warn", "text": "\"about three in 10\" beside \"roughly half\" and \"about 44%\". Three number styles in one passage.", "done": false, "id": 41}, {"page": 12, "sev": "warn", "text": "\"a Catholic high school in Cincinnati\" plus a third-generation family service company with three locations and 120 employees is still narrow enough to identify locally.", "done": false, "id": 42}, {"page": 14, "sev": "crit", "text": "The table header row is still broken. Column three’s header is a value, \"$75,000 up front\", and the cell under it repeats $75,000.", "done": false, "id": 43}, {"page": 14, "sev": "warn", "text": "\"Just Over $80,000\" still has a capital O mid-phrase.", "done": false, "id": 44}, {"page": 15, "sev": "warn", "text": "\"He mostly sells Flexible Premium Life\" still spells it out after FPL is established on 14.", "done": false, "id": 45}, {"page": 19, "sev": "warn", "text": "Three type treatments on one page: sans headline, serif body, sans closing line.", "done": false, "id": 46}, {"page": 20, "sev": "warn", "text": "Ethnic shares still total 96 percent.", "done": false, "id": 47}, {"page": 20, "sev": "warn", "text": "The navy band across the top of 20 and 21 is still empty on both pages.", "done": false, "id": 48}, {"page": 21, "sev": "crit", "text": "The subhead still breaks across the columns, and the rewrite made it longer so it now takes two lines in the right column instead of one.", "done": false, "id": 49}, {"page": 21, "sev": "warn", "text": "Page 20 is three columns on tight leading, 21 is two on much looser leading. The spread still does not read as one article.", "done": false, "id": 50}, {"page": 23, "sev": "warn", "text": "\"met through a quick and non-invasive manner!\" Fifth proof.", "done": false, "id": 51}, {"page": 23, "sev": "warn", "text": "\"Replacements or 1035 Exchanges from other carriers, please contact the Home Office.\" Comma splice.", "done": false, "id": 52}, {"page": 24, "sev": "crit", "text": "The top 38 percent of the back cover is still blank white above the navy block.", "done": false, "id": 53}, {"page": 24, "sev": "warn", "text": "Still no tracked URL or QR code, and the same contact and email as page 5.", "done": false, "id": 54}, {"page": 21, "sev": "note", "text": "The white hole between the body copy and the charts is gone. The charts moved up and the page reads as one piece.", "done": true, "id": 55}, {"page": 7, "sev": "note", "text": "The Pew line is off this article.", "done": true, "id": 56}, {"page": 7, "sev": "note", "text": "The Arimathea QR caption sets cleanly. The doubled text in the file’s text layer does not appear on the page and should not be logged.", "done": true, "id": 57}]
+  corr:[{"page": 3, "sev": "crit", "text": "RUNNING ORDER. The new order was not applied to this proof. The move instructions below still stand: 6-7 to 4-5, 20-21 to 6-7, 10-11 to 8-9, 8-9 to 10-11, 18 to 16, 22 to 17, 4 to 18, 23 to 21, 5 to 22. 19 and the two case studies do not move.", "done": false, "id": 1, "r": 5}, {"page": 4, "sev": "crit", "text": "The copy was rewritten longer, not corrected. About a hundred words added and nothing fixed. \"a minimum death benefit of at least $50,000\" says minimum twice. \"a dedicated pediatrician\", \"generously support\" and \"demonstrating the real-world impact this rider can have on Catholic communities\" are opinions added to a factual product page. Revert to the fourth-proof text and fix only what is on this list.", "done": false, "id": 2, "r": 5}, {"page": 21, "sev": "crit", "text": "Same rewrite pass, same result. \"the variation in educational attainment is truly massive\" and \"any financial advisor who has been told otherwise should reconsider their assumptions carefully\" are longer and say less than what they replaced.", "done": false, "id": 3, "r": 5}, {"page": 21, "sev": "crit", "text": "FACTUAL. The rewrite changed Pew’s 47 percent to \"current practicing Catholics\". Pew counts current Catholics, practising or not. The chart on this same page says only 29 percent attend Mass weekly, so the page now contradicts itself. Cut \"practicing\".", "done": false, "id": 4, "r": 5}, {"page": 3, "sev": "crit", "text": "Contents is byte-for-byte unchanged. The Market still reads 04 and sits on 6. Service After The Sale still reads 06 and sits on 8. Two rows still carry a page number and no title, one of them a second 20. Fifth proof.", "done": false, "id": 5, "r": 3}, {"page": 3, "sev": "warn", "text": "Ten pages still unlisted: 2, 4, 5, 7, 16, 17, 19, 22, 23, 24.", "done": false, "id": 6, "r": 3}, {"page": 3, "sev": "warn", "text": "Folio still reads \"Catholic Agent & Advisor 3\" with no issue date.", "done": false, "id": 7, "r": 4}, {"page": 7, "sev": "crit", "text": "The Pew line was deleted from this page instead of swapped, so The Market now has no source line at all. Its $17.5 billion, 10 percent, 37 percent, 8 percent and $4.7 billion are unattributed. Put the LIMRA line here.", "done": false, "id": 8, "r": 5}, {"page": 20, "sev": "crit", "text": "The LIMRA line is still on this page, crediting a sales survey for an article built entirely on Pew data. Fifth proof. It belongs on 7.", "done": false, "id": 9, "r": 3}, {"page": 7, "sev": "crit", "text": "Empty grey box between the body copy and the Arimathea ad.", "done": false, "id": 10, "r": 5}, {"page": 9, "sev": "crit", "text": "Empty grey box across the foot of the page. Fifth proof.", "done": false, "id": 11, "r": 3}, {"page": 11, "sev": "crit", "text": "Empty grey box across the foot of the page.", "done": false, "id": 12, "r": 4}, {"page": 13, "sev": "crit", "text": "Empty grey box at the foot of the left columns.", "done": false, "id": 13, "r": 3}, {"page": 15, "sev": "crit", "text": "Empty grey box at the foot of the left columns.", "done": false, "id": 14, "r": 4}, {"page": 12, "sev": "warn", "text": "Unfilled frame bleeding off the right edge at the foot of the page.", "done": false, "id": 15, "r": 4}, {"page": 14, "sev": "warn", "text": "Unfilled frame bleeding off the right edge at the foot of the page.", "done": false, "id": 16, "r": 4}, {"page": 14, "sev": "crit", "text": "The table still names Naden and Bryant. Fifth proof. The body of this feature is de-named and the table is not.", "done": false, "id": 17, "r": 4}, {"page": 12, "sev": "crit", "text": "The deck still reads \"One brother qualified, the other didn’t.\" With the men unnamed, this line is the only place in the book announcing that a specific man was declined.", "done": false, "id": 18, "r": 3}, {"page": 13, "sev": "crit", "text": "\"Not every client fits the mold, he says., but for the ones who do\" still carries a period and a comma together. Fifth proof.", "done": false, "id": 19, "r": 4}, {"page": 13, "sev": "warn", "text": "Two opening quotation marks are still followed by a wide gap: at \"I was like, ‘Wow…\" and at \"Yes, we’re a smaller company\".", "done": false, "id": 20, "r": 4}, {"page": 16, "sev": "crit", "text": "Blank but for the folio. Fifth proof. Copy for Quick Start Contacts was delivered.", "done": false, "id": 21, "r": 3}, {"page": 17, "sev": "crit", "text": "Blank but for the folio. Fifth proof. Copy for Genesis Life was delivered.", "done": false, "id": 22, "r": 3}, {"page": 4, "sev": "crit", "text": "Footnote marker on \"Fraternal Legacy Rider¹\" with no footnote on the page. Its text is on 19. Fifth proof.", "done": false, "id": 23, "r": 3}, {"page": 18, "sev": "crit", "text": "The Fraternal Legacy Rider passage makes a dollar and tax claim with no footnote, while pages 4 and 19 carry disclosure for the same claim.", "done": false, "id": 24, "r": 4}, {"page": 19, "sev": "crit", "text": "\"You and your spouse can each get $1,000,000 ... for less than $52 a month.\" Footnote 3 says $52 is the combined premium for both lives. \"Each\" plus a combined figure reads as $52 per person.", "done": false, "id": 25, "r": 3}, {"page": 22, "sev": "crit", "text": "Unchanged. The deck says \"the ’60s\" and the body says 1968.", "done": false, "id": 26, "r": 4}, {"page": 22, "sev": "crit", "text": "Unchanged. No production figures, so nothing says why this advisor is being recognised, and the Quarterly Spotlight name appears nowhere.", "done": false, "id": 27, "r": 4}, {"page": 1, "sev": "crit", "text": "Still no sell lines. The cover promises a reader nothing.", "done": false, "id": 28, "r": 4}, {"page": 1, "sev": "warn", "text": "Still no credit for the ceiling fresco photograph anywhere in the book.", "done": false, "id": 29, "r": 4}, {"page": 6, "sev": "warn", "text": "\"It was the fourth record in five years!\" Remove the exclamation point. Fifth proof.", "done": false, "id": 30, "r": 3}, {"page": 6, "sev": "warn", "text": "The stray mark under Figure 1 is still there.", "done": false, "id": 31, "r": 4}, {"page": 6, "sev": "warn", "text": "The pale block bleeding off the right edge at the foot of the page is still empty.", "done": false, "id": 32, "r": 4}, {"page": 6, "sev": "warn", "text": "The header image changed from a market chart to a generic blue gradient, which now reads as the same art as the chevrons on 12. The green chart said what the article was about.", "done": false, "id": 33, "r": 5}, {"page": 2, "sev": "warn", "text": "\"April 13 - 15, 2027\" still has a space before the hyphen and none after.", "done": false, "id": 34, "r": 3}, {"page": 5, "sev": "warn", "text": "Still no tracked URL or QR code on the recruiting page.", "done": false, "id": 35, "r": 3}, {"page": 7, "sev": "warn", "text": "\"the biggest single piece of the market\" is still bolded mid-sentence.", "done": false, "id": 36, "r": 4}, {"page": 8, "sev": "warn", "text": "Deck \"The work after the policy issues\" is still a fragment.", "done": false, "id": 37, "r": 3}, {"page": 8, "sev": "warn", "text": "Page 8 sets two columns, page 10 sets three.", "done": false, "id": 38, "r": 4}, {"page": 10, "sev": "warn", "text": "Headline is still a lighter blue than every other headline in the book.", "done": false, "id": 39, "r": 4}, {"page": 10, "sev": "warn", "text": "The photograph is still Prague.", "done": false, "id": 40, "r": 4}, {"page": 11, "sev": "warn", "text": "\"about three in 10\" beside \"roughly half\" and \"about 44%\". Three number styles in one passage.", "done": false, "id": 41, "r": 4}, {"page": 12, "sev": "warn", "text": "\"a Catholic high school in Cincinnati\" plus a third-generation family service company with three locations and 120 employees is still narrow enough to identify locally.", "done": false, "id": 42, "r": 4}, {"page": 14, "sev": "crit", "text": "The table header row is still broken. Column three’s header is a value, \"$75,000 up front\", and the cell under it repeats $75,000.", "done": false, "id": 43, "r": 3}, {"page": 14, "sev": "warn", "text": "\"Just Over $80,000\" still has a capital O mid-phrase.", "done": false, "id": 44, "r": 3}, {"page": 15, "sev": "warn", "text": "\"He mostly sells Flexible Premium Life\" still spells it out after FPL is established on 14.", "done": false, "id": 45, "r": 4}, {"page": 19, "sev": "warn", "text": "Three type treatments on one page: sans headline, serif body, sans closing line.", "done": false, "id": 46, "r": 4}, {"page": 20, "sev": "warn", "text": "Ethnic shares still total 96 percent.", "done": false, "id": 47, "r": 4}, {"page": 20, "sev": "warn", "text": "The navy band across the top of 20 and 21 is still empty on both pages.", "done": false, "id": 48, "r": 4}, {"page": 21, "sev": "crit", "text": "The subhead still breaks across the columns, and the rewrite made it longer so it now takes two lines in the right column instead of one.", "done": false, "id": 49, "r": 3}, {"page": 21, "sev": "warn", "text": "Page 20 is three columns on tight leading, 21 is two on much looser leading. The spread still does not read as one article.", "done": false, "id": 50, "r": 4}, {"page": 23, "sev": "warn", "text": "\"met through a quick and non-invasive manner!\" Fifth proof.", "done": false, "id": 51, "r": 3}, {"page": 23, "sev": "warn", "text": "\"Replacements or 1035 Exchanges from other carriers, please contact the Home Office.\" Comma splice.", "done": false, "id": 52, "r": 3}, {"page": 24, "sev": "crit", "text": "The top 38 percent of the back cover is still blank white above the navy block.", "done": false, "id": 53, "r": 4}, {"page": 24, "sev": "warn", "text": "Still no tracked URL or QR code, and the same contact and email as page 5.", "done": false, "id": 54, "r": 4}, {"page": 21, "sev": "note", "text": "The white hole between the body copy and the charts is gone. The charts moved up and the page reads as one piece.", "done": true, "id": 55, "r": 4}, {"page": 7, "sev": "note", "text": "The Pew line is off this article.", "done": true, "id": 56, "r": 4}, {"page": 7, "sev": "note", "text": "The Arimathea QR caption sets cleanly. The doubled text in the file’s text layer does not appear on the page and should not be logged.", "done": true, "id": 57, "r": 5}]
 };
 
 var RX = [['up','\u{1F44D}'],['ok','\u2705'],['eyes','\u{1F440}'],['q','\u2753'],['fire','\u{1F525}'],['party','\u{1F389}'],['lol','\u{1F602}'],['bread','\u{1F35E}'],['shrimp','\u{1F990}']];
@@ -1916,9 +1952,12 @@ function renderToday(){
 
   var rback=0; REVIEWERS.forEach(function(p){ if(retBack(p[0])) rback++; });
 
+  var cstuck=0;
+  S.corr.forEach(function(c){ if(!c.done && corrAge(c)>=2) cstuck++; });
   $('stats').innerHTML=
     stat('Pages approved', done+' / '+total, '', done<total) +
     stat('Corrections open', String(copen), '', copen>0) +
+    stat('Carried 2+ rounds', String(cstuck), '', cstuck>0) +
     stat('Proof books back', rback+' / '+REVIEWERS.length, '', rback<REVIEWERS.length) +
     stat('Checklist, round '+S.round, cdone+' / '+ctot, '', cdone<ctot);
 
@@ -2108,6 +2147,18 @@ function weekFromShip(){
 }
 
 /* ==================== flat plan ==================== */
+/* Corrections for one page, in list order so the numbering a designer
+   reads here matches the numbering on the full list. */
+function corrOn(p){
+  return S.corr.slice()
+    .sort(function(a,b){ return (a.page||999)-(b.page||999) || a.id-b.id; })
+    .filter(function(c){ return (c.page|0)===(p|0); });
+}
+function corrCount(p){
+  var open=0, crit=0;
+  corrOn(p).forEach(function(c){ if(!c.done){ open++; if(c.sev==='crit') crit++; } });
+  return {open:open, crit:crit};
+}
 var selPage=null;
 function renderFP(){
   var g=$('fp'); g.innerHTML=''; var total=S.pages|0, done=0, sum=[0,0,0,0,0,0,0];
@@ -2127,14 +2178,18 @@ function renderFP(){
          nothing. It appears only once a page actually has an owner. */
       var own=(rec.o && rec.o!=='\u2014') ? '<span class="ow">'+esc(rec.o)+'</span>' : '';
       var note=(rec.note||'').trim();
-      var b=el('button','pg'+(selPage===n?' sel':''),
+      var cc=corrCount(n);
+      var b=el('button','pg'+(selPage===n?' sel':'')+(cc.open?' hasc':''),
         (note?'<span class="nt" aria-hidden="true">\u270E</span>':'')+
         own+'<span class="n">'+n+'</span>'+
         (rec.n ? '<span class="nm">'+esc(rec.n)+'</span>' : '')+
-        '<span class="st">'+esc(STATUS[rec.s|0])+'</span>');
+        '<span class="st">'+esc(STATUS[rec.s|0])+'</span>'+
+        (cc.open?'<span class="cnt'+(cc.crit?' crit':'')+'">'+cc.open+'</span>':''));
       b.setAttribute('data-s', rec.s|0); b.type='button';
       b.setAttribute('aria-label','Page '+n+', '+STATUS[rec.s|0]+
         ', owner '+(OWNER_FULL[rec.o]||'unassigned')+(rec.n?', '+rec.n:'')+
+        (cc.open?'. '+cc.open+' correction'+(cc.open===1?'':'s')+' open'+
+          (cc.crit?', '+cc.crit+' critical':''):'')+
         (note?'. Note: '+note:''));
       if(rec.n || note) b.title=(rec.n||'')+(rec.n&&note?'\n\n':'')+note;
       (function(q, tile){
@@ -2186,6 +2241,7 @@ function openDetail(p){
     clearTimeout(DEB['fpR'+p]);
     DEB['fpR'+p]=setTimeout(function(){ if(!isFocused(nn)) renderFP(); }, 700);
   };
+  renderPgCorr(p);
   var nt=$('fpdNote'); nt.value=rec.n||'';
   nt.oninput=function(){
     var rec=S.fp[p]||{s:0,o:'\u2014',n:''};
@@ -2194,6 +2250,36 @@ function openDetail(p){
     clearTimeout(DEB['fpr'+p]);
     DEB['fpr'+p]=setTimeout(function(){ if(!isFocused(nt)) renderFP(); }, 700);
   };
+}
+/* The page's own corrections, so a designer works one page at a time with
+   the proof book open, instead of filtering a 57-item list in their head. */
+function renderPgCorr(p){
+  var box=$('fpdCorr'); if(!box) return;
+  box.innerHTML='';
+  var list=corrOn(p), cc=corrCount(p);
+  box.appendChild(el('div','lbl', list.length
+    ? 'Corrections on this page \u00B7 '+cc.open+' open'+(cc.crit?', '+cc.crit+' critical':'')
+    : 'Corrections on this page'));
+  if(!list.length){
+    box.appendChild(el('div','none','Nothing on the list for page '+p+'.'));
+    return;
+  }
+  list.forEach(function(c){
+    var row=el('div','pc'+(c.done?' done':''));
+    var cb=el('input'); cb.type='checkbox'; cb.checked=!!c.done;
+    cb.setAttribute('aria-label','Tick off correction '+c.id+' on page '+p);
+    cb.addEventListener('change', function(){
+      c.done=cb.checked; save(); push('corr/'+c.id+'/done', cb.checked);
+      /* The tile badge, the full list and Today all read this number. */
+      renderPgCorr(p); renderFP(); renderCorr(); renderToday();
+    });
+    row.appendChild(cb);
+    row.appendChild(el('div','bd','<div class="meta">'+
+      '<span class="tag '+c.sev+'">'+
+      (c.sev==='crit'?'Critical':c.sev==='warn'?'Should fix':'Note')+'</span>'+
+      ageTag(c)+'</div><div class="tx">'+esc(c.text)+'</div>'));
+    box.appendChild(row);
+  });
 }
 /* ==================== rearranging the flat plan ====================
    Page numbers are fixed: page 7 is always page 7. What moves is what
@@ -2394,8 +2480,21 @@ function setFP(p,patch,quiet){
 
 /* ==================== corrections ==================== */
 var corrFilter='open';
-var FILTERS=[['all','Everything'],['crit','Critical only'],['open','Still open'],['done','Ticked off']];
+var FILTERS=[['all','Everything'],['crit','Critical only'],['open','Still open'],['stuck','Carried over'],['done','Ticked off']];
+function corrAge(c){
+  var now=parseInt(S.round,10)||1, r=parseInt(c.r,10)||now;
+  return Math.max(0, now-r);
+}
+var ORD=['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'];
+function ageTag(c){
+  var a=corrAge(c); if(!a) return '';
+  var r=parseInt(c.r,10)||0, nm=ORD[r]||('round '+r);
+  return '<span class="tag age'+(a>=2?' old':'')+'" title="Open since the '+nm+
+    ' proof, '+a+' round'+(a===1?'':'s')+' ago">'+
+    (a===1?'Carried over':a+' rounds open')+'</span>';
+}
 function corrMatch(c){
+  if(corrFilter==='stuck') return corrAge(c)>=2 && !c.done;
   if(corrFilter==='crit') return c.sev==='crit' && !c.done;
   if(corrFilter==='open') return !c.done;
   if(corrFilter==='done') return !!c.done;
@@ -2529,7 +2628,7 @@ function renderCorr(){
       row.appendChild(el('span','num',(i+1)+'.'));
       var bd=el('div','bd','<div class="meta">'+
         '<span class="tag pgno">p'+(c.page||'?')+'</span>'+
-        '<span class="tag '+c.sev+'">'+(c.sev==='crit'?'Critical':c.sev==='warn'?'Should fix':'Note')+'</span></div>'+
+        '<span class="tag '+c.sev+'">'+(c.sev==='crit'?'Critical':c.sev==='warn'?'Should fix':'Note')+'</span>'+ageTag(c)+'</div>'+
         '<div class="tx">'+esc(c.text)+'</div>');
       var foot=el('div','corrfoot');
       foot.appendChild(rxRow('corrrx', String(c.id), CHAT.corrRx, true));
@@ -2558,8 +2657,10 @@ function corrText(openOnly){
     new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+
     '\n\nTick each item and send this back, or add a note saying why not.\n\n';
   list.forEach(function(c,i){
+    var a=corrAge(c);
     out += '['+(c.done?'x':' ')+'] '+(i+1)+'. p'+(c.page||'?')+
-      (c.sev==='crit'?'  CRITICAL':c.sev==='warn'?'  Should fix':'  Note')+'\n      '+c.text+'\n\n';
+      (c.sev==='crit'?'  CRITICAL':c.sev==='warn'?'  Should fix':'  Note')+
+      (a?'  ('+(a===1?'carried over':a+' rounds open')+')':'')+'\n      '+c.text+'\n\n';
   });
   out += 'Anything that survives two rounds gets a phone call, not a third email.\n';
   return out;
@@ -2567,8 +2668,8 @@ function corrText(openOnly){
 function addCorr(){
   var t=$('cText').value.trim();
   if(!t){ $('cText').focus(); return; }
-  var nc={id:S.seq++, page:parseInt($('cPage').value,10)||0, sev:$('cSev').value, text:t, done:false};
-  S.corr.push(nc); push('corr/'+nc.id, {page:nc.page,sev:nc.sev,text:nc.text,done:false});
+  var nc={id:S.seq++, page:parseInt($('cPage').value,10)||0, sev:$('cSev').value, text:t, done:false, r:parseInt(S.round,10)||1};
+  S.corr.push(nc); push('corr/'+nc.id, {page:nc.page,sev:nc.sev,text:nc.text,done:false,r:nc.r});
   $('cText').value=''; $('cText').focus();
   save(); renderCorr(); renderToday();
 }
@@ -3158,7 +3259,8 @@ function corrToObj(){
 }
 function objToCorr(o){
   var out=[]; for(var k in o){ if(o.hasOwnProperty(k)){ var v=o[k]||{};
-    out.push({id:parseInt(k,10)||0, page:v.page||0, sev:v.sev||'note', text:v.text||'', done:!!v.done}); } }
+    out.push({id:parseInt(k,10)||0, page:v.page||0, sev:v.sev||'note', text:v.text||'',
+      done:!!v.done, r:parseInt(v.r,10)||parseInt(S.round,10)||1}); } }
   out.sort(function(a,b){ return (a.page||999)-(b.page||999) || a.id-b.id; });
   return out;
 }
