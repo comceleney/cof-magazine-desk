@@ -244,14 +244,22 @@ the list sees "Not on the desk list" and **Use another account**. Sign-in
 uses a popup, falling back to a redirect where popups are blocked, and
 persists per browser.
 
+Once signed in, an account button in the top bar shows the person's
+initial, and their email on wide screens. It opens a menu with the full
+address, whether the desk accepted it, **Switch account** and **Sign out**.
+It uses an initial rather than the Google profile photo, because the photo
+would be the page's only request to a host other than Firebase. On phones the
+top-bar wordmark is hidden to make room, since the ribbon already names the
+desk.
+
 Rules (Realtime Database, Rules tab):
 
 ```json
 {
   "rules": {
     "desk": {
-      ".read":  "auth != null && auth.token.email_verified == true && (auth.token.email.toLowerCase() == 'PERSON1@EXAMPLE.COM' || auth.token.email.toLowerCase() == 'PERSON2@EXAMPLE.COM' || auth.token.email.toLowerCase() == 'PERSON3@EXAMPLE.COM')",
-      ".write": "auth != null && auth.token.email_verified == true && (auth.token.email.toLowerCase() == 'PERSON1@EXAMPLE.COM' || auth.token.email.toLowerCase() == 'PERSON2@EXAMPLE.COM' || auth.token.email.toLowerCase() == 'PERSON3@EXAMPLE.COM')"
+      ".read":  "auth != null && auth.token.email_verified == true && (auth.token.email.toLowerCase() == 'person1@example.com' || auth.token.email.toLowerCase() == 'person2@example.com' || auth.token.email.toLowerCase() == 'person3@example.com')",
+      ".write": "auth != null && auth.token.email_verified == true && (auth.token.email.toLowerCase() == 'person1@example.com' || auth.token.email.toLowerCase() == 'person2@example.com' || auth.token.email.toLowerCase() == 'person3@example.com')"
     }
   }
 }
