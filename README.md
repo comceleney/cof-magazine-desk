@@ -220,10 +220,11 @@ Setup, about ten minutes:
    **locked mode**.
 3. Rules tab, replace with:
 
-   use the locked rules under "Who can open the shared data" below.
+   ```json
+   { "rules": { "desk": { ".read": "auth != null", ".write": "auth != null" } } }
+   ```
 
-4. Build, Authentication, Get started, Sign-in method, enable **Google** and
-   **Anonymous**, and add the site's domain under Authorized domains.
+4. Build, Authentication, Get started, Sign-in method, enable **Anonymous**.
 5. Project settings, General, Your apps, Web (`</>`), register the app, copy
    the `firebaseConfig` object.
 6. Paste it into `FB` and push.
@@ -231,36 +232,11 @@ Setup, about ten minutes:
 The SDK loads from `gstatic.com` only when `FB` is set, so with sync off there
 are still no network requests at all.
 
-**Who can open the shared data.** The database rules allow exactly three
-Google accounts, listed by email, and nobody else. The page itself is still
-public, but anyone else who opens it gets "Sign in to share" and a desk that
-loads and saves nothing shared. The list lives in the rules, not in this code,
-so adding or removing a person is a console change with no deploy.
-
-The code reuses a saved sign-in, and otherwise starts an anonymous session.
-Under the locked rules that session is refused, and the refusal is what
-shows the **Sign in with Google** button. A Google account that is not on
-the list sees "Not on the desk list" and **Use another account**. Sign-in
-uses a popup, falling back to a redirect where popups are blocked, and
-persists per browser.
-
-Rules (Realtime Database, Rules tab):
-
-```json
-{
-  "rules": {
-    "desk": {
-      ".read":  "auth != null && auth.token.email_verified == true && (auth.token.email.toLowerCase() == 'PERSON1@EXAMPLE.COM' || auth.token.email.toLowerCase() == 'PERSON2@EXAMPLE.COM' || auth.token.email.toLowerCase() == 'PERSON3@EXAMPLE.COM')",
-      ".write": "auth != null && auth.token.email_verified == true && (auth.token.email.toLowerCase() == 'PERSON1@EXAMPLE.COM' || auth.token.email.toLowerCase() == 'PERSON2@EXAMPLE.COM' || auth.token.email.toLowerCase() == 'PERSON3@EXAMPLE.COM')"
-    }
-  }
-}
-```
-
-Write the addresses in lowercase. Both desks live under `desk`, so one rule
-covers both. Authentication must have **Google** enabled as a sign-in
-provider, and `comceleney.github.io` must be under Authentication, Settings,
-Authorized domains, or the popup refuses to open.
+**What this is not.** Anyone who can open the page gets an anonymous sign-in,
+so anyone with the URL can read and write the shared data. The rules stop
+drive-by scanners, not a person with the link. That is the same exposure the
+page itself already has, and the data is production status rather than anything
+confidential, but it is a real decision and not a technical oversight.
 
 If the Firebase CDN is blocked on the network, the page falls back to local
 mode and the chip says so. Nothing breaks.

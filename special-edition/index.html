@@ -788,7 +788,6 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
     <div class="qres hide" id="qres" role="listbox" aria-label="Search results"></div>
   </div>
   <span class="sp"></span>
-  <button class="btn small pri hide" id="signInBtn" type="button">Sign in with Google</button>
   <span class="chip hide" id="syncChip" title="Shared state" role="status" aria-live="polite"><span class="dot"></span><span id="syncChipT">&nbsp;</span></span>
   <button class="chip save" id="saveChip" type="button" title="Everything saves as you work. Press to commit anything still typing." aria-live="polite" aria-label="All changes saved"><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.2 5.2L20 7"/></svg><span id="saveChipT">Saved</span></button>
   <button class="btn small hide" id="installBtn" type="button">Install</button>
@@ -3455,38 +3454,7 @@ function loadScript(src){
     document.head.appendChild(s);
   });
 }
-/* The rules refused this account. Anonymous: ask for a sign-in. A Google
-   account that is not on the list: say so and offer another account. */
-function syncRefused(){
-  SY.on=false; SY.ready=false;
-  var u=firebase.auth().currentUser, b=$('signInBtn');
-  if(u && !u.isAnonymous){
-    syncStatus('Not on the desk list', false);
-    var ch=$('syncChip'); if(ch) ch.title=(u.email||'This account')+' cannot open the shared desk. Ask Connor to add it.';
-    b.textContent='Use another account';
-  } else {
-    syncStatus('Sign in to share', false);
-    b.textContent='Sign in with Google';
-  }
-  b.classList.remove('hide');
-}
-function googleSignIn(){
-  var p=new firebase.auth.GoogleAuthProvider();
-  p.setCustomParameters({prompt:'select_account'});
-  var a=firebase.auth();
-  var go=function(){ return a.signInWithPopup(p); };
-  (a.currentUser && !a.currentUser.isAnonymous ? a.signOut().then(go) : go())
-    .then(function(){ location.reload(); })
-    .catch(function(e){
-      var c=e&&e.code||'';
-      if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'){ return a.signInWithRedirect(p); }
-      if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request') return;
-      toast('Sign-in did not work: '+(c||'unknown error'));
-    });
-}
 function startSync(){
-  var sib=$('signInBtn');
-  if(sib) sib.addEventListener('click', function(){ if(window.firebase) googleSignIn(); });
   if(!FB){ syncStatus('This browser only', false); return; }
   syncStatus('Connecting', false);
   var base='https://www.gstatic.com/firebasejs/10.12.2/';
@@ -3495,27 +3463,17 @@ function startSync(){
     .then(function(){ return loadScript(base+'firebase-database-compat.js'); })
     .then(function(){
       firebase.initializeApp(FB);
-      /* Shared data is locked to named Google accounts by the database
-         rules, not by this code. A browser that signed in before keeps its
-         session. One that has not falls back to an anonymous session, which
-         the locked rules refuse, and the refusal is what shows the button. */
-      return new Promise(function(res){
-        var un=firebase.auth().onAuthStateChanged(function(u){ un(); res(u); });
-      });
+      return firebase.auth().signInAnonymously();
     })
-    .then(function(u){ return u || firebase.auth().signInAnonymously(); })
     .then(function(){
       SY.db=firebase.database(); SY.on=true;
-      var me=firebase.auth().currentUser;
-      if(me && !me.isAnonymous && me.email){ var ch=$('syncChip'); if(ch) ch.title='Signed in as '+me.email; }
+      SY.db.ref('.info/connected').on('value', function(s){
+        syncStatus(s.val() ? 'Live, shared' : 'Offline, will catch up', !!s.val());
+      });
       /* One subscription per node, so a chat message does not re-render the
          flat plan and a flat-plan change does not re-render the chat. */
       SY.db.ref(ROOT+'/settings').once('value').then(function(snap){
         SY.ready=true;
-        SY.db.ref('.info/connected').on('value', function(s){
-          syncStatus(s.val() ? 'Live, shared' : 'Offline, will catch up', !!s.val());
-        });
-        $('signInBtn').classList.add('hide');
         if(!snap.val()) pushShared();          /* empty database: seed it */
         sub('settings', function(v){ if(!v) return;
           if(v.title===OLD_TITLE){ v.title=NEW_TITLE_SE; push('settings/title', NEW_TITLE_SE); }
@@ -3545,7 +3503,7 @@ function startSync(){
           if(weekEdit && typingNow()) return;
           S.carried=v||[]; save(); renderCarried(); });
         startChat();
-      }, syncRefused);
+      });
     })
     .catch(function(err){
       SY.on=false;
