@@ -153,6 +153,34 @@ code, its own data:
 
 Each desk links to the other from the foot of the sidebar.
 
+## Telling the two desks apart
+
+Two desks run the same code, so each one says which issue it is in five
+places, and none of them depends on noticing a color:
+
+- **A ribbon** across the top of every view, in caps: *Editing Catholic Agent
+  & Advisor, Vol. III* on navy, or *Editing Catholic Forester, 2026 Special
+  Edition* on plum. It is sticky and it prints, so a correction list on paper
+  says which book it belongs to.
+- **Destination labels** at the point of entry: "Adding to" on the
+  corrections form, "Editing" in the flat plan page panel, "Posting to" above
+  the chat box.
+- **Tab titles** built from the issue name: *CA&A Vol. III Desk* and *CF 2026
+  Special Edition Desk*.
+- **Confirmations name the issue.** Every press-twice button says what it is
+  about to clear ("Press again to clear CA&A Vol. III"). Reload and Paste data
+  in now ask twice too; they used to replace the shared data on one press.
+- **Chrome color.** The special edition swaps the accent, the Today band and
+  the chat header to plum, #5B2A6E in light mode and #D3AEE3 in dark. Plum is
+  a deliberate departure from the COF palette, because two COF blues are too
+  close to tell apart with one desk on screen. Status colors are identical on
+  both desks and must stay that way.
+
+All of it reads the issue title from Issue settings, so a new issue renames
+the ribbon, the labels and the tab by itself. The tokens are `--desk`,
+`--desk-ink`, `--desk-soft` and `--desk-txt`, in the last `<style>` block of
+each file. Every text pair clears 4.5:1 in both themes.
+
 ## Live sync
 
 Off by default. `FB` at the top of the `<script>` is `null`, and the page is

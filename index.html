@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon-v3.png">
 <link rel="shortcut icon" href="favicon-32-v3.png">
 <link rel="manifest" href="site.webmanifest">
-<title>Magazine Production Desk</title>
+<title>CA&amp;A Vol. III Desk</title>
 <meta name="description" content="Internal production tool for Catholic Forester and Catholic Agent &amp; Advisor: flat plan, correction lists, proof checklist, schedule and house style.">
 <style>
 /* Roboto, variable weight 100-900, Latin subset. SIL Open Font License 1.1.
@@ -745,8 +745,40 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
   a[href]:after{content:""}
 }
 </style>
+<style>
+/* ---------- which desk is this ----------
+   Two desks share this code. Every view carries a ribbon naming the issue,
+   every form says where its entry is going, and the tab title names the issue.
+   CA&amp;A keeps the COF palette. The ribbon is navy.
+   Status colors are never touched: Copy in, Approved and critical must mean
+   the same thing on both desks. */
+:root{--rib:30px; --desk:#1d2f5d; --desk-ink:#ffffff; --desk-soft:#e7ebf3; --desk-txt:#1d2f5d; }
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){ --desk:#2b4277; --desk-ink:#ffffff; --desk-soft:#1b2437; --desk-txt:#9db4e0;  }}
+:root[data-theme="dark"]{ --desk:#2b4277; --desk-ink:#ffffff; --desk-soft:#1b2437; --desk-txt:#9db4e0;  }
+.ribbon{position:sticky;top:0;z-index:41;height:var(--rib);background:var(--desk);color:var(--desk-ink);
+  display:flex;align-items:center;justify-content:center;gap:9px;padding:0 14px;
+  font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+.ribbon .rb-k{font-weight:500}
+.ribbon #ribbonT{overflow:hidden;text-overflow:ellipsis}
+.top{top:var(--rib)}
+.side{top:calc(var(--topbar) + var(--rib));min-height:calc(100vh - var(--topbar) - var(--rib))}
+@media(max-width:940px){.side{top:calc(var(--topbar) + var(--rib));min-height:0}}
+.nv:hover{background:var(--desk-soft);color:var(--desk-txt)}
+.nv.on:hover{background:var(--acc);color:var(--acc-ink)}
+.dest{display:inline-flex;align-items:center;font-size:12.5px;font-weight:600;letter-spacing:.01em;
+  color:var(--desk-txt);background:var(--desk-soft);border-radius:999px;padding:3px 11px;margin:0 0 12px}
+.dest:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px;flex:none}
+.dest-chat{margin:0 0 8px}
+@media print{
+  .ribbon{position:static;background:#fff!important;color:#000!important;border-bottom:2px solid #000;
+    justify-content:flex-start;padding:0 0 4px;height:auto}
+  .dest{display:none}
+}
+@media (forced-colors:active){.ribbon{border-bottom:2px solid CanvasText}.dest{border:1px solid CanvasText}}
+</style>
 </head>
 <body>
+<div class="ribbon" id="ribbon" role="note"><span class="rb-k">Editing</span><span id="ribbonT">Catholic Agent &amp; Advisor, Vol. III</span></div>
 <header class="top">
   <span class="brand">Production Desk</span>
   <span class="iss" id="topIss">Catholic Agent &amp; Advisor, Vol. III</span>
@@ -903,6 +935,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
     <div class="legend" id="fpLegend"></div>
     <div class="pgdetail hide" id="fpDetail">
       <div class="ttl" id="fpdTitle">Page</div>
+      <div class="dest" data-dest="Editing"></div>
       <div class="sublab">Status</div>
       <div class="seg" id="fpdStatus"></div>
       <div class="sublab">Owner</div>
@@ -924,6 +957,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
     </div>
 
     <div class="card pad noprint" style="margin-bottom:18px">
+      <div class="dest" data-dest="Adding to"></div>
       <div class="frow">
         <div class="fld" style="width:96px"><label class="fl" for="cPage">Page</label><input class="inp" id="cPage" type="number" min="1" max="96" placeholder="6"></div>
         <div class="fld" style="width:168px"><label class="fl" for="cSev">Severity</label>
@@ -1558,6 +1592,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
         <button type="button" class="xbtn" id="replyCancel" aria-label="Cancel reply">&times;</button>
       </div>
       <div class="chatbar">
+        <div class="dest dest-chat" data-dest="Posting to"></div>
         <input class="inp" id="chatName" placeholder="Your name" autocomplete="name">
         <div class="chatsend">
           <button class="btn gifbtn" id="gifBtn" type="button" aria-expanded="false" aria-controls="gifPanel" title="Add a GIF">GIF</button>
@@ -1922,7 +1957,21 @@ function go(name){
 window.addEventListener('hashchange', function(){ go(location.hash.slice(1)||'today'); });
 
 /* ==================== today ==================== */
+/* Short issue name for the tab, the form labels and the confirmations. */
+function deskName(){
+  var t=String(S.title||'').replace(/^Catholic Agent\s*&\s*Advisor,?\s*/i,'CA&A ')
+    .replace(/^Catholic Forester,?\s*/i,'CF ').trim();
+  return t || 'this desk';
+}
+function renderDesk(){
+  var n=deskName();
+  document.title=n+' Desk';
+  if($('ribbonT')) $('ribbonT').textContent=S.title||n;
+  [].forEach.call(document.querySelectorAll('[data-dest]'), function(e){
+    e.textContent=e.getAttribute('data-dest')+' '+n; });
+}
 function renderToday(){
+  renderDesk();
   var ship=parseD(S.ship), t=today();
   $('topIss').textContent=S.title;
   $('bIss').textContent=S.title;
@@ -3053,6 +3102,13 @@ $('btnExport').addEventListener('click', function(){ copyText(JSON.stringify(S),
 $('btnImportOpen').addEventListener('click', function(){ $('importBox').classList.remove('hide'); $('importTxt').focus(); });
 $('btnImportCancel').addEventListener('click', function(){ $('importBox').classList.add('hide'); $('importTxt').value=''; });
 $('btnImportGo').addEventListener('click', function(){
+  var gb=this;
+  if(!gb.getAttribute('data-arm')){
+    gb.setAttribute('data-arm','1'); gb.textContent='Press again to replace '+deskName();
+    setTimeout(function(){ if(gb.getAttribute('data-arm')){ gb.removeAttribute('data-arm'); gb.textContent='Load'; } }, 5000);
+    return;
+  }
+  gb.removeAttribute('data-arm'); gb.textContent='Load';
   try{
     var o=JSON.parse($('importTxt').value);
     if(!o || typeof o!=='object') throw 0;
@@ -3063,6 +3119,13 @@ $('btnImportGo').addEventListener('click', function(){
   }catch(e){ toast('That does not look like desk data'); }
 });
 $('btnSeed').addEventListener('click', function(){
+  var b=this, lbl='Reload Volume III data';
+  if(!b.getAttribute('data-arm')){
+    b.setAttribute('data-arm','1'); b.textContent='Press again to reload '+deskName(); b.classList.add('pri');
+    setTimeout(function(){ if(b.getAttribute('data-arm')){ b.removeAttribute('data-arm'); b.textContent=lbl; b.classList.remove('pri'); } }, 5000);
+    return;
+  }
+  b.removeAttribute('data-arm'); b.textContent=lbl; b.classList.remove('pri');
   applySeed(); save(); pushShared(); renderFP(); renderCorr(); renderToday();
   toast('Loaded the ' + SEED_LABEL);
 });
@@ -3074,7 +3137,7 @@ $('btnNewIssue').addEventListener('click', function(){
     this.removeAttribute('data-arm'); this.textContent='Reset for a new issue'; this.classList.remove('pri');
     toast('Flat plan, checklist and corrections cleared');
   } else {
-    this.setAttribute('data-arm','1'); this.textContent='Press again to clear everything'; this.classList.add('pri');
+    this.setAttribute('data-arm','1'); this.textContent='Press again to clear '+deskName(); this.classList.add('pri');
     var b=this; setTimeout(function(){ if(b.getAttribute('data-arm')){ b.removeAttribute('data-arm'); b.textContent='Reset for a new issue'; b.classList.remove('pri'); } }, 5000);
   }
 });
@@ -3095,7 +3158,7 @@ $('weekRebuild').addEventListener('click', function(){
     this.removeAttribute('data-arm'); this.textContent='Rebuild from ship date';
     toast('Five blank weekdays ending on the ship date');
   } else {
-    this.setAttribute('data-arm','1'); this.textContent='This clears the tasks. Press again.';
+    this.setAttribute('data-arm','1'); this.textContent='This clears the '+deskName()+' week. Press again.';
     var b=this; setTimeout(function(){ b.removeAttribute('data-arm'); b.textContent='Rebuild from ship date'; },5000);
   }
 });
@@ -3127,7 +3190,7 @@ $('cClearDone').addEventListener('click', function(){
 $('cClearAll').addEventListener('click', function(){
   if(this.getAttribute('data-arm')){ S.corr=[]; save(); push('corr', null); renderCorr(); renderToday();
     this.removeAttribute('data-arm'); this.textContent='Clear all'; toast('List cleared'); }
-  else { this.setAttribute('data-arm','1'); this.textContent='Press again to clear all';
+  else { this.setAttribute('data-arm','1'); this.textContent='Press again to clear all of '+deskName();
     var b=this; setTimeout(function(){ b.removeAttribute('data-arm'); b.textContent='Clear all'; },4000); }
 });
 
@@ -3165,7 +3228,7 @@ $('retReset').addEventListener('click', function(){
     this.removeAttribute('data-arm'); this.textContent='Reset returns for a new round';
     toast('Returns cleared for round '+retRound());
   } else {
-    this.setAttribute('data-arm','1'); this.textContent='Press again to reset round '+retRound();
+    this.setAttribute('data-arm','1'); this.textContent='Press again to reset '+deskName()+' round '+retRound();
     var b=this; setTimeout(function(){ b.removeAttribute('data-arm');
       b.textContent='Reset returns for a new round'; },4000);
   }
@@ -3206,7 +3269,7 @@ $('schedReset').addEventListener('click', function(){
     this.removeAttribute('data-arm'); this.textContent='Rebuild from the files date';
     toast('Schedule rebuilt back from '+fmt(parseD(S.ship)));
   } else {
-    this.setAttribute('data-arm','1'); this.textContent='Press again to discard your edits';
+    this.setAttribute('data-arm','1'); this.textContent='Press again to discard '+deskName()+' edits';
     var b=this; setTimeout(function(){ b.removeAttribute('data-arm');
       b.textContent='Rebuild from the files date'; },4000);
   }
