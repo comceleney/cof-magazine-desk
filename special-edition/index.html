@@ -110,8 +110,13 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
    and two pale fills only 6 dE apart would read as the same chip. Red is
    reserved for the connection state, so the countdown escalates with motion
    rather than a third hue. */
-.chip.ship{background:var(--gold);color:var(--on-solid);font-weight:700;letter-spacing:.01em}
-.chip.ship .dot{opacity:.8}
+.chip.ship{background:linear-gradient(100deg,#22d3ee 0%,#818cf8 55%,#c084fc 100%);color:#0b1530;
+  font-weight:800;letter-spacing:.01em;box-shadow:0 2px 10px rgba(129,140,248,.45),inset 0 1px 0 rgba(255,255,255,.45)}
+.chip.ship .dot{opacity:1;background:#0b1530}
+/* Bright on purpose: cyan to violet sits outside every page-status hue (pink,
+   coral, orange, yellow, lime, emerald) and away from the red Live chip and
+   the plum chrome. Dark ink on it clears 6.6:1 at the violet end. */
+@media (forced-colors:active){.chip.ship{background:Canvas;color:CanvasText;border:1px solid CanvasText;box-shadow:none}}
 /* How long an item has been open. No badge in the round it was found:
    that is the default and 50 marks saying "new" would say nothing. */
 .tag.age{background:var(--gold-soft);color:var(--gold)}
