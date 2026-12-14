@@ -222,8 +222,9 @@ Setup, about ten minutes:
 
    use the locked rules under "Who can open the shared data" below.
 
-4. Build, Authentication, Get started, Sign-in method, enable **Google** and
-   **Anonymous**, and add the site's domain under Authorized domains.
+4. Build, Authentication, Get started, Sign-in method, enable **Google**,
+   **Email/Password** with **Email link (passwordless sign-in)** switched on,
+   and **Anonymous**, and add the site's domain under Authorized domains.
 5. Project settings, General, Your apps, Web (`</>`), register the app, copy
    the `firebaseConfig` object.
 6. Paste it into `FB` and push.
@@ -239,10 +240,23 @@ so adding or removing a person is a console change with no deploy.
 
 The code reuses a saved sign-in, and otherwise starts an anonymous session.
 Under the locked rules that session is refused, and the refusal is what
-shows the **Sign in with Google** button. A Google account that is not on
-the list sees "Not on the desk list" and **Use another account**. Sign-in
-uses a popup, falling back to a redirect where popups are blocked, and
-persists per browser.
+shows a single **Sign in** button. It opens a panel with two ways in:
+
+- **Continue with Google.** A popup, falling back to a redirect where popups
+  are blocked.
+- **Email me a sign-in link.** Any address, no Google account needed. Firebase
+  emails a one-time link; opening it in the same browser finishes the
+  sign-in. Opened in a different browser, the panel asks for the address
+  again. The link is held in the tab's session storage until sign-in
+  completes, because the service worker reloads the page once when a new
+  deploy takes over, and that reload would otherwise lose it. Corporate mail
+  scanners that open links before the person does can use up a link; the
+  fix is to send another.
+
+A signed-in account that is not on the list sees "Not on the desk list",
+and its account menu offers both ways in again. Sign-ins persist per
+browser, and the rules check the address the same way whichever way it
+came in.
 
 Once signed in, an account button in the top bar shows the person's
 initial, and their email on wide screens. It opens a menu with the full
@@ -266,8 +280,8 @@ Rules (Realtime Database, Rules tab):
 ```
 
 Write the addresses in lowercase. Both desks live under `desk`, so one rule
-covers both. Authentication must have **Google** enabled as a sign-in
-provider, and `comceleney.github.io` must be under Authentication, Settings,
+covers both. Authentication must have **Google** and **Email link** enabled
+as sign-in providers, and **Anonymous** left on, and `comceleney.github.io` must be under Authentication, Settings,
 Authorized domains, or the popup refuses to open.
 
 If the Firebase CDN is blocked on the network, the page falls back to local

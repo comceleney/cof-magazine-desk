@@ -798,6 +798,22 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
 .acctst.bad{color:var(--brick)}
 .acctmenu .btn{width:100%;justify-content:center}
 @media print{.acct{display:none}}
+#mailForm{min-width:290px}
+#mailForm .inp{width:100%}
+.mailnote{font-size:12.5px;color:var(--muted);line-height:1.45;margin:0}
+.mailnote.ok{color:var(--desk-txt);font-weight:600}
+.mailnote.bad{color:var(--brick);font-weight:600}
+/* Plain inline text, not the .btn flex row: its gap would split the label's
+   spans apart. :not(.hide) so the hidden state still wins. */
+.signopt{display:flex;flex-direction:column;gap:8px}
+.signopt.hide{display:none}
+.signor{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:2px 0}
+.signor:before,.signor:after{content:"";flex:1;border-top:1px solid var(--hair)}
+#mailBtn{white-space:nowrap}
+.acctmenu .btn{white-space:normal;text-align:center}
+/* The panel hangs from the button's right edge; on a phone that edge can sit
+   near the middle of the bar, so pin it to the viewport instead. */
+@media(max-width:560px){#mailForm{position:fixed;left:12px;right:12px;top:calc(var(--rib) + var(--topbar) - 4px);min-width:0}}
 /* Phones: the ribbon already names the desk, so the wordmark gives its room
    to the account button rather than push the ship chip off the edge. */
 @media(max-width:560px){.top .brand{display:none}.acctbtn{border:0;padding:0;background:none}}
@@ -814,14 +830,28 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
     <div class="qres hide" id="qres" role="listbox" aria-label="Search results"></div>
   </div>
   <span class="sp"></span>
-  <button class="btn small pri hide" id="signInBtn" type="button">Sign in with Google</button>
+  <div class="acct hide" id="mailWrap">
+    <button class="btn small pri" id="mailBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mailForm">Sign in</button>
+    <form class="acctmenu hide" id="mailForm" novalidate>
+      <div class="signopt" id="googleOpt">
+        <span class="acctlbl">Sign in to share this desk</span>
+        <button class="btn small" id="signInBtn" type="button">Continue with Google</button>
+        <div class="signor"><span>or get a link by email</span></div>
+      </div>
+      <label class="acctlbl" for="mailIn" id="mailLbl">Your email address</label>
+      <input class="inp" id="mailIn" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" required>
+      <button class="btn small pri" id="mailGo" type="submit">Email me a sign-in link</button>
+      <p class="mailnote" id="mailNote">Open the link in this browser and you're signed in. No Google account needed.</p>
+    </form>
+  </div>
   <div class="acct hide" id="acct">
     <button class="acctbtn" id="acctBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">
       <span class="acctav" id="acctAv" aria-hidden="true">?</span><span class="acctem" id="acctEm"></span>
     </button>
     <div class="acctmenu hide" id="acctMenu" role="menu" aria-label="Account">
       <div class="acctwho"><span class="acctlbl">Signed in as</span><b id="acctFull"></b><span class="acctst" id="acctSt"></span></div>
-      <button class="btn small" id="acctSwitch" type="button" role="menuitem">Switch account</button>
+      <button class="btn small" id="acctSwitch" type="button" role="menuitem">Switch Google account</button>
+      <button class="btn small" id="acctMail" type="button" role="menuitem">Use an email link</button>
       <button class="btn small dim" id="acctOut" type="button" role="menuitem">Sign out</button>
     </div>
   </div>
@@ -3499,13 +3529,14 @@ function syncRefused(){
   if(u && !u.isAnonymous){
     syncStatus('Not on the desk list', false);
     var ch=$('syncChip'); if(ch) ch.title=(u.email||'This account')+' cannot open the shared desk. Ask Connor to add it.';
-    b.textContent='Use another account';
     renderAcct(false);
+    $('mailWrap').classList.remove('hide');
+    $('mailBtn').classList.add('hide');    /* the account menu offers both ways in */
   } else {
     syncStatus('Sign in to share', false);
-    b.textContent='Sign in with Google';
+    $('mailWrap').classList.remove('hide');
+    $('mailBtn').classList.remove('hide');
   }
-  b.classList.remove('hide');
 }
 function googleSignIn(){
   var p=new firebase.auth.GoogleAuthProvider();
@@ -3558,9 +3589,82 @@ function acctMenu(open){
     firebase.auth().signOut().then(function(){ location.reload(); });
   });
 })();
+/* ---- sign-in by email link ----
+   Firebase sends a one-time link; opening it in the same browser finishes
+   the sign-in. The address is remembered locally between sending and
+   opening, so a link opened on another device asks for it again. The
+   database rules check the address the same way as a Google sign-in. */
+var MAIL_KEY='cof-desk-mail', LINK_KEY='cof-desk-link', PENDING_LINK=null;
+/* The link is held in this tab's session until sign-in finishes, so a reload
+   in between (the service worker reloads once when a new deploy takes over)
+   resumes it instead of losing it. */
+function setPending(href){
+  PENDING_LINK=href;
+  try{ if(href) sessionStorage.setItem(LINK_KEY, href); else sessionStorage.removeItem(LINK_KEY); }catch(e){}
+}
+function mailForm(open, confirmMode){
+  var f=$('mailForm'), b=$('mailBtn'); if(!f) return;
+  if(open===undefined) open=f.classList.contains('hide');
+  $('mailWrap').classList.remove('hide');
+  f.classList.toggle('hide', !open);
+  b.setAttribute('aria-expanded', open?'true':'false');
+  $('googleOpt').classList.toggle('hide', !!(confirmMode || PENDING_LINK));
+  if(confirmMode){
+    $('mailLbl').textContent='Confirm your email to finish signing in';
+    $('mailGo').textContent='Finish signing in';
+    mailNote('This link was opened in a different browser from the one that asked for it.','');
+  }
+  if(open) setTimeout(function(){ ($('googleOpt').classList.contains('hide') ? $('mailIn') : $('signInBtn')).focus(); }, 30);
+}
+function mailNote(t, cls){ var n=$('mailNote'); n.textContent=t; n.className='mailnote'+(cls?' '+cls:''); }
+function cleanLink(){
+  try{ history.replaceState(null, '', location.pathname + location.hash); }catch(e){}
+}
+function finishMailLink(email){
+  var a=firebase.auth();
+  return a.signInWithEmailLink(email, PENDING_LINK).then(function(){
+    try{ localStorage.removeItem(MAIL_KEY); }catch(e){}
+    setPending(null); location.reload();
+  }).catch(function(e){
+    var c=e&&e.code||'';
+    mailForm(true);
+    mailNote(c==='auth/invalid-action-code' || c==='auth/expired-action-code'
+      ? 'That link has already been used or has expired. Send yourself a new one.'
+      : c==='auth/invalid-email' ? 'That address does not match the one the link was sent to.'
+      : 'Sign-in did not work: '+(c||'unknown error'), 'bad');
+    $('mailLbl').textContent='Your email address'; $('mailGo').textContent='Email me a sign-in link';
+    setPending(null); $('googleOpt').classList.remove('hide');
+  });
+}
+(function(){
+  var b=$('mailBtn'); if(!b) return;
+  b.addEventListener('click', function(e){ e.stopPropagation(); mailForm(); });
+  $('mailForm').addEventListener('click', function(e){ e.stopPropagation(); });
+  document.addEventListener('click', function(){ if(!PENDING_LINK) mailForm(false); });
+  document.addEventListener('keydown', function(e){
+    if(e.key==='Escape' && !$('mailForm').classList.contains('hide')){
+      if(PENDING_LINK){ setPending(null); $('mailLbl').textContent='Your email address'; $('mailGo').textContent='Email me a sign-in link'; mailNote('',''); }
+      mailForm(false); b.focus(); } });
+  $('acctMail').addEventListener('click', function(){ acctMenu(false); mailForm(true); $('googleOpt').classList.add('hide'); setTimeout(function(){ $('mailIn').focus(); }, 40); });
+  $('mailForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    if(!window.firebase || !firebase.auth){ mailNote('Sign-in needs the shared connection, which is not available here.','bad'); return; }
+    var em=String($('mailIn').value||'').trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ mailNote('That does not look like an email address.','bad'); return; }
+    if(PENDING_LINK){ finishMailLink(em); return; }
+    var go=$('mailGo'); go.disabled=true;
+    firebase.auth().sendSignInLinkToEmail(em, {url: location.origin + location.pathname, handleCodeInApp: true})
+      .then(function(){
+        try{ localStorage.setItem(MAIL_KEY, em); }catch(e){}
+        mailNote('Link sent to '+em+'. Open it in this browser. If it does not arrive in a few minutes, check spam.','ok');
+      })
+      .catch(function(e){ mailNote('Could not send the link: '+(e&&e.code||'unknown error'),'bad'); })
+      .then(function(){ go.disabled=false; });
+  });
+})();
 function startSync(){
   var sib=$('signInBtn');
-  if(sib) sib.addEventListener('click', function(){ if(window.firebase) googleSignIn(); });
+  if(sib) sib.addEventListener('click', function(){ mailForm(false); if(window.firebase) googleSignIn(); });
   if(!FB){ syncStatus('This browser only', false); return; }
   syncStatus('Connecting', false);
   var base='https://www.gstatic.com/firebasejs/10.12.2/';
@@ -3573,8 +3677,18 @@ function startSync(){
          rules, not by this code. A browser that signed in before keeps its
          session. One that has not falls back to an anonymous session, which
          the locked rules refuse, and the refusal is what shows the button. */
+      var a=firebase.auth();
+      var held=null; try{ held=sessionStorage.getItem(LINK_KEY); }catch(e){}
+      var link = (a.isSignInWithEmailLink && a.isSignInWithEmailLink(location.href)) ? location.href
+               : (held && a.isSignInWithEmailLink && a.isSignInWithEmailLink(held)) ? held : null;
+      if(link){
+        setPending(link); cleanLink();
+        var saved=null; try{ saved=localStorage.getItem(MAIL_KEY); }catch(e){}
+        if(saved){ finishMailLink(saved); return new Promise(function(){}); }   /* reloads */
+        setTimeout(function(){ mailForm(true, true); }, 0);
+      }
       return new Promise(function(res){
-        var un=firebase.auth().onAuthStateChanged(function(u){ un(); res(u); });
+        var un=a.onAuthStateChanged(function(u){ un(); res(u); });
       });
     })
     .then(function(u){ return u || firebase.auth().signInAnonymously(); })
@@ -3589,7 +3703,7 @@ function startSync(){
         SY.db.ref('.info/connected').on('value', function(s){
           syncStatus(s.val() ? 'Live, shared' : 'Offline, will catch up', !!s.val());
         });
-        $('signInBtn').classList.add('hide');
+        if(!PENDING_LINK) $('mailWrap').classList.add('hide');
         renderAcct(true);
         if(!snap.val()) pushShared();          /* empty database: seed it */
         sub('settings', function(v){ if(!v) return;
