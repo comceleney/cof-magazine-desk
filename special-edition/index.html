@@ -22,7 +22,7 @@
 <link rel="shortcut icon" href="favicon-cf-32.png">
 <link rel="manifest" href="site.webmanifest">
 <title>Special Edition Desk</title>
-<meta name="description" content="Internal production tool for the 2026 Fraternal Scholarship special edition of Catholic Forester.">
+<meta name="description" content="Internal production tool for the 2026 special edition of Catholic Forester.">
 <style>
 /* Roboto, variable weight 100-900, Latin subset. SIL Open Font License 1.1.
    Copyright 2011 The Roboto Project Authors. Embedded so the page needs no
@@ -749,7 +749,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
 <body>
 <header class="top">
   <span class="brand">Special Edition Desk</span>
-  <span class="iss" id="topIss">Catholic Forester, 2026 Scholarship Special Edition</span>
+  <span class="iss" id="topIss">Catholic Forester, 2026 Special Edition</span>
   <div class="search">
     <input id="q" type="search" placeholder="Search everything" autocomplete="off"
            aria-label="Search the whole desk" aria-expanded="false" aria-controls="qres">
@@ -865,7 +865,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
     <h2>Issue settings</h2>
     <div class="card pad">
       <div class="frow">
-        <div class="fld"><label class="fl" for="setTitle">Issue</label><input class="inp" id="setTitle" style="width:290px;max-width:100%" value="Catholic Forester, 2026 Scholarship Special Edition"></div>
+        <div class="fld"><label class="fl" for="setTitle">Issue</label><input class="inp" id="setTitle" style="width:290px;max-width:100%" value="Catholic Forester, 2026 Special Edition"></div>
         <div class="fld"><label class="fl" for="setShip">Files to printer</label><input class="inp" type="date" id="setShip" style="width:178px" value="2026-12-18"></div>
         <div class="fld"><label class="fl" for="setFreeze">Copy freeze</label><input class="inp" type="date" id="setFreeze" style="width:178px" value="2026-12-16"></div>
         <div class="fld"><label class="fl" for="setPages">Pages</label><input class="inp" type="number" id="setPages" style="width:92px" min="4" max="96" step="4" value="32"></div>
@@ -1828,8 +1828,12 @@ var CHAT = { msgs:[], rx:{}, corrRx:{}, corrCm:{}, seen:0, ready:false, typing:{
 
 /* ==================== state ==================== */
 var KEY='cof-desk-se26-v2';
+/* The first build called this the Scholarship Special Edition. A browser or
+   shared store that saved that title is corrected once, on load. */
+var OLD_TITLE='Catholic Forester, 2026 Scholarship Special Edition';
+var NEW_TITLE_SE='Catholic Forester, 2026 Special Edition';
 var S = {
-  title:'Catholic Forester, 2026 Scholarship Special Edition',
+  title:'Catholic Forester, 2026 Special Edition',
   ship:'2026-12-18', freeze:'2026-12-16', pages:32,
   v:0, round:'1', steps:null, fp:{}, checks:{}, corr:[], seq:1, week:null, carried:null, ret:{}
 };
@@ -1853,6 +1857,7 @@ function load(){
   try{ raw=localStorage.getItem(KEY); }catch(e){}
   if(raw){ try{
     var o=JSON.parse(raw); for(var k in o){ if(o.hasOwnProperty(k)) S[k]=o[k]; }
+    if(S.title===OLD_TITLE) S.title=NEW_TITLE_SE;
     if(!S.week) S.week=JSON.parse(JSON.stringify(SEED_WEEK));
     if(!S.carried) S.carried=JSON.parse(JSON.stringify(SEED_CARRIED));
     if(!S.steps) S.steps=defaultSteps();
@@ -1872,7 +1877,7 @@ function defaultSteps(){
    Settings are included because they live in the shared database, where
    a date written in this file loses to whatever Firebase already holds. */
 function applySeed(){
-  S.title='Catholic Forester, 2026 Scholarship Special Edition';
+  S.title='Catholic Forester, 2026 Special Edition';
   S.ship='2026-12-18';
   S.freeze='2026-12-16';
   S.pages=32;
@@ -3408,6 +3413,7 @@ function startSync(){
         SY.ready=true;
         if(!snap.val()) pushShared();          /* empty database: seed it */
         sub('settings', function(v){ if(!v) return;
+          if(v.title===OLD_TITLE){ v.title=NEW_TITLE_SE; push('settings/title', NEW_TITLE_SE); }
           if(v.title!=null) S.title=v.title; if(v.ship!=null) S.ship=v.ship;
           if(v.freeze!=null) S.freeze=v.freeze; if(v.pages!=null) S.pages=v.pages;
           if(v.round!=null) S.round=v.round;

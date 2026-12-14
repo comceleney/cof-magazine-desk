@@ -123,8 +123,8 @@ browser that has never opened the page.
 
 ## The special edition desk
 
-`special-edition/` is a second copy of the desk for the 2026 Fraternal
-Scholarship special edition of *Catholic Forester*, served at
+`special-edition/` is a second copy of the desk for the 2026 special edition of
+*Catholic Forester*, served at
 comceleney.github.io/cof-magazine-desk/special-edition/. Same views, same
 code, its own data:
 
