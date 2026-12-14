@@ -110,13 +110,42 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
    and two pale fills only 6 dE apart would read as the same chip. Red is
    reserved for the connection state, so the countdown escalates with motion
    rather than a third hue. */
-.chip.ship{background:linear-gradient(100deg,#22d3ee 0%,#818cf8 55%,#c084fc 100%);color:#0b1530;
-  font-weight:800;letter-spacing:.01em;box-shadow:0 2px 10px rgba(129,140,248,.45),inset 0 1px 0 rgba(255,255,255,.45)}
+.chip.ship{position:relative;overflow:hidden;isolation:isolate;background:#818cf8;color:#0b1530;
+  font-weight:800;letter-spacing:.01em;animation:shipglow 6s ease-in-out infinite}
 .chip.ship .dot{opacity:1;background:#0b1530}
-/* Bright on purpose: cyan to violet sits outside every page-status hue (pink,
+/* Lava lamp: two oversized layers of soft blobs drift and turn at different
+   speeds behind the text, so the colors slowly merge and pull apart. Every
+   color in the mix is light enough that the dark ink keeps 6:1 or better.
+   Bright on purpose: cyan to violet sits outside every page-status hue (pink,
    coral, orange, yellow, lime, emerald) and away from the red Live chip and
-   the plum chrome. Dark ink on it clears 6.6:1 at the violet end. */
-@media (forced-colors:active){.chip.ship{background:Canvas;color:CanvasText;border:1px solid CanvasText;box-shadow:none}}
+   the plum chrome. */
+.chip.ship::before,.chip.ship::after{content:"";position:absolute;inset:-120% -40%;z-index:-1;pointer-events:none}
+.chip.ship::before{
+  background:
+    radial-gradient(circle at 25% 45%, #22d3ee 0 16%, transparent 34%),
+    radial-gradient(circle at 70% 55%, #c084fc 0 15%, transparent 33%),
+    radial-gradient(circle at 50% 30%, #67e8f9 0 10%, transparent 26%),
+    linear-gradient(100deg,#38bdf8,#818cf8 55%,#c084fc);
+  filter:blur(5px);animation:lavaA 11s ease-in-out infinite alternate}
+.chip.ship::after{
+  background:
+    radial-gradient(circle at 35% 70%, rgba(240,171,252,.9) 0 12%, transparent 28%),
+    radial-gradient(circle at 65% 25%, rgba(45,212,191,.85) 0 11%, transparent 27%),
+    radial-gradient(circle at 80% 75%, rgba(165,180,252,.9) 0 10%, transparent 24%);
+  filter:blur(7px);mix-blend-mode:screen;animation:lavaB 7s ease-in-out infinite alternate}
+@keyframes lavaA{
+  0%{transform:translate(-12%,-6%) rotate(0deg) scale(1)}
+  50%{transform:translate(10%,8%) rotate(150deg) scale(1.18)}
+  100%{transform:translate(-4%,10%) rotate(300deg) scale(.94)}}
+@keyframes lavaB{
+  0%{transform:translate(10%,6%) rotate(0deg) scale(1.1)}
+  50%{transform:translate(-12%,-8%) rotate(-140deg) scale(.9)}
+  100%{transform:translate(6%,-10%) rotate(-260deg) scale(1.2)}}
+@keyframes shipglow{
+  0%,100%{box-shadow:0 0 12px rgba(34,211,238,.55),inset 0 1px 0 rgba(255,255,255,.45)}
+  50%{box-shadow:0 0 18px rgba(192,132,252,.65),inset 0 1px 0 rgba(255,255,255,.45)}}
+@media (prefers-reduced-motion:reduce){.chip.ship,.chip.ship::before,.chip.ship::after{animation:none}}
+@media (forced-colors:active){.chip.ship{background:Canvas;color:CanvasText;border:1px solid CanvasText;box-shadow:none;animation:none}.chip.ship::before,.chip.ship::after{display:none}}
 /* How long an item has been open. No badge in the round it was found:
    that is the default and 50 marks saying "new" would say nothing. */
 .tag.age{background:var(--gold-soft);color:var(--gold)}
