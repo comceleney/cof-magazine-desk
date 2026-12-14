@@ -181,6 +181,34 @@ the ribbon, the labels and the tab by itself. The tokens are `--desk`,
 `--desk-ink`, `--desk-soft` and `--desk-txt`, in the last `<style>` block of
 each file. Every text pair clears 4.5:1 in both themes.
 
+## Reactions
+
+Small things that make the desk answer back. All of them stand still for
+anyone whose system asks for reduced motion.
+
+- **Ship countdown.** A lava lamp behind the days-left count that reacts to
+  the calendar: slow and cool at five working days out, quicker and pinker
+  each day, every color at once on ship day (`data-heat` 0 to 4 on
+  `#topChip`, set in `renderToday`). On ship day, or any day after, the Today
+  band shows **Files are uploaded and approved**. Pressing it saves
+  `settings/shipped` as the files date, throws confetti, turns the chip mint
+  and gold, and offers Undo. The other desks see it arrive and get their own
+  confetti once per browser. Because `shipped` holds the files date it was
+  pressed for, moving the date or starting a new issue clears it.
+- **Satisfying checks.** Ticking a correction (in the list or the flat plan
+  page panel) or a checklist item draws a small burst at the box, fades the
+  strike in, and shows an Undo toast for about five seconds.
+- **View changes** slide in from the side the view sits on in the sidebar.
+- **Swipe to tick.** On a touch screen, swipe a correction right past about
+  90px to tick it off, or reopen it under Ticked off. A shorter swipe springs
+  back; a vertical drag scrolls as usual.
+- **Change highlights.** Page and correction writes carry who made them
+  (`by`, the browser's id, and `bn`, the name from the chat box). When one
+  arrives from someone else, the page tile or correction row glows for six
+  seconds with "Amanda · Designing" and a toast says what happened. Your own
+  echoes never light up, and the first snapshot after loading is applied
+  quietly. People who never typed a name in the chat show as "Someone".
+
 ## Live sync
 
 Off by default. `FB` at the top of the `<script>` is `null`, and the page is

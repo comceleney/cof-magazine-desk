@@ -110,29 +110,51 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
    and two pale fills only 6 dE apart would read as the same chip. Red is
    reserved for the connection state, so the countdown escalates with motion
    rather than a third hue. */
-.chip.ship{position:relative;overflow:hidden;isolation:isolate;background:#818cf8;color:#0b1530;
-  font-weight:800;letter-spacing:.01em;animation:shipglow 6s ease-in-out infinite}
+.chip.ship{position:relative;overflow:hidden;isolation:isolate;background:var(--lv-b2);color:#0b1530;
+  font-weight:800;letter-spacing:.01em;
+  --lv-a:#22d3ee;--lv-b:#c084fc;--lv-c:#67e8f9;--lv-b1:#38bdf8;--lv-b2:#818cf8;--lv-b3:#c084fc;
+  --lv-d:rgba(240,171,252,.9);--lv-e:rgba(45,212,191,.85);--lv-f:rgba(165,180,252,.9);
+  --lv-g1:rgba(34,211,238,.55);--lv-g2:rgba(192,132,252,.65);--lv-sa:15s;--lv-sb:10s;--lv-sg:7s;
+  animation:shipglow var(--lv-sg) ease-in-out infinite}
 .chip.ship .dot{opacity:1;background:#0b1530}
-/* Lava lamp: two oversized layers of soft blobs drift and turn at different
-   speeds behind the text, so the colors slowly merge and pull apart. Every
-   color in the mix is light enough that the dark ink keeps 6:1 or better.
-   Bright on purpose: cyan to violet sits outside every page-status hue (pink,
-   coral, orange, yellow, lime, emerald) and away from the red Live chip and
-   the plum chrome. */
+/* Lava lamp that reacts to the calendar. Two oversized layers of soft blobs
+   drift and turn behind the text. data-heat (set in renderToday) speeds them
+   up and warms the palette as the files date nears:
+     0  five or more working days out: cool cyan and violet, slow
+     1  four days: a little quicker, a first hint of pink
+     2  three days: violet into pink
+     3  the day before: hot pink, fast
+     4  ship day: every color at once, fastest
+     done  files marked approved: mint and gold, slow again
+   Every color in every mix keeps the dark ink at 6:1 or better. The
+   colors sit outside the page-status hues and away from the red Live chip. */
 .chip.ship::before,.chip.ship::after{content:"";position:absolute;inset:-120% -40%;z-index:-1;pointer-events:none}
 .chip.ship::before{
   background:
-    radial-gradient(circle at 25% 45%, #22d3ee 0 16%, transparent 34%),
-    radial-gradient(circle at 70% 55%, #c084fc 0 15%, transparent 33%),
-    radial-gradient(circle at 50% 30%, #67e8f9 0 10%, transparent 26%),
-    linear-gradient(100deg,#38bdf8,#818cf8 55%,#c084fc);
-  filter:blur(5px);animation:lavaA 11s ease-in-out infinite alternate}
+    radial-gradient(circle at 25% 45%, var(--lv-a) 0 16%, transparent 34%),
+    radial-gradient(circle at 70% 55%, var(--lv-b) 0 15%, transparent 33%),
+    radial-gradient(circle at 50% 30%, var(--lv-c) 0 10%, transparent 26%),
+    linear-gradient(100deg,var(--lv-b1),var(--lv-b2) 55%,var(--lv-b3));
+  filter:blur(5px);animation:lavaA var(--lv-sa) ease-in-out infinite alternate}
 .chip.ship::after{
   background:
-    radial-gradient(circle at 35% 70%, rgba(240,171,252,.9) 0 12%, transparent 28%),
-    radial-gradient(circle at 65% 25%, rgba(45,212,191,.85) 0 11%, transparent 27%),
-    radial-gradient(circle at 80% 75%, rgba(165,180,252,.9) 0 10%, transparent 24%);
-  filter:blur(7px);mix-blend-mode:screen;animation:lavaB 7s ease-in-out infinite alternate}
+    radial-gradient(circle at 35% 70%, var(--lv-d) 0 12%, transparent 28%),
+    radial-gradient(circle at 65% 25%, var(--lv-e) 0 11%, transparent 27%),
+    radial-gradient(circle at 80% 75%, var(--lv-f) 0 10%, transparent 24%);
+  filter:blur(7px);mix-blend-mode:screen;animation:lavaB var(--lv-sb) ease-in-out infinite alternate}
+.chip.ship[data-heat="1"]{--lv-sa:11s;--lv-sb:7s;--lv-sg:5.5s;--lv-c:#f0abfc}
+.chip.ship[data-heat="2"]{--lv-a:#a78bfa;--lv-b:#f472b6;--lv-c:#f0abfc;--lv-b1:#818cf8;--lv-b2:#c084fc;--lv-b3:#f472b6;
+  --lv-d:rgba(251,207,232,.9);--lv-e:rgba(196,181,253,.9);--lv-f:rgba(249,168,212,.9);
+  --lv-g1:rgba(167,139,250,.6);--lv-g2:rgba(244,114,182,.65);--lv-sa:7.5s;--lv-sb:5s;--lv-sg:4s}
+.chip.ship[data-heat="3"]{--lv-a:#f472b6;--lv-b:#fb7185;--lv-c:#fda4af;--lv-b1:#e879f9;--lv-b2:#f472b6;--lv-b3:#fb7185;
+  --lv-d:rgba(253,186,116,.85);--lv-e:rgba(240,171,252,.9);--lv-f:rgba(253,164,175,.9);
+  --lv-g1:rgba(244,114,182,.7);--lv-g2:rgba(251,113,133,.7);--lv-sa:4.5s;--lv-sb:3s;--lv-sg:2.6s}
+.chip.ship[data-heat="4"]{--lv-a:#fde047;--lv-b:#f472b6;--lv-c:#22d3ee;--lv-b1:#a78bfa;--lv-b2:#f472b6;--lv-b3:#fbbf24;
+  --lv-d:rgba(103,232,249,.9);--lv-e:rgba(253,224,71,.9);--lv-f:rgba(196,181,253,.9);
+  --lv-g1:rgba(253,224,71,.7);--lv-g2:rgba(244,114,182,.75);--lv-sa:3s;--lv-sb:2s;--lv-sg:1.8s}
+.chip.ship[data-heat="done"]{--lv-a:#a7f3d0;--lv-b:#fde68a;--lv-c:#bae6fd;--lv-b1:#6ee7b7;--lv-b2:#fcd34d;--lv-b3:#93c5fd;
+  --lv-d:rgba(253,230,138,.9);--lv-e:rgba(167,243,208,.9);--lv-f:rgba(186,230,253,.9);
+  --lv-g1:rgba(110,231,183,.55);--lv-g2:rgba(252,211,77,.6);--lv-sa:16s;--lv-sb:11s;--lv-sg:6s}
 @keyframes lavaA{
   0%{transform:translate(-12%,-6%) rotate(0deg) scale(1)}
   50%{transform:translate(10%,8%) rotate(150deg) scale(1.18)}
@@ -142,9 +164,65 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
   50%{transform:translate(-12%,-8%) rotate(-140deg) scale(.9)}
   100%{transform:translate(6%,-10%) rotate(-260deg) scale(1.2)}}
 @keyframes shipglow{
-  0%,100%{box-shadow:0 0 12px rgba(34,211,238,.55),inset 0 1px 0 rgba(255,255,255,.45)}
-  50%{box-shadow:0 0 18px rgba(192,132,252,.65),inset 0 1px 0 rgba(255,255,255,.45)}}
+  0%,100%{box-shadow:0 0 12px var(--lv-g1),inset 0 1px 0 rgba(255,255,255,.45)}
+  50%{box-shadow:0 0 18px var(--lv-g2),inset 0 1px 0 rgba(255,255,255,.45)}}
 @media (prefers-reduced-motion:reduce){.chip.ship,.chip.ship::before,.chip.ship::after{animation:none}}
+
+/* Ship day: the band offers the one button that ends the week. */
+.band .shipbtn{margin-top:12px;background:#fff;color:#0b1530;border:0;font-weight:700}
+.band .shipbtn:hover{background:#f3f0ff}
+.confetti{position:fixed;inset:0;z-index:95;pointer-events:none}
+/* Phones: the ribbon already names the desk, so the wordmark gives its room
+   to the ship countdown instead of pushing it off the edge. */
+@media(max-width:560px){.top .brand{display:none}}
+
+/* ---------- satisfying checks ---------- */
+.corr.just .tx,.pc.just .tx,.citem.just label{animation:strikein .5s ease-out}
+@keyframes strikein{from{text-decoration-color:transparent;color:var(--ink)}}
+.corr.just input,.pc.just input,.citem.just input{animation:ckpop .38s cubic-bezier(.3,1.7,.5,1)}
+@keyframes ckpop{0%{transform:scale(.55)}60%{transform:scale(1.28)}100%{transform:scale(1)}}
+.burst{position:fixed;width:0;height:0;z-index:90;pointer-events:none}
+.burst i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;
+  animation:burst .62s cubic-bezier(.15,.8,.3,1) forwards}
+.burst i.sq{border-radius:1.5px;width:5px;height:5px}
+@keyframes burst{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--bx),var(--by)) scale(.3);opacity:0}}
+.toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px;padding-right:8px}
+.toast .tbtn{background:none;border:0;color:inherit;font:inherit;font-weight:800;text-decoration:underline;
+  text-underline-offset:3px;cursor:pointer;padding:4px 10px;border-radius:999px}
+.toast .tbtn:hover{background:rgba(127,127,127,.22)}
+
+/* ---------- smooth view changes ---------- */
+.view.on.vin{animation:vin .26s cubic-bezier(.2,.7,.2,1)}
+@keyframes vin{from{opacity:0;transform:translateX(var(--vdx,0))}to{opacity:1;transform:none}}
+
+/* ---------- swipe to tick (touch screens) ---------- */
+@media (pointer:coarse){#cList .corr{touch-action:pan-y}}
+.corr.swiping{position:relative}
+.corr.swiping::before{content:attr(data-swipe);position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;
+  padding-left:4px;font-size:13px;font-weight:800;color:var(--desk-txt);opacity:var(--sw-o,0);pointer-events:none}
+.corr.swiping>*{transform:translateX(var(--sw-x,0))}
+.corr.swiped>*{transition:transform .22s cubic-bezier(.2,.7,.2,1)}
+.corr.swiping.armed::before{color:var(--desk-txt)}
+
+/* ---------- change highlights ---------- */
+.pg.flash{animation:flashring 6s ease-out forwards}
+@keyframes flashring{0%{box-shadow:0 0 0 0 var(--desk)}6%{box-shadow:0 0 0 4px var(--desk)}
+  75%{box-shadow:0 0 0 3px var(--desk)}100%{box-shadow:0 0 0 0 transparent}}
+.pg .flashby{position:absolute;top:-10px;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none;
+  background:var(--desk);color:var(--desk-ink);font-size:10.5px;font-weight:700;line-height:1;padding:3px 7px;
+  border-radius:999px;white-space:nowrap;max-width:120%;overflow:hidden;text-overflow:ellipsis;animation:flashby 6s forwards}
+@keyframes flashby{0%{opacity:0;transform:translate(-50%,4px)}6%{opacity:1;transform:translate(-50%,0)}82%{opacity:1}100%{opacity:0}}
+.corr.flash,.pc.flash{animation:corrflash 6s ease-out forwards;border-radius:var(--r3)}
+@keyframes corrflash{0%,12%{background:var(--desk-soft)}100%{background:transparent}}
+.tag.flashby{background:var(--desk);color:var(--desk-ink);animation:flashby2 6s forwards}
+@keyframes flashby2{0%,82%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .view.on.vin,.corr.just .tx,.pc.just .tx,.citem.just label,.corr.just input,.pc.just input,.citem.just input{animation:none}
+  .pg.flash{animation:none;box-shadow:0 0 0 3px var(--desk)}
+  .pg .flashby,.tag.flashby{animation:none}
+  .corr.flash,.pc.flash{animation:none;background:var(--desk-soft)}
+}
+
 @media (forced-colors:active){.chip.ship{background:Canvas;color:CanvasText;border:1px solid CanvasText;box-shadow:none;animation:none}.chip.ship::before,.chip.ship::after{display:none}}
 /* How long an item has been open. No badge in the round it was found:
    that is the default and 50 marks saying "new" would say nothing. */
@@ -866,6 +944,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
     <div class="band">
       <div class="bk">Live &middot; <i id="bIss">Catholic Forester Special Edition</i></div>
       <div class="bb" id="bMain">&nbsp;</div>
+      <button class="btn small shipbtn hide" id="shipBtn" type="button">Files are uploaded and approved</button>
     </div>
 
     <div class="statrow" id="stats"></div>
@@ -1984,9 +2063,16 @@ function bizBetween(a,b){ var n=0,c=new Date(a.getTime()); while(c<=b){ var w=c.
 function backBiz(d,n){ var c=new Date(d.getTime()); while(n>0){ c.setDate(c.getDate()-1); var w=c.getDay(); if(w!==0&&w!==6) n--; } return c; }
 
 var toastT;
-function toast(msg){
-  var t=$('toast'); t.textContent=msg; t.classList.add('on');
-  clearTimeout(toastT); toastT=setTimeout(function(){ t.classList.remove('on'); }, 2100);
+function toast(msg, act){
+  var t=$('toast'); t.textContent=msg;
+  t.classList.toggle('act', !!act);
+  if(act){
+    var b=el('button','tbtn',esc(act.label||'Undo')); b.type='button';
+    b.addEventListener('click', function(){ t.classList.remove('on','act'); clearTimeout(toastT); act.fn(); });
+    t.appendChild(b);
+  }
+  t.classList.add('on');
+  clearTimeout(toastT); toastT=setTimeout(function(){ t.classList.remove('on','act'); }, act ? 4800 : 2100);
 }
 function copyText(txt, okMsg){
   function fallback(){
@@ -2018,6 +2104,7 @@ function go(name){
   var ok=false;
   VIEWS.forEach(function(v){ if(v[0]===name) ok=true; });
   if(!ok) name='today';
+  var prevOn=document.querySelector('.view.on'), prevName=prevOn ? prevOn.id.replace(/^v-/,'') : null;
   VIEWS.forEach(function(v){
     var s=$('v-'+v[0]), b=$('nv-'+v[0]);
     if(s) s.classList.toggle('on', v[0]===name);
@@ -2025,6 +2112,16 @@ function go(name){
   });
   if(location.hash.slice(1)!==name){ try{ location.hash=name; }catch(e){} }
   window.scrollTo(0,0);
+  /* Slide in from the side the view sits on in the sidebar. */
+  if(prevName && prevName!==name && !reduceMotion()){
+    var order=VIEWS.map(function(v){ return v[0]; });
+    var sv=$('v-'+name);
+    if(sv){
+      sv.style.setProperty('--vdx', (order.indexOf(name) > order.indexOf(prevName) ? 22 : -22)+'px');
+      sv.classList.remove('vin'); void sv.offsetWidth; sv.classList.add('vin');
+      sv.addEventListener('animationend', function f(){ sv.classList.remove('vin'); sv.removeEventListener('animationend', f); });
+    }
+  }
   /* Re-arm the flat plan pulse each time Today comes back, so it draws
      the eye on arrival and then settles instead of waving all day. */
   if(name==='today'){
@@ -2053,18 +2150,29 @@ function renderToday(){
   var ship=parseD(S.ship), t=today();
   $('topIss').textContent=S.title;
   $('bIss').textContent=S.title;
+  /* Files approved counts only for the files date it was marked on, so
+     moving the date or starting a new issue clears it by itself. */
+  var shipped=!!(ship && S.shipped && S.shipped===S.ship);
   if(!ship){ $('bMain').textContent='Set a ship date in Issue settings'; }
+  else if(shipped){ $('bMain').textContent='Shipped. Page files uploaded and approved '+fmtLong(ship)+'.'; }
   else if(t>ship){ $('bMain').textContent='At the printer. Files went out '+fmtLong(ship)+'.'; }
   else { $('bMain').textContent='Page files uploaded and approved '+fmtLong(ship); }
 
-  var chip=$('topChipT');
-  if(ship && t<=ship){
-    var left=bizBetween(t,ship);
-    chip.textContent=left+' day'+(left===1?'':'s')+' to ship';
-    $('topChip').className='chip ship'+(left<=2?' soon':'');
+  var chip=$('topChipT'), tc=$('topChip'), left=null;
+  tc.removeAttribute('data-heat');
+  if(ship && t<=ship) left=bizBetween(t,ship);      /* counts today and the files day */
+  if(shipped){
+    chip.textContent='Shipped'; tc.className='chip ship'; tc.setAttribute('data-heat','done');
   }
-  else if(ship){ chip.textContent='Shipped'; $('topChip').className='chip'; }
-  else { chip.textContent='No ship date'; $('topChip').className='chip'; }
+  else if(left!==null){
+    chip.textContent = left<=1 ? 'Ship day' : left+' days to ship';
+    tc.className='chip ship'+(left<=2?' soon':'');
+    tc.setAttribute('data-heat', left>=5?'0' : left===4?'1' : left===3?'2' : left===2?'3' : '4');
+  }
+  else if(ship){ chip.textContent='Shipped'; tc.className='chip'; }
+  else { chip.textContent='No ship date'; tc.className='chip'; }
+  var sb=$('shipBtn');
+  if(sb) sb.classList.toggle('hide', !(ship && !shipped && (t>ship || left===1)));
 
   /* Never rebuild the week while it is being typed in: recreating a
      textarea throws away focus, the cursor and any selection. */
@@ -2313,7 +2421,7 @@ function renderFP(){
         (rec.n ? '<span class="nm">'+esc(rec.n)+'</span>' : '')+
         '<span class="st">'+esc(STATUS[rec.s|0])+'</span>'+
         (cc.open?'<span class="cnt'+(cc.crit?' crit':'')+'">'+cc.open+'</span>':''));
-      b.setAttribute('data-s', rec.s|0); b.type='button';
+      b.setAttribute('data-s', rec.s|0); b.setAttribute('data-p', n); b.type='button';
       b.setAttribute('aria-label','Page '+n+', '+STATUS[rec.s|0]+
         ', owner '+(OWNER_FULL[rec.o]||'unassigned')+(rec.n?', '+rec.n:'')+
         (cc.open?'. '+cc.open+' correction'+(cc.open===1?'':'s')+' open'+
@@ -2393,7 +2501,7 @@ function renderPgCorr(p){
     return;
   }
   list.forEach(function(c){
-    var row=el('div','pc'+(c.done?' done':''));
+    var row=el('div','pc'+(c.done?' done':'')); row.setAttribute('data-id', c.id);
     var cb=el('input'); cb.type='checkbox'; cb.checked=!!c.done;
     cb.setAttribute('aria-label','Tick off correction '+c.id+' on page '+p);
     cb.addEventListener('change', function(){
@@ -2738,7 +2846,7 @@ function renderCorr(){
     var sorted=S.corr.slice().sort(function(a,b){ return (a.page||999)-(b.page||999) || a.id-b.id; }).filter(corrMatch);
     if(!sorted.length){ l.appendChild(el('div','empty','Nothing matches that filter.')); }
     sorted.forEach(function(c,i){
-      var row=el('div','corr'+(c.done?' done':''));
+      var row=el('div','corr'+(c.done?' done':'')); row.setAttribute('data-id', c.id);
       var cb=el('input'); cb.type='checkbox'; cb.checked=!!c.done;
       cb.addEventListener('change', function(){
         c.done=cb.checked; save(); push('corr/'+c.id+'/done', cb.checked);
@@ -3159,6 +3267,231 @@ renderCorr();
 renderFP();
 drawSched();
 renderToday();
+/* ==================== reactions ==================== */
+function PFX(){ return (typeof ROOT!=='undefined' && ROOT) ? ROOT+'/' : 'desk/'; }
+function stampWho(path, val){
+  if(val && typeof val==='object' && !Array.isArray(val) && (/^fp\/\d+$/.test(path) || /^corr\/\d+$/.test(path))){
+    var o={}; for(var k in val){ if(val.hasOwnProperty(k)) o[k]=val[k]; }
+    o.by=meId(); o.bn=(meName()||'').slice(0,40); return o;
+  }
+  return val;
+}
+function firstName(n){ n=String(n||'').trim(); return n ? n.split(/\s+/)[0] : 'Someone'; }
+
+/* ---- ship day ---- */
+function confetti(){
+  if(reduceMotion()) return;
+  var c=document.createElement('canvas'); c.className='confetti';
+  var dpr=Math.min(window.devicePixelRatio||1, 2), W=innerWidth, H=innerHeight;
+  c.width=W*dpr; c.height=H*dpr; document.body.appendChild(c);
+  var x=c.getContext('2d'); x.scale(dpr,dpr);
+  var cols=['#22d3ee','#a78bfa','#f472b6','#fde047','#fb7185','#6ee7b7','#818cf8','#fbbf24'];
+  var P=[], i;
+  for(i=0;i<190;i++){
+    var fromLeft=i%2===0;
+    P.push({x: fromLeft ? -10 : W+10, y: H*0.62+Math.random()*H*0.2,
+      vx:(fromLeft?1:-1)*(4+Math.random()*9), vy:-(9+Math.random()*10),
+      w:5+Math.random()*6, h:8+Math.random()*8, r:Math.random()*6.28, vr:(Math.random()-.5)*.35,
+      c:cols[i%cols.length], sh:Math.random()<.3});
+  }
+  var t0=performance.now();
+  (function frame(now){
+    var el2=(now-t0)/1000; x.clearRect(0,0,W,H);
+    P.forEach(function(p){
+      p.vy+=0.32; p.vx*=0.992; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr;
+      x.save(); x.translate(p.x,p.y); x.rotate(p.r); x.globalAlpha=Math.max(0,1-Math.max(0,el2-2.6)/1.2);
+      x.fillStyle=p.c;
+      if(p.sh){ x.beginPath(); x.arc(0,0,p.w/2,0,6.283); x.fill(); } else x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*1.7)));
+      x.restore();
+    });
+    if(el2<3.8) requestAnimationFrame(frame); else c.remove();
+  })(t0);
+}
+function celebratedKey(){ return 'cof-desk-celebrated:'+PFX()+(S.ship||''); }
+function celebrateOnce(){
+  try{ if(localStorage.getItem(celebratedKey())) return; localStorage.setItem(celebratedKey(),'1'); }catch(e){}
+  confetti(); toast('Shipped. Nice work, everybody.');
+}
+(function(){
+  var sb=$('shipBtn'); if(!sb) return;
+  sb.addEventListener('click', function(){
+    S.shipped=S.ship; save(); push('settings/shipped', S.ship); renderToday();
+    try{ localStorage.setItem(celebratedKey(),'1'); }catch(e){}
+    confetti();
+    toast('Shipped. Nice work.', {label:'Undo', fn:function(){
+      S.shipped=null; save(); push('settings/shipped', null); renderToday(); toast('Back to ship day');
+    }});
+  });
+})();
+
+/* ---- satisfying checks ----
+   Captured before the box's own handler, which re-renders the list; the
+   burst lives on the page body so it survives that, and the row that comes
+   back gets the strike and the pop. */
+var JUST=null;
+function burstAt(node){
+  if(reduceMotion()) return;
+  var r=node.getBoundingClientRect(), b=el('div','burst');
+  b.style.left=(r.left+r.width/2)+'px'; b.style.top=(r.top+r.height/2)+'px';
+  var cols=['#22d3ee','#a78bfa','#f472b6','#fbbf24','#34d399','#818cf8'];
+  for(var i=0;i<12;i++){
+    var a=(i/12)*6.283+Math.random()*.4, d=18+Math.random()*16, s=el('i', i%3===0?'sq':'');
+    s.style.setProperty('--bx', Math.cos(a)*d+'px'); s.style.setProperty('--by', Math.sin(a)*d+'px');
+    s.style.background=cols[i%cols.length]; b.appendChild(s);
+  }
+  document.body.appendChild(b); setTimeout(function(){ b.remove(); }, 700);
+}
+function applyJust(){
+  if(!JUST || Date.now()-JUST.t>900) return;
+  var n = JUST.kind==='ck' ? ($(JUST.id) && $(JUST.id).closest('.citem'))
+        : document.querySelector('#cList .corr[data-id="'+JUST.id+'"]') || document.querySelector('.pc[data-id="'+JUST.id+'"]');
+  if(n){ n.classList.remove('just'); void n.offsetWidth; n.classList.add('just');
+    setTimeout(function(){ n.classList.remove('just'); }, 700); }
+}
+function untickCorr(id){
+  var c=null; S.corr.forEach(function(o){ if(String(o.id)===String(id)) c=o; });
+  if(!c || !c.done) return;
+  var box=document.querySelector('#cList .corr[data-id="'+id+'"] input[type=checkbox]') || document.querySelector('.pc[data-id="'+id+'"] input[type=checkbox]');
+  if(box && box.checked){ box.click(); return; }
+  c.done=false; save(); push('corr/'+c.id+'/done', false);
+  renderCorr(); renderFP(); renderToday();
+  if(typeof selPage!=='undefined' && selPage && typeof renderPgCorr==='function') renderPgCorr(selPage);
+}
+document.addEventListener('change', function(e){
+  var cb=e.target;
+  if(!cb || cb.type!=='checkbox' || !cb.checked) return;
+  var row=cb.closest('.corr, .pc'), it=cb.closest('.citem'), ctx=null;
+  if(row && row.getAttribute('data-id')){
+    var id=row.getAttribute('data-id');
+    ctx={kind:'corr', id:id, msg:'Ticked off', undo:function(){ untickCorr(id); }};
+  } else if(it && cb.id){
+    var cid=cb.id;
+    ctx={kind:'ck', id:cid, msg:'Checked', undo:function(){ var x=$(cid); if(x && x.checked) x.click(); }};
+  }
+  if(!ctx) return;
+  burstAt(cb);
+  JUST={kind:ctx.kind, id:ctx.id, t:Date.now()};
+  setTimeout(function(){ applyJust(); toast(ctx.msg, {label:'Undo', fn:ctx.undo}); }, 0);
+}, true);
+
+/* ---- swipe right to tick, on touch screens ---- */
+(function(){
+  var list=$('cList'); if(!list) return;
+  var g=null;
+  list.addEventListener('pointerdown', function(e){
+    if(e.pointerType!=='touch') return;
+    var row=e.target.closest('.corr'); if(!row || !row.getAttribute('data-id')) return;
+    if(e.target.closest('input,button,a,textarea,select,.rxrow,.cmblock,[contenteditable]')) return;
+    g={row:row, x0:e.clientX, y0:e.clientY, dx:0, on:false, id:e.pointerId};
+  });
+  list.addEventListener('pointermove', function(e){
+    if(!g || e.pointerId!==g.id) return;
+    var dx=e.clientX-g.x0, dy=e.clientY-g.y0;
+    if(!g.on){
+      if(Math.abs(dy)>12 && Math.abs(dy)>Math.abs(dx)){ g=null; return; }   /* a scroll */
+      if(dx<14) return;
+      g.on=true; g.row.classList.add('swiping'); g.row.classList.remove('swiped');
+      g.row.setAttribute('data-swipe', g.row.classList.contains('done') ? '↺ Reopen' : '✓ Tick off');
+      try{ g.row.setPointerCapture(e.pointerId); }catch(_){}
+    }
+    g.dx=Math.max(0, Math.min(dx, g.row.clientWidth*0.6));
+    g.row.style.setProperty('--sw-x', g.dx+'px');
+    g.row.style.setProperty('--sw-o', Math.min(1, g.dx/90));
+    g.row.classList.toggle('armed', g.dx>=90);
+  });
+  function end(e){
+    if(!g || (e && e.pointerId!==g.id)) return;
+    var r=g.row, fire=g.on && g.dx>=90;
+    if(g.on){
+      r.classList.add('swiped');
+      r.style.setProperty('--sw-x', fire ? r.clientWidth*0.6+'px' : '0px');
+      setTimeout(function(){
+        r.classList.remove('swiping','swiped','armed'); r.style.removeProperty('--sw-x'); r.style.removeProperty('--sw-o');
+        if(fire){ var cb=r.querySelector('input[type=checkbox]'); if(cb) cb.click(); }
+      }, 220);
+    }
+    g=null;
+  }
+  list.addEventListener('pointerup', end);
+  list.addEventListener('pointercancel', end);
+})();
+
+/* ---- change highlights ----
+   When a page or a correction changes on someone else's desk, it lights
+   up here for six seconds with their name. The first snapshot after
+   loading only fills in what changed while this tab was closed, so it is
+   applied quietly. */
+var SEEN={fp:false, corr:false}, FLASHP={}, FLASHC={}, FLASH_MS=6000;
+function fpWhat(a, b){
+  if((a.s|0)!==(b.s|0)) return STATUS[b.s|0];
+  if((a.o||'')!==(b.o||'')) return (b.o && b.o!=='—') ? 'owner '+b.o : 'unassigned';
+  if((a.n||'')!==(b.n||'')) return 'renamed';
+  if((a.note||'')!==(b.note||'')) return 'note';
+  return null;
+}
+function noteFpChanges(prev, next){
+  if(!SEEN.fp){ SEEN.fp=true; return; }
+  var keys={}, k; for(k in prev) keys[k]=1; for(k in next) keys[k]=1;
+  var hits=[], who=null;
+  for(k in keys){
+    var a=prev[k]||{}, b=next[k]||{}, what=fpWhat(a,b);
+    if(!what) continue;
+    if(b.by && b.by===meId()) continue;
+    var nm=firstName(b.bn); who=who||nm;
+    FLASHP[k]={who:nm, what:what, t:Date.now()}; hits.push([k,what]);
+  }
+  if(!hits.length) return;
+  toast(hits.length===1 ? who+' · page '+hits[0][0]+' → '+hits[0][1] : who+' updated '+hits.length+' pages');
+  setTimeout(applyFlashes, 0);
+}
+function noteCorrChanges(prevArr, nextObj){
+  if(!SEEN.corr){ SEEN.corr=true; return; }
+  var prev={}; prevArr.forEach(function(c){ prev[String(c.id)]=c; });
+  var hits=[], who=null;
+  for(var id in nextObj){
+    if(!nextObj.hasOwnProperty(id)) continue;
+    var n=nextObj[id]||{}, p=prev[id], what=null;
+    if(n.by && n.by===meId()) continue;
+    if(!p) what='added';
+    else if(!!p.done!==!!n.done) what= n.done ? 'ticked off' : 'reopened';
+    else if((p.text||'')!==(n.text||'')) what='edited';
+    if(!what) continue;
+    var nm=firstName(n.bn); who=who||nm;
+    FLASHC[id]={who:nm, what:what, t:Date.now()}; hits.push([id,what,n.page]);
+  }
+  if(!hits.length) return;
+  toast(hits.length===1 ? who+' '+hits[0][1]+' a correction on page '+(hits[0][2]||'?') : who+' changed '+hits.length+' corrections');
+  setTimeout(applyFlashes, 0);
+}
+function applyFlashes(){
+  var now=Date.now(), k, f, n, rest=0;
+  for(k in FLASHP){
+    f=FLASHP[k]; if(now-f.t>FLASH_MS){ delete FLASHP[k]; continue; }
+    n=document.querySelector('#fp .pg[data-p="'+k+'"]');
+    if(n && !n.classList.contains('flash')){
+      n.classList.add('flash'); n.style.animationDelay=(-(now-f.t))+'ms';
+      var lb=el('span','flashby', esc(f.who+' · '+f.what)); lb.style.animationDelay=(-(now-f.t))+'ms'; n.appendChild(lb);
+    }
+    rest=Math.max(rest, FLASH_MS-(now-f.t));
+  }
+  for(k in FLASHC){
+    f=FLASHC[k]; if(now-f.t>FLASH_MS){ delete FLASHC[k]; continue; }
+    [].forEach.call(document.querySelectorAll('#cList .corr[data-id="'+k+'"], .pc[data-id="'+k+'"]'), function(r){
+      if(r.classList.contains('flash')) return;
+      r.classList.add('flash'); r.style.animationDelay=(-(now-f.t))+'ms';
+      var meta=r.querySelector('.meta');
+      if(meta){ var tg=el('span','tag flashby', esc(f.who+' · '+f.what)); tg.style.animationDelay=(-(now-f.t))+'ms'; meta.appendChild(tg); }
+    });
+    rest=Math.max(rest, FLASH_MS-(now-f.t));
+  }
+  if(rest>0){ clearTimeout(applyFlashes.tm); applyFlashes.tm=setTimeout(applyFlashes, rest+50); }
+}
+/* Every re-render of the flat plan or the list rebuilds its nodes, so the
+   highlights are put back on (mid-animation) after each one. */
+var _renderFP=renderFP; renderFP=function(){ _renderFP.apply(this, arguments); applyFlashes(); };
+var _renderCorr=renderCorr; renderCorr=function(){ _renderCorr.apply(this, arguments); applyFlashes(); applyJust(); };
+var _renderChecks=renderChecks; renderChecks=function(){ _renderChecks.apply(this, arguments); applyJust(); };
+
 go(location.hash.slice(1)||'today');
 
 /* issue settings */
@@ -3459,6 +3792,13 @@ function typingNow(){
 }
 function push(path, val){
   if(!SY.on || SY.applying || !SY.ready) return;
+  /* A tick travels with who ticked it, in one write, so the other desks
+     can say who did it. */
+  if(/^corr\/\d+\/done$/.test(path) && val!==null){
+    try{ SY.db.ref(PFX()+path.replace(/\/done$/,'')).update({done:!!val, by:meId(), bn:(meName()||'').slice(0,40)}); }catch(e){}
+    return;
+  }
+  val=stampWho(path, val);
   try{
     if(val===null) SY.db.ref(ROOT+'/'+path).remove();
     else SY.db.ref(ROOT+'/'+path).set(val);
@@ -3468,7 +3808,7 @@ function pushShared(){
   if(!SY.on || SY.applying || !SY.ready) return;
   try{
     SY.db.ref(ROOT).update({
-      settings:{title:S.title,ship:S.ship,freeze:S.freeze,pages:S.pages,round:S.round},
+      settings:{title:S.title,ship:S.ship,freeze:S.freeze,pages:S.pages,round:S.round,shipped:S.shipped||null},
       week:S.week||[], carried:S.carried||[], fp:S.fp||{}, corr:corrToObj(), returns:S.ret||{}, steps:S.steps||[]
     });
   }catch(e){}
@@ -3514,12 +3854,15 @@ function startSync(){
           if(v.title!=null) S.title=v.title; if(v.ship!=null) S.ship=v.ship;
           if(v.freeze!=null) S.freeze=v.freeze; if(v.pages!=null) S.pages=v.pages;
           if(v.round!=null) S.round=v.round;
+          var wasShipped=S.shipped; S.shipped=v.shipped||null;
+          if(S.shipped && S.shipped===S.ship && S.shipped!==wasShipped) setTimeout(celebrateOnce, 60);
           save(); renderToday(); renderFP(); renderChecks(); renderReturns(); });
         sub('fp',      function(v){
+          noteFpChanges(S.fp||{}, v||{});
           S.fp=v||{}; save();
           if(!typingNow()) renderFP();
           renderToday(); });
-        sub('corr',    function(v){ S.corr=objToCorr(v||{}); save(); renderCorr(); renderToday(); });
+        sub('corr',    function(v){ noteCorrChanges(S.corr||[], v||{}); S.corr=objToCorr(v||{}); save(); renderCorr(); renderToday(); });
         sub('steps', function(v){
           if(!v || !v.length) return;
           if(schedEdit && typingNow()) return;    /* someone is mid-word */
