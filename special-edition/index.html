@@ -776,32 +776,6 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
 }
 @media (forced-colors:active){.ribbon{border-bottom:2px solid CanvasText}.dest{border:1px solid CanvasText}}
 </style>
-<style>
-/* ---------- account ----------
-   Initial in a disc, no photo: a Google profile picture would be the page's
-   only request to a host other than Firebase. */
-.acct{position:relative}
-.acctbtn{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px 0 4px;border-radius:999px;
-  border:1px solid var(--rule);background:var(--card);color:var(--ink2);cursor:pointer;font-size:13px;font-weight:500}
-.acctbtn:hover{background:var(--desk-soft);color:var(--desk-txt)}
-.acctav{width:28px;height:28px;border-radius:50%;background:var(--desk);color:var(--desk-ink);display:grid;place-items:center;
-  font-weight:700;font-size:13px;flex:none}
-.acctem{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:1180px){.acctem{display:none}.acctbtn{padding:0 4px}}
-.acctmenu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:250px;background:var(--card);
-  border:1px solid var(--rule);border-radius:var(--r);box-shadow:var(--shup);padding:14px;display:flex;flex-direction:column;gap:8px}
-.acctmenu.hide{display:none}
-.acctwho{display:flex;flex-direction:column;gap:2px;padding-bottom:8px;border-bottom:1px solid var(--hair);margin-bottom:2px;overflow-wrap:anywhere}
-.acctlbl{font-size:12px;color:var(--muted)}
-.acctwho b{font-size:14px;color:var(--ink)}
-.acctst{font-size:12.5px;color:var(--desk-txt);font-weight:600}
-.acctst.bad{color:var(--brick)}
-.acctmenu .btn{width:100%;justify-content:center}
-@media print{.acct{display:none}}
-/* Phones: the ribbon already names the desk, so the wordmark gives its room
-   to the account button rather than push the ship chip off the edge. */
-@media(max-width:560px){.top .brand{display:none}.acctbtn{border:0;padding:0;background:none}}
-</style>
 </head>
 <body>
 <div class="ribbon" id="ribbon" role="note"><span class="rb-k">Editing</span><span id="ribbonT">Catholic Forester, 2026 Special Edition</span></div>
@@ -815,16 +789,6 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
   </div>
   <span class="sp"></span>
   <button class="btn small pri hide" id="signInBtn" type="button">Sign in with Google</button>
-  <div class="acct hide" id="acct">
-    <button class="acctbtn" id="acctBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">
-      <span class="acctav" id="acctAv" aria-hidden="true">?</span><span class="acctem" id="acctEm"></span>
-    </button>
-    <div class="acctmenu hide" id="acctMenu" role="menu" aria-label="Account">
-      <div class="acctwho"><span class="acctlbl">Signed in as</span><b id="acctFull"></b><span class="acctst" id="acctSt"></span></div>
-      <button class="btn small" id="acctSwitch" type="button" role="menuitem">Switch account</button>
-      <button class="btn small dim" id="acctOut" type="button" role="menuitem">Sign out</button>
-    </div>
-  </div>
   <span class="chip hide" id="syncChip" title="Shared state" role="status" aria-live="polite"><span class="dot"></span><span id="syncChipT">&nbsp;</span></span>
   <button class="chip save" id="saveChip" type="button" title="Everything saves as you work. Press to commit anything still typing." aria-live="polite" aria-label="All changes saved"><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.2 5.2L20 7"/></svg><span id="saveChipT">Saved</span></button>
   <button class="btn small hide" id="installBtn" type="button">Install</button>
@@ -3500,7 +3464,6 @@ function syncRefused(){
     syncStatus('Not on the desk list', false);
     var ch=$('syncChip'); if(ch) ch.title=(u.email||'This account')+' cannot open the shared desk. Ask Connor to add it.';
     b.textContent='Use another account';
-    renderAcct(false);
   } else {
     syncStatus('Sign in to share', false);
     b.textContent='Sign in with Google';
@@ -3521,43 +3484,6 @@ function googleSignIn(){
       toast('Sign-in did not work: '+(c||'unknown error'));
     });
 }
-/* Who is signed in, and whether the desk accepted them. */
-function renderAcct(ok){
-  var box=$('acct'); if(!box) return;
-  var u=window.firebase && firebase.auth && firebase.auth().currentUser;
-  if(!u || u.isAnonymous || !u.email){ box.classList.add('hide'); return; }
-  var name=u.displayName||u.email;
-  $('acctAv').textContent=(name.trim()[0]||'?').toUpperCase();
-  $('acctEm').textContent=u.email;
-  $('acctFull').textContent=u.email;
-  var st=$('acctSt');
-  st.textContent= ok ? 'Sharing this desk' : 'Not on the desk list';
-  st.className='acctst'+(ok?'':' bad');
-  $('acctBtn').setAttribute('aria-label','Account: '+u.email);
-  $('acctBtn').title=u.email;
-  box.classList.remove('hide');
-}
-function acctMenu(open){
-  var m=$('acctMenu'), b=$('acctBtn'); if(!m) return;
-  if(open===undefined) open=m.classList.contains('hide');
-  m.classList.toggle('hide', !open);
-  b.setAttribute('aria-expanded', open?'true':'false');
-  if(open){ var f=$('acctSwitch'); if(f) f.focus(); }
-}
-(function(){
-  var b=$('acctBtn'); if(!b) return;
-  b.addEventListener('click', function(e){ e.stopPropagation(); acctMenu(); });
-  $('acctMenu').addEventListener('click', function(e){ e.stopPropagation(); });
-  document.addEventListener('click', function(){ acctMenu(false); });
-  document.addEventListener('keydown', function(e){
-    if(e.key==='Escape' && !$('acctMenu').classList.contains('hide')){ acctMenu(false); b.focus(); } });
-  $('acctSwitch').addEventListener('click', function(){ acctMenu(false); if(window.firebase) googleSignIn(); });
-  $('acctOut').addEventListener('click', function(){
-    acctMenu(false);
-    if(!window.firebase) return;
-    firebase.auth().signOut().then(function(){ location.reload(); });
-  });
-})();
 function startSync(){
   var sib=$('signInBtn');
   if(sib) sib.addEventListener('click', function(){ if(window.firebase) googleSignIn(); });
@@ -3590,7 +3516,6 @@ function startSync(){
           syncStatus(s.val() ? 'Live, shared' : 'Offline, will catch up', !!s.val());
         });
         $('signInBtn').classList.add('hide');
-        renderAcct(true);
         if(!snap.val()) pushShared();          /* empty database: seed it */
         sub('settings', function(v){ if(!v) return;
           if(v.title===OLD_TITLE){ v.title=NEW_TITLE_SE; push('settings/title', NEW_TITLE_SE); }
