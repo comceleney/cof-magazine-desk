@@ -15,11 +15,11 @@
   }catch(e){}
 })();
 </script>
-<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32-v3.png">
-<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192-v3.png">
-<link rel="icon" type="image/svg+xml" href="../favicon-v3.svg">
-<link rel="apple-touch-icon" href="../apple-touch-icon-v3.png">
-<link rel="shortcut icon" href="../favicon-32-v3.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-cf-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-cf-192.png">
+<link rel="icon" type="image/svg+xml" href="favicon-cf.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon-cf.png">
+<link rel="shortcut icon" href="favicon-cf-32.png">
 <link rel="manifest" href="site.webmanifest">
 <title>Special Edition Desk</title>
 <meta name="description" content="Internal production tool for the 2026 Fraternal Scholarship special edition of Catholic Forester.">
@@ -866,11 +866,11 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
     <div class="card pad">
       <div class="frow">
         <div class="fld"><label class="fl" for="setTitle">Issue</label><input class="inp" id="setTitle" style="width:290px;max-width:100%" value="Catholic Forester, 2026 Scholarship Special Edition"></div>
-        <div class="fld"><label class="fl" for="setShip">Files to printer</label><input class="inp" type="date" id="setShip" style="width:178px" value="2027-01-29"></div>
-        <div class="fld"><label class="fl" for="setFreeze">Copy freeze</label><input class="inp" type="date" id="setFreeze" style="width:178px" value="2027-01-27"></div>
+        <div class="fld"><label class="fl" for="setShip">Files to printer</label><input class="inp" type="date" id="setShip" style="width:178px" value="2026-12-18"></div>
+        <div class="fld"><label class="fl" for="setFreeze">Copy freeze</label><input class="inp" type="date" id="setFreeze" style="width:178px" value="2026-12-16"></div>
         <div class="fld"><label class="fl" for="setPages">Pages</label><input class="inp" type="number" id="setPages" style="width:92px" min="4" max="96" step="4" value="32"></div>
       </div>
-      <p class="note">Changing these updates the banner, the countdown, the schedule and the flat plan. This is how you start a new issue: new dates, then <b>Reset for a new issue</b>. <b>Reload the special edition plan</b> puts the flat plan back to the 32-page running order it started with and clears the correction list. The <b>files to printer</b> and <b>copy freeze</b> dates it ships with are placeholders: set the real ones first.</p>
+      <p class="note">Changing these updates the banner, the countdown, the schedule and the flat plan. This is how you start a new issue: new dates, then <b>Reset for a new issue</b>. <b>Reload the special edition plan</b> puts the flat plan back to the 32-page running order it started with and clears the correction list. </p>
       <div class="btnrow">
         <button class="btn" id="btnExport">Copy all data</button>
         <button class="btn" id="btnImportOpen">Paste data in</button>
@@ -1619,65 +1619,68 @@ var FB = {
    back to null to go local-only. */
 
 /* This desk shares the main desk's Firebase project and rules, but every
-   path sits under desk/se26, so nothing here can touch the Vol. III data
+   path sits under desk/se26b, so nothing here can touch the Vol. III data
    and nothing there can touch this. The rules on desk already cover it. */
-var ROOT = 'desk/se26';
+var ROOT = 'desk/se26b';
 
 var SEED_WEEK = [
  {
   "d": "2026-12-14",
   "l": "Mon 12/14",
-  "t": "Kickoff",
+  "t": "Lock",
   "items": [
-   "**Connor:** flat plan set here. Owners on every page, and the six-page gallery confirmed.",
-   "**Connor:** assign an owner to every page. Nobody is assigned yet, on purpose."
+   "**Connor:** owners on every page. Nobody is assigned yet, on purpose.",
+   "**Connor:** every outstanding piece requested today: HCR message, legal's final redline of the articles, the agent designations list, the product message to compliance.",
+   "**Connor:** naming settled on both advisor stories, then the Rick Niklas and Rob Q rewrites.",
+   "**Design:** vignettes 4-15 into layout. Gallery selects pulled, releases checked."
   ]
  },
  {
   "d": "2026-12-15",
   "l": "Tue 12/15",
-  "t": "Requests",
+  "t": "Copy in",
   "items": [
-   "**Connor:** HCR message requested, tied to the scholarship class.",
-   "**Connor:** final redlined articles of incorporation requested from legal, in the exact version they approve.",
-   "**Connor:** agent designations list requested from the source, names and credentials as they should print.",
-   "**Connor:** product message to compliance."
+   "**Connor:** rewrites to Rick and Rob for approval, with a same-day ask.",
+   "**Connor:** all copy and art to design by end of day.",
+   "**Design:** cover, contents and masthead, gallery."
   ]
  },
  {
   "d": "2026-12-16",
   "l": "Wed 12/16",
-  "t": "Rewrites",
+  "t": "Freeze",
   "items": [
-   "**Connor:** settle naming on both advisor stories before rewriting a word of either.",
-   "**Connor:** Rick Niklas and Rob Q rewrites started, for members instead of agents.",
-   "**Design:** gallery selects pulled. Releases checked against every identifiable face."
+   "**Design:** first proof by midday.",
+   "**Connor:** proof read and correction list out the same afternoon.",
+   "**Copy freezes at close of business.** Anything that is not an error waits."
   ]
  },
  {
   "d": "2026-12-17",
   "l": "Thu 12/17",
-  "t": "Layout",
+  "t": "Final proof",
   "items": [
-   "**Design:** vignette pages 4-15 into layout.",
-   "**Design:** cover direction for the class of 2026."
+   "**Design:** corrections in, list returned ticked.",
+   "**Connor:** re-check only the ticked items. Final proof approved.",
+   "Whole book read once on paper by someone who has not been editing it."
   ]
  },
  {
   "d": "2026-12-18",
   "l": "Fri 12/18",
-  "t": "Vol. III ships",
+  "t": "Ship",
   "items": [
-   "CA&A Vol. III page files go to the printer today. Nothing on this book competes with that."
+   "Page files uploaded and approved.",
+   "CA&A Vol. III files go today too. Two books, one day: upload one, confirm it, then the other."
   ]
  }
 ];
 var SEED_CARRIED = [
+ "**Two pieces sit outside your control this week:** legal's approved redline and compliance's sign-off on the product message. If either is not back by Tuesday, it decides whether Friday holds.",
  "**Gallery cut to 6 pages.** 32 pages with covers leaves 30 for content, and the list came to 32. The gallery is the flexible block; the vignettes are written. Staff and financials share the contents page.",
  "**Both advisor stories need naming settled first.** The Vol. III proofs still named Naden and Bryant in the table on 14 after the body was de-named, and the deck on 12 announced that one brother was declined. A 50,000-copy member book is a wider audience than the agent book, so those rules get stricter in the rewrite.",
  "**Scholarship photos and minors.** Some recipients may still be under 18. A release for a minor needs a parent or guardian signature.",
- "**Redlines must read without color.** Struck and added text have to be distinguishable in grayscale and at print size. Legal approves the redline as it will print, not the Word file.",
- "**Placeholder dates.** Files to printer 1/29 and copy freeze 1/27 are stand-ins. Set the real ones in Issue settings and the schedule rebuilds."
+ "**Redlines must read without color.** Struck and added text have to be distinguishable in grayscale and at print size. Legal approves the redline as it will print, not the Word file."
 ];
 
 var CHECKS = [
@@ -1780,24 +1783,17 @@ var OWNER_FULL = {'—':'unassigned','C':'Connor','A':'Amanda','J':'Jakeel'};
    18th. Comail and in-home are the printer's fixed dates, not anything
    derived from a lead time. Each step carries its real date; the offset
    beside it is only the recipe behind "Rebuild from the files date". */
-/* Special edition chain. Dates are blank, so each one is laid out in
-   business days back from the files date the first time the page opens.
-   The files date is a placeholder until the real one is set. */
+/* Special edition chain: one week, files Friday 12/18. Comail and in-home
+   are blank and lay out from the files date, the same printer offsets as
+   Vol. III. */
 var STEPS = [
-  [30,'Flat plan locked, every page assigned','Connor',0,''],
-  [28,'HCR message, redlined articles and agent designations requested','Connor',0,''],
-  [26,'Gallery selects pulled, releases checked','Connor + design',0,''],
-  [22,'Rick Niklas and Rob Q member rewrites to each advisor for approval','Connor',0,''],
-  [20,'Compliance receives the product message and every product claim','Connor',0,''],
-  [18,'Copy deadline. Photos due. Legal-approved redline due.','All',0,''],
-  [14,'All copy and art to design','Connor',0,''],
-  [11,'First proof','Design',0,''],
-  [9,'First correction list returned ticked','Design',0,''],
-  [6,'Second proof','Design',3,''],
-  [5,'Mail file and print order to printer','Connor',0,''],
-  [4,'Second correction list returned ticked','Design',3,''],
-  [2,'Final proof approved','Connor',2,''],
-  [0,'Page files uploaded and approved','Design',0,''],
+  [4,'Flat plan locked. Every outstanding piece requested.','Connor',0,'2026-12-14'],
+  [3,'Rewrites to Rick and Rob. Product message to compliance.','Connor',0,'2026-12-15'],
+  [3,'All copy and art to design','Connor',0,'2026-12-15'],
+  [2,'First proof. Copy freeze at close of business.','Design',0,'2026-12-16'],
+  [2,'Correction list out','Connor',0,'2026-12-16'],
+  [1,'Correction list returned ticked. Final proof approved.','Design + Connor',0,'2026-12-17'],
+  [0,'Page files uploaded and approved','Design',0,'2026-12-18'],
   [-12,'Comail pool','Printer',0,''],
   [-22,'In home','Printer',0,'']
 ];
@@ -1831,10 +1827,10 @@ var RX = [['up','\u{1F44D}'],['ok','\u2705'],['eyes','\u{1F440}'],['q','\u2753']
 var CHAT = { msgs:[], rx:{}, corrRx:{}, corrCm:{}, seen:0, ready:false, typing:{}, lastPing:0 };
 
 /* ==================== state ==================== */
-var KEY='cof-desk-se26-v1';
+var KEY='cof-desk-se26-v2';
 var S = {
   title:'Catholic Forester, 2026 Scholarship Special Edition',
-  ship:'2027-01-29', freeze:'2027-01-27', pages:32,
+  ship:'2026-12-18', freeze:'2026-12-16', pages:32,
   v:0, round:'1', steps:null, fp:{}, checks:{}, corr:[], seq:1, week:null, carried:null, ret:{}
 };
 
@@ -1877,8 +1873,8 @@ function defaultSteps(){
    a date written in this file loses to whatever Firebase already holds. */
 function applySeed(){
   S.title='Catholic Forester, 2026 Scholarship Special Edition';
-  S.ship='2027-01-29';
-  S.freeze='2027-01-27';
+  S.ship='2026-12-18';
+  S.freeze='2026-12-16';
   S.pages=32;
   S.round='1';
   S.fp=JSON.parse(JSON.stringify(SEED.fp));
