@@ -121,6 +121,34 @@ Nothing about the week lives in the HTML any more. `SEED_WEEK` and
 `SEED_CARRIED` near the top of the `<script>` are only the starting data for a
 browser that has never opened the page.
 
+## The special edition desk
+
+`special-edition/` is a second copy of the desk for the 2026 Fraternal
+Scholarship special edition of *Catholic Forester*, served at
+comceleney.github.io/cof-magazine-desk/special-edition/. Same views, same
+code, its own data:
+
+- **Its own browser storage.** `cof-desk-se26-v1` instead of `cof-desk-v2`,
+  and its own chat-seen stamp, so the two desks never read each other's
+  state. Your name, theme and dock setting are shared, on purpose.
+- **Its own shared data.** Everything lives under `desk/se26` in the same
+  Firebase project, set by `ROOT` near the top of its script. The existing
+  rules on `desk` already cover it, so there is nothing to change in the
+  Firebase console. The chat is separate from the main desk's chat.
+- **Seeded with the 32-page running order** (covers included, the gallery
+  at six pages) and an empty correction list.
+  It seeds the shared store only when `desk/se26/settings` is empty. (The
+  main desk checks `corr` instead, which is fine for Vol. III with 57 items
+  but would let every visitor re-push their copy of a new issue that has no
+  corrections yet.)
+- **Its own manifest and service worker**, scoped to `/special-edition/`,
+  so it installs as a separate app. Icons come from the parent folder.
+- **Proof book reviewers** on the Publishing view are still the CA&A list.
+  Edit `REVIEWERS` in `special-edition/index.html` if the member book goes
+  to different people.
+
+Each desk links to the other from the foot of the sidebar.
+
 ## Live sync
 
 Off by default. `FB` at the top of the `<script>` is `null`, and the page is
