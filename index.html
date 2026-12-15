@@ -467,8 +467,14 @@ textarea.inp{resize:vertical;min-height:72px;line-height:1.55}
 .pg .cnt.crit{background:var(--brick)}
 .pg.hasc .st{padding-right:22px}
 .pg .st{font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;line-height:1.2;opacity:.72}
+.sublab .subhint{text-transform:none;letter-spacing:0;font-weight:500;margin-left:6px}
 .pg .ow{position:absolute;top:5px;right:6px;font-size:10px;font-weight:700;width:17px;height:17px;border-radius:50%;
   display:grid;place-items:center;background:var(--sunk2);color:var(--muted)}
+.pg .ow.owm{height:auto;padding:2px 0;border-radius:9px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:9px;line-height:9px}
+.pg .ow.owm b{font-weight:700}
+/* With a stacked owner badge, the title keeps a strip clear on the right so
+   no line can run under it. The full name is always in the tile's tooltip. */
+.pg:has(.owm) .nm{padding-right:17px;-webkit-line-clamp:3}
 /* One bright fill and one dark ink per status, so the grid reads as a
    journey: grey nothing, violet claimed, blue copy, gold design, cyan
    checked, green done. Every label clears 4.5:1 on its own fill and no
@@ -1079,8 +1085,8 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
       <div class="dest" data-dest="Editing"></div>
       <div class="sublab">Status</div>
       <div class="seg" id="fpdStatus"></div>
-      <div class="sublab">Owner</div>
-      <div class="seg" id="fpdOwner"></div>
+      <div class="sublab">Owners <span class="subhint">pick one or more</span></div>
+      <div class="seg" id="fpdOwner" aria-label="Owners: pick one or more"></div>
       <div class="sublab">What is on it</div>
       <input class="inp" id="fpdNote" placeholder="Contents, A Catholic Conversation, half-page ad&hellip;">
       <div class="sublab">Notes</div>
@@ -1908,6 +1914,24 @@ function migrate(){
 }
 var OWNERS = ['—','C','A','J'];
 var OWNER_FULL = {'—':'unassigned','C':'Connor','A':'Amanda','J':'Jakeel'};
+/* A page can have several owners. They are stored in the same o field as
+   before, as codes joined with "+" in a fixed order ("A+J"), so a page with
+   one owner looks exactly as it always did and older copies of the desk
+   still read it. "—" means nobody. */
+function ownList(o){
+  if(!o || o==='\u2014') return [];
+  var seen={};
+  return String(o).split('+').filter(function(x){ if(!OWNER_FULL[x] || x==='\u2014' || seen[x]) return false; seen[x]=1; return true; });
+}
+function ownJoin(arr){
+  var l=OWNERS.filter(function(x){ return x!=='\u2014' && arr.indexOf(x)>=0; });
+  return l.length ? l.join('+') : '\u2014';
+}
+function ownNames(o){
+  var l=ownList(o).map(function(x){ return OWNER_FULL[x]; });
+  if(!l.length) return 'unassigned';
+  return l.length===1 ? l[0] : l.slice(0,-1).join(', ')+' and '+l[l.length-1];
+}
 
 /* The real chain for NovDec, from the printer's own dates. Two separate
    Friday deadlines sit a week apart and are not the same deliverable:
@@ -2396,7 +2420,12 @@ function renderFP(){
       var rec=S.fp[n]||{s:0,o:'\u2014',n:''};
       /* An owner chip on every tile reading "\u2014" is 24 marks that say
          nothing. It appears only once a page actually has an owner. */
-      var own=(rec.o && rec.o!=='\u2014') ? '<span class="ow">'+esc(rec.o)+'</span>' : '';
+      var ol=ownList(rec.o);
+      /* One owner: the usual circle. Several: a slim upright pill the same
+         width as the circle, initials stacked, so it never reaches the
+         centered page number however narrow the tile gets. */
+      var own = ol.length===1 ? '<span class="ow">'+esc(ol[0])+'</span>'
+              : ol.length ? '<span class="ow owm">'+ol.map(function(x){ return '<b>'+esc(x)+'</b>'; }).join('')+'</span>' : '';
       var note=(rec.note||'').trim();
       var cc=corrCount(n);
       var b=el('button','pg'+(selPage===n?' sel':'')+(cc.open?' hasc':''),
@@ -2407,7 +2436,7 @@ function renderFP(){
         (cc.open?'<span class="cnt'+(cc.crit?' crit':'')+'">'+cc.open+'</span>':''));
       b.setAttribute('data-s', rec.s|0); b.setAttribute('data-p', n); b.type='button';
       b.setAttribute('aria-label','Page '+n+', '+STATUS[rec.s|0]+
-        ', owner '+(OWNER_FULL[rec.o]||'unassigned')+(rec.n?', '+rec.n:'')+
+        ', '+(ol.length>1?'owners ':'owner ')+ownNames(rec.o)+(rec.n?', '+rec.n:'')+
         (cc.open?'. '+cc.open+' correction'+(cc.open===1?'':'s')+' open'+
           (cc.crit?', '+cc.crit+' critical':''):'')+
         (note?'. Note: '+note:''));
@@ -2453,9 +2482,17 @@ function openDetail(p){
     st.appendChild(b);
   });
   var ow=$('fpdOwner'); ow.innerHTML='';
+  var cur=ownList(rec.o);
   OWNERS.forEach(function(o){
-    var b=el('button',(rec.o||'—')===o?'on':'', o==='—'?'Nobody':OWNER_FULL[o]); b.type='button';
-    b.addEventListener('click', function(){ setFP(p,{o:o}); });
+    var on = o==='\u2014' ? !cur.length : cur.indexOf(o)>=0;
+    var b=el('button',on?'on':'', o==='\u2014'?'Nobody':OWNER_FULL[o]); b.type='button';
+    b.setAttribute('aria-pressed', on?'true':'false');
+    b.addEventListener('click', function(){
+      if(o==='\u2014'){ setFP(p,{o:'\u2014'}); return; }
+      var next=cur.slice(), i=next.indexOf(o);
+      if(i>=0) next.splice(i,1); else next.push(o);
+      setFP(p,{o:ownJoin(next)});
+    });
     ow.appendChild(b);
   });
   var nn=$('fpdNotes'); nn.value=rec.note||'';
@@ -3413,7 +3450,7 @@ document.addEventListener('change', function(e){
 var SEEN={fp:false, corr:false}, FLASHP={}, FLASHC={}, FLASH_MS=6000;
 function fpWhat(a, b){
   if((a.s|0)!==(b.s|0)) return STATUS[b.s|0];
-  if((a.o||'')!==(b.o||'')) return (b.o && b.o!=='—') ? 'owner '+b.o : 'unassigned';
+  if((a.o||'')!==(b.o||'')) return ownList(b.o).length ? ownNames(b.o) : 'unassigned';
   if((a.n||'')!==(b.n||'')) return 'renamed';
   if((a.note||'')!==(b.note||'')) return 'note';
   return null;
@@ -3569,7 +3606,7 @@ $('fpCopy').addEventListener('click', function(){
   var out=S.title+'\nFlat plan\n\n';
   for(var i=1;i<=(S.pages|0);i++){
     var r=S.fp[i]||{s:0,o:'—',n:''};
-    out+='p'+(i<10?' ':'')+i+'  '+STATUS[r.s|0]+(r.o&&r.o!=='—'?'  ('+OWNER_FULL[r.o]+')':'')+(r.n?'  '+r.n:'')+'\n';
+    out+='p'+(i<10?' ':'')+i+'  '+STATUS[r.s|0]+(ownList(r.o).length?'  ('+ownNames(r.o)+')':'')+(r.n?'  '+r.n:'')+'\n';
     if(r.note) out+='      note: '+String(r.note).replace(/\n+/g,' ')+'\n';
   }
   copyText(out,'Flat plan copied');

@@ -201,6 +201,18 @@ statuses the same way, the summary line counts every stage, and the page
 panel's status buttons carry the same swatches. Colors are `--pg0` to `--pg6`,
 with tile ink at 6:1 or better in light mode and 4.7:1 or better in dark.
 
+## Page owners
+
+A page can have any mix of Connor, Amanda and Jakeel. In the page panel,
+each name toggles on or off and **Nobody** clears them all. Owners are
+stored in the page's existing `o` field as codes joined with `+` in a fixed
+order (`A+J`), so a one-owner page looks exactly as it always did and older
+copies of the desk still read it. On the tile, one owner is the usual circle;
+several stack as initials in a slim upright badge, and the title keeps a
+strip clear beside it (three lines at most on a shared page; the full name is
+in the tooltip). The plain-text export, screen-reader labels and change
+highlights all name every owner.
+
 ## Reactions
 
 Small things that make the desk answer back. All of them stand still for
