@@ -106,6 +106,19 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 .top{position:sticky;top:0;z-index:40;height:var(--topbar);background:var(--card);border-bottom:1px solid var(--rule);
   display:flex;align-items:center;gap:16px;padding:0 20px}
 .top .brand{font-weight:700;font-size:16.5px;letter-spacing:-.02em;white-space:nowrap}
+
+/* ---- December on the wordmark ----
+   A snow cap over the letters and a wreath beside them, the way a scorebug
+   or a doodle does it. Switched on by date, so it retires itself. */
+.top .brand{display:inline-flex;align-items:center;gap:7px}
+.top .brand .bwm{position:relative;display:inline-block}
+.top .brand .snw,.top .brand .wr{display:none}
+.top .brand.xmas .snw{display:block;position:absolute;left:-2px;right:-2px;top:0;
+  height:8.5px;width:calc(100% + 4px);fill:#fff;
+  filter:drop-shadow(0 1px 0 rgba(20,28,45,.18)) drop-shadow(0 2px 3px rgba(20,28,45,.10));
+  pointer-events:none}
+.top .brand.xmas .wr{display:block;width:18px;height:18px;flex:none}
+@media(max-width:700px){ .top .brand.xmas .wr{width:16px;height:16px} }
 .top .iss{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top .sp{flex:1}
 .chip{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;
@@ -447,6 +460,7 @@ textarea.inp{resize:vertical;min-height:72px;line-height:1.55}
 .pup .pupnose{fill:#2b1a11}
 .pup .pupeye{fill:#1d120b}
 .pup .pupear{fill:#5c3c26}
+.pup .puptail path{fill:none;stroke:#6f4a30;stroke-linecap:round}
 .pup .pupglint{fill:#fff;opacity:.85}
 .pup .pupmouth{fill:none;stroke:#3a2416;stroke-width:1.3;stroke-linecap:round}
 .pup.go .pupbod{animation:pupbob .26s ease-in-out infinite alternate}
@@ -1028,7 +1042,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
 <body>
 <div class="ribbon" id="ribbon" role="note"><span class="rb-k">Editing</span><span id="ribbonT">Catholic Agent &amp; Advisor, Vol. III</span></div>
 <header class="top">
-  <span class="brand">Production Desk</span>
+  <span class="brand" id="brand"><span class="bwm">Production Desk<svg class="snw" viewBox="0 0 100 11" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q6 2.4 13 5.4 Q20.5 1.2 28 5.2 Q36 1.6 44 5.8 Q52 1.3 60 5.2 Q68 1.7 76 5.2 Q84 1.2 92 5.6 Q96.5 7.4 100 6.4 L100 11 L0 11 Z"/><circle cx="19" cy="8.4" r="1.5"/><circle cx="50" cy="9" r="1.7"/><circle cx="83" cy="8.2" r="1.4"/></svg></span><svg class="wr" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10.6" r="7.4" fill="none" stroke="#2f7d4f" stroke-width="4.4"/><circle cx="12" cy="10.6" r="7.4" fill="none" stroke="#49a570" stroke-width="2" stroke-dasharray="1.8 3.2" stroke-linecap="round"/><circle cx="6.5" cy="7.3" r="1.25" fill="#c7312b"/><circle cx="17.3" cy="7.1" r="1.15" fill="#c7312b"/><circle cx="16.8" cy="14.6" r="1.15" fill="#c7312b"/><circle cx="7.1" cy="14.4" r="1.05" fill="#c7312b"/><path d="M12 18.1 l-3.4 2.9 .6-3.4z" fill="#c7312b"/><path d="M12 18.1 l3.4 2.9 -.6-3.4z" fill="#c7312b"/><circle cx="12" cy="18" r="1.35" fill="#9e221d"/></svg></span>
   <span class="iss" id="topIss">Catholic Agent &amp; Advisor, Vol. III</span>
   <div class="search">
     <input id="q" type="search" placeholder="Search everything" autocomplete="off"
@@ -1849,7 +1863,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    <g class="pupbod">
     <g class="pupleg pl3"><rect x="24" y="46" width="6.6" height="18" rx="3.3"/><circle cx="27.3" cy="65" r="4.4"/></g>
     <g class="pupleg pl4"><rect x="56" y="46" width="6.6" height="18" rx="3.3"/><circle cx="59.3" cy="65" r="4.4"/></g>
-    <g class="puptail"><path d="M28.3 31.8 L11.1 16.2 L9.1 18.0 L23.7 36.2 Z"/><circle cx="10.1" cy="17.1" r="1.5"/></g>
+    <g class="puptail"><path d="M26 34 Q20.5 28 16.5 22.5" stroke-width="6.4"/><path d="M16.5 22.5 Q12.6 17.4 12 14.2" stroke-width="4.6"/><path d="M12 14.2 Q11.4 10.4 15.2 9.9" stroke-width="3.3"/></g>
     <g>
      <circle cx="28" cy="40" r="14"/><ellipse cx="48" cy="40" rx="20" ry="12.5"/><circle cx="64" cy="39" r="12.5"/>
      <!-- merle: small irregular dilute patches, a few darker, low contrast -->
@@ -1922,7 +1936,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-15n';
+var BUILD='2026-12-15o';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -3609,6 +3623,16 @@ document.addEventListener('change', function(e){
 
 
 
+
+
+/* December through Epiphany, then it takes itself down. */
+(function(){
+  try{
+    var d=new Date(), m=d.getMonth(), day=d.getDate();
+    if(!(m===11 || (m===0 && day<=6))) return;
+    var br=$('brand'); if(br) br.classList.add('xmas');
+  }catch(e){}
+})();
 
 /* She turns up half a minute in, then wanders back every so often. Paused
    while the tab is hidden, so nobody returns to a puppy mid-stride. */
