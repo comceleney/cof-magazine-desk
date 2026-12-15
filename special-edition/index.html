@@ -44,7 +44,7 @@ src:url(data:font/woff2;base64,d09GMgABAAAAALhoABYAAAABSPwAALfvAAEAAAAAAAAAAAAAA
   --ink:#16203a; --ink2:#46536b; --muted:#65718a;
   --rule:#d8dee9; --hair:#eef1f6;
   --cof-navy:#1d2f5d; --cof-blue:#235dab; --cof-gold:#a18958;
-  --navy:#1d2f5d; --blue:#235dab; --gold:#8a7244; --gold-br:#a18958; --on-solid:#ffffff; --paw:rgba(96,110,136,.34);
+  --navy:#1d2f5d; --blue:#235dab; --gold:#8a7244; --gold-br:#a18958; --on-solid:#ffffff; --paw:rgba(96,110,136,.34); --drift:#eef3fb; --drift-edge:rgba(120,140,170,.42); --frost-op:.13; --flake:#eaf1fb; --flake-edge:rgba(72,98,140,.48);
   --brick:#a8372a; --green:#235dab; --plum:#1d2f5d;
   --acc:#235dab; --acc-ink:#ffffff;
   --band:#1d2f5d; --band-ink:#ffffff;
@@ -69,7 +69,7 @@ src:url(data:font/woff2;base64,d09GMgABAAAAALhoABYAAAABSPwAALfvAAEAAAAAAAAAAAAAA
   --ink:#e7ebf2; --ink2:#aeb8ca; --muted:#8d97a9;
   --rule:#2f3950; --hair:#232c3e;
   --cof-navy:#1d2f5d; --cof-blue:#235dab; --cof-gold:#a18958;
-  --navy:#9db4e0; --blue:#6ea8ea; --gold:#c9ab76; --gold-br:#c9ab76; --on-solid:#1b2231; --paw:rgba(214,226,244,.26);
+  --navy:#9db4e0; --blue:#6ea8ea; --gold:#c9ab76; --gold-br:#c9ab76; --on-solid:#1b2231; --paw:rgba(214,226,244,.26); --drift:rgba(206,221,242,.80); --drift-edge:rgba(255,255,255,.30); --frost-op:.10; --flake:#ffffff; --flake-edge:rgba(255,255,255,.42);
   --brick:#e8836b; --green:#6ea8ea; --plum:#9db4e0;
   --acc:#6ea8ea; --acc-ink:#0b1017;
   --band:#16233f; --band-ink:#e9eef7;
@@ -84,7 +84,7 @@ src:url(data:font/woff2;base64,d09GMgABAAAAALhoABYAAAABSPwAALfvAAEAAAAAAAAAAAAAA
   --ink:#e7ebf2; --ink2:#aeb8ca; --muted:#8d97a9;
   --rule:#2f3950; --hair:#232c3e;
   --cof-navy:#1d2f5d; --cof-blue:#235dab; --cof-gold:#a18958;
-  --navy:#9db4e0; --blue:#6ea8ea; --gold:#c9ab76; --gold-br:#c9ab76; --on-solid:#1b2231; --paw:rgba(214,226,244,.26);
+  --navy:#9db4e0; --blue:#6ea8ea; --gold:#c9ab76; --gold-br:#c9ab76; --on-solid:#1b2231; --paw:rgba(214,226,244,.26); --drift:rgba(206,221,242,.80); --drift-edge:rgba(255,255,255,.30); --frost-op:.10; --flake:#ffffff; --flake-edge:rgba(255,255,255,.42);
   --brick:#e8836b; --green:#6ea8ea; --plum:#9db4e0;
   --acc:#6ea8ea; --acc-ink:#0b1017;
   --band:#16233f; --band-ink:#e9eef7;
@@ -440,6 +440,46 @@ textarea.inp{resize:vertical;min-height:72px;line-height:1.55}
 .arrange .pg{animation:jiggle .42s ease-in-out infinite alternate}
 .arrange .pg:nth-child(even){animation-delay:-.21s}
 @keyframes jiggle{from{transform:rotate(-.65deg)}to{transform:rotate(.65deg)}}
+/* ---- the drift ----
+   Builds while Lumi is out so the prints have somewhere to be, then melts.
+   Tinted and edged rather than plain white, or it reads as a hole in the
+   page on a light background. */
+.drift{position:absolute;left:0;right:0;bottom:0;width:100%;height:22px;
+  fill:var(--drift);opacity:0;transition:opacity 2.4s ease;
+  filter:drop-shadow(0 -1px 0 var(--drift-edge));pointer-events:none}
+.puprun.snowy .drift{opacity:1;transition:opacity 3.2s ease}
+/* ---- frost ----
+   Four corners, barely there. Decoration, never a surface. */
+.frostbox{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.frostbox span{position:absolute;width:150px;height:150px;opacity:var(--frost-op);
+  display:block}
+.frostbox .frost{width:100%;height:100%;display:block;stroke-opacity:.9}
+.frostbox .f1{top:0;left:0}
+.frostbox .f2{top:0;right:0;transform:scaleX(-1)}
+.frostbox .f3{bottom:0;left:0;transform:scaleY(-1)}
+.frostbox .f4{bottom:0;right:0;transform:scale(-1,-1)}
+@media(max-width:700px){ .frostbox span{width:96px;height:96px} }
+/* ---- snow on the Today band ---- */
+.band{position:relative;overflow:hidden}
+.bandsnow{display:none;position:absolute;left:0;top:0;width:100%;height:11px;
+  fill:#fff;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(10,18,32,.18))}
+.xmasOn .bandsnow{display:block}
+/* ---- flakes puffed off a tile, and the ship-day flurry ---- */
+.puff{position:fixed;z-index:46;border-radius:50%;background:var(--flake);pointer-events:none;
+  box-shadow:0 0 0 .7px var(--flake-edge),0 1px 2px rgba(60,82,120,.16);
+  animation:puffout .9s ease-out forwards}
+@keyframes puffout{0%{opacity:0;transform:translate(0,0) scale(.5)}
+  18%{opacity:1}
+  100%{opacity:0;transform:translate(var(--px),var(--py)) scale(1)}}
+.flurry{position:fixed;inset:0;z-index:47;pointer-events:none;overflow:hidden}
+.flurry i{position:absolute;top:-14px;display:block;border-radius:50%;background:var(--flake);
+  box-shadow:0 0 0 .7px var(--flake-edge),0 1px 2px rgba(60,82,120,.14);
+  animation:flurryfall linear forwards}
+@keyframes flurryfall{to{transform:translate3d(var(--dx),108vh,0)}}
+@media(prefers-reduced-motion:reduce){
+  .drift,.frostbox,.puff,.flurry{display:none}
+}
+@media print{ .frostbox,.drift,.bandsnow,.flurry{display:none} }
 /* ---- snow in the ribbon ----
    Confined to the one dark band at the top. It is a label, not a work
    surface, so a little motion there costs nobody anything. */
@@ -1116,7 +1156,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
 
   <!-- ============ TODAY ============ -->
   <section class="view" id="v-today">
-    <div class="band">
+    <div class="band"><svg class="bandsnow" viewBox="0 0 300 13" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9 Q18 2.5 38 6.5 Q60 1.5 82 6 Q104 2 126 6.8 Q150 1.5 172 6.2 Q194 2 216 6.5 Q238 1.8 260 6.4 Q280 2.5 300 7 L300 13 L0 13 Z"/><circle cx="55" cy="9.4" r="1.9"/><circle cx="148" cy="10" r="2.1"/><circle cx="243" cy="9.2" r="1.8"/></svg>
       <div class="bk">Live &middot; <i id="bIss">Catholic Forester Special Edition</i></div>
       <div class="bb" id="bMain">&nbsp;</div>
       <button class="btn small shipbtn hide" id="shipBtn" type="button">Files are uploaded and approved</button>
@@ -1869,7 +1909,10 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
 <!-- A brown merle mini poodle, after half a minute. Decoration only:
      the strip is clipped so nothing can widen the page, and nothing in
      here takes a pointer event. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="frostsym" viewBox="0 0 110 110"><path d="M0 0 72 11 M18 3 40 -13 M18 3 36 22 M36 6 55 -10 M36 6 55 22 M54 9 77 -2 M54 9 71 24 M0 0 58 26 M15 6 38 2 M15 6 25 23 M29 13 53 9 M29 13 42 35 M44 19 65 11 M44 19 59 40 M0 0 57 49 M14 12 44 15 M14 12 22 44 M28 25 59 22 M28 25 29 50 M43 37 73 38 M43 37 45 64 M0 0 31 50 M8 12 25 18 M8 12 4 30 M16 25 36 32 M16 25 16 46 M23 37 43 44 M23 37 17 61 M0 0 20 76 M5 19 23 35 M5 19 -4 42 M10 38 33 52 M10 38 3 64 M15 57 40 77 M15 57 5 82" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></symbol></svg>
+<div class="frostbox" aria-hidden="true"><span class="f1"><svg class="frost" viewBox="0 0 110 110"><use href="#frostsym"/></svg></span><span class="f2"><svg class="frost" viewBox="0 0 110 110"><use href="#frostsym"/></svg></span><span class="f3"><svg class="frost" viewBox="0 0 110 110"><use href="#frostsym"/></svg></span><span class="f4"><svg class="frost" viewBox="0 0 110 110"><use href="#frostsym"/></svg></span></div>
 <div class="puprun" id="pupRun" aria-hidden="true">
+ <svg class="drift" aria-hidden="true" viewBox="0 0 1200 26" preserveAspectRatio="none"><path d="M0 14 Q40 6 85 11 Q130 3 180 10 Q235 2 290 11 Q345 4 400 10 Q455 2 512 12 Q570 4 628 10 Q686 3 742 11 Q800 5 858 10 Q916 2 974 11 Q1032 4 1090 10 Q1146 3 1200 12 L1200 26 L0 26 Z"/></svg>
  <div class="pup" id="pup">
   <svg viewBox="0 0 102 76" xmlns="http://www.w3.org/2000/svg">
    <defs>
@@ -2906,7 +2949,11 @@ function fpDragEnd(cancel){
   var d=drag; drag=null;
   if(d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
   fpClearPreview();
-  if(!cancel && d.moved && d.to!==d.from) fpMove(d.from, d.to);
+  if(!cancel && d.moved && d.to!==d.from){
+    fpMove(d.from, d.to);
+    var landed=document.querySelector('#fp .pg[data-p="'+d.to+'"]');
+    if(landed) puffAt(landed);
+  }
   else renderFP();
 }
 
@@ -3586,14 +3633,14 @@ function confetti(){
 function celebratedKey(){ return 'cof-desk-celebrated:'+PFX()+(S.ship||''); }
 function celebrateOnce(){
   try{ if(localStorage.getItem(celebratedKey())) return; localStorage.setItem(celebratedKey(),'1'); }catch(e){}
-  confetti(); toast('Shipped. Nice work, everybody.');
+  confetti(); flurry(9000); toast('Shipped. Nice work, everybody.');
 }
 (function(){
   var sb=$('shipBtn'); if(!sb) return;
   sb.addEventListener('click', function(){
     S.shipped=S.ship; save(); push('settings/shipped', S.ship); renderToday();
     try{ localStorage.setItem(celebratedKey(),'1'); }catch(e){}
-    confetti();
+    confetti(); flurry(9000);
     toast('Shipped. Nice work.', {label:'Undo', fn:function(){
       S.shipped=null; save(); push('settings/shipped', null); renderToday(); toast('Back to ship day');
     }});
@@ -3698,6 +3745,7 @@ document.addEventListener('change', function(e){
     var d=new Date(), m=d.getMonth(), day=d.getDate();
     if(!(m===11 || (m===0 && day<=6))) return;
     var br=$('brand'); if(br) br.classList.add('xmas');
+    document.body.classList.add('xmasOn');
   }catch(e){}
 })();
 
@@ -3735,13 +3783,59 @@ document.addEventListener('change', function(e){
     function stroll(){
       if(document.visibilityState!=='visible'){ timer=setTimeout(stroll, 60000); return; }
       pup.classList.remove('go'); void pup.offsetWidth; pup.classList.add('go');
+      if(strip) strip.classList.add('snowy');
       tracks();
       setTimeout(function(){ pup.classList.remove('go'); }, WALK+200);
+      setTimeout(function(){ if(strip) strip.classList.remove('snowy'); }, WALK+2600);
       timer=setTimeout(stroll, WALK + 360000 + Math.random()*180000);
     }
     timer=setTimeout(stroll, 30000);
   }catch(e){}
 })();
+
+/* ---- a puff off a tile, and the ship-day flurry ----
+   Both are fire-and-forget: every node removes itself, and neither reads
+   any state, so a failure here cannot touch the board. */
+function puffAt(node){
+  try{
+    if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var r=node.getBoundingClientRect(), i, n=10;
+    for(i=0;i<n;i++){
+      var f=el('div','puff'), sz=2+Math.random()*3.4;
+      f.style.width=sz+'px'; f.style.height=sz+'px';
+      f.style.left=(r.left + Math.random()*r.width)+'px';
+      f.style.top=(r.top + r.height*0.15 + Math.random()*r.height*0.6)+'px';
+      f.style.setProperty('--px', Math.round(-26+Math.random()*52)+'px');
+      f.style.setProperty('--py', Math.round(-14-Math.random()*34)+'px');
+      f.style.animationDelay=Math.round(Math.random()*90)+'ms';
+      document.body.appendChild(f);
+      (function(node2){ setTimeout(function(){
+        if(node2.parentNode) node2.parentNode.removeChild(node2); }, 1100); })(f);
+    }
+  }catch(e){}
+}
+function flurry(ms){
+  try{
+    if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var box=el('div','flurry'), i, n=90;
+    for(i=0;i<n;i++){
+      var f=document.createElement('i'), sz=2+Math.random()*4.5;
+      f.style.width=sz+'px'; f.style.height=sz+'px';
+      f.style.left=(Math.random()*100)+'%';
+      f.style.opacity=(0.35+Math.random()*0.6).toFixed(2);
+      f.style.setProperty('--dx', Math.round(-70+Math.random()*140)+'px');
+      f.style.animationDuration=(3.4+Math.random()*4.6).toFixed(1)+'s';
+      f.style.animationDelay=(Math.random()*(ms/1000)*0.7).toFixed(1)+'s';
+      box.appendChild(f);
+    }
+    document.body.appendChild(box);
+    setTimeout(function(){
+      box.style.transition='opacity 1.6s ease'; box.style.opacity='0';
+      setTimeout(function(){ if(box.parentNode) box.parentNode.removeChild(box); }, 1700);
+    }, ms);
+  }catch(e){}
+}
+
 
 /* ---- easter eggs ----
    Strictly additive: extra listeners only, no preventDefault, nothing that
