@@ -517,6 +517,15 @@ textarea.inp{resize:vertical;min-height:72px;line-height:1.55}
 .pup .pupnose{fill:#2b1a11}
 .pup .pupeye{fill:#1d120b}
 .pup .pupear{fill:#5c3c26}
+/* She dresses for it only once the files are away. */
+.pup .pupscarf{display:none}
+.pup .pupscarf path,.pup .pupscarf circle{fill:#c7312b}
+body.isShipped .pup .pupscarf{display:block}
+.pup .pupscarf{transform-origin:70px 38px}
+body.isShipped .pup.go .pupscarf{animation:pupflop .52s ease-in-out infinite alternate}
+/* The city it started in. */
+.chistar{display:inline-flex;align-items:center;margin-left:6px;vertical-align:-2px}
+.chistar svg{width:10px;height:10px;display:block;fill:#c7312b;opacity:.72}
 .pup .puptail path{fill:none;stroke:#6f4a30;stroke-linecap:round}
 .pup .pupglint{fill:#fff;opacity:.85}
 .pup .pupmouth{fill:none;stroke:#3a2416;stroke-width:1.3;stroke-linecap:round}
@@ -1964,7 +1973,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
      <path d="M86 32.6q3.2 2 6.2 0" class="pupmouth"/>
      <circle cx="80.5" cy="21.5" r="2" class="pupeye"/>
      <circle cx="81.2" cy="20.8" r=".7" class="pupglint"/>
-     <g class="pupear"><ellipse cx="68" cy="30" rx="5.6" ry="11"/><circle cx="67" cy="39" r="5.6"/></g>
+     <g class="pupscarf"><path d="M63.5 35.5 Q70 39.5 77 35.5 L78.5 40 Q70.5 44.5 62.5 40 Z"/><path d="M63.6 39.4 L59.6 48.6 L64.4 50.2 L66.6 41.2 Z"/><circle cx="63.2" cy="50.4" r="2.1"/></g><g class="pupear"><ellipse cx="68" cy="30" rx="5.6" ry="11"/><circle cx="67" cy="39" r="5.6"/></g>
     </g>
    </g>
   </svg>
@@ -2469,6 +2478,7 @@ function renderToday(){
   /* Files approved counts only for the files date it was marked on, so
      moving the date or starting a new issue clears it by itself. */
   var shipped=!!(ship && S.shipped && S.shipped===S.ship);
+  document.body.classList.toggle('isShipped', shipped);
   if(!ship){ $('bMain').textContent='Set a ship date in Issue settings'; }
   else if(shipped){ $('bMain').textContent='Shipped. Page files uploaded and approved '+fmtLong(ship)+'.'; }
   else if(t>ship){ $('bMain').textContent='At the printer. Files went out '+fmtLong(ship)+'.'; }
@@ -2870,7 +2880,7 @@ function renderPgCorr(p){
     var cb=el('input'); cb.type='checkbox'; cb.checked=!!c.done;
     cb.setAttribute('aria-label','Tick off correction '+c.id+' on page '+p);
     cb.addEventListener('change', function(){
-      c.done=cb.checked; save(); push('corr/'+c.id+'/done', cb.checked);
+      c.done=cb.checked; noteTick(cb.checked); save(); push('corr/'+c.id+'/done', cb.checked);
       /* The tile badge, the full list and Today all read this number. */
       renderPgCorr(p); renderFP(); renderCorr(); renderToday();
     });
@@ -3000,7 +3010,10 @@ function fpDragEnd(cancel){
     var landed=document.querySelector('#fp .pg[data-p="'+d.to+'"]');
     if(landed) puffAt(landed);
   }
-  else renderFP();
+  else {
+    if(!cancel && d.moved && d.to===d.from) toast('Bold restructuring.');
+    renderFP();
+  }
 }
 
 /* Outside rearrange mode a press has to earn the drag: a hold, the way a
@@ -3206,6 +3219,20 @@ function cmBlock(c){
   wrap.appendChild(thread);
   return wrap;
 }
+/* Somebody grinding through the list deserves noticing, once. */
+var TICKS=[], TICKSAID=false;
+function noteTick(on){
+  if(!on) return;
+  var now=Date.now();
+  TICKS.push(now);
+  TICKS=TICKS.filter(function(x){ return now-x < 3600000; });
+  if(TICKS.length>=20 && !TICKSAID){
+    TICKSAID=true;
+    /* Every tick already raises its own toast, so wait for that one to
+       have its moment rather than stepping on it. */
+    setTimeout(function(){ toast('Twenty down in an hour. Somebody is having a day.'); }, 1400);
+  }
+}
 function renderCorr(){
   renderFilter();
   var l=$('cList'); l.innerHTML='';
@@ -3218,7 +3245,7 @@ function renderCorr(){
       var row=el('div','corr'+(c.done?' done':'')); row.setAttribute('data-id', c.id);
       var cb=el('input'); cb.type='checkbox'; cb.checked=!!c.done;
       cb.addEventListener('change', function(){
-        c.done=cb.checked; save(); push('corr/'+c.id+'/done', cb.checked);
+        c.done=cb.checked; noteTick(cb.checked); save(); push('corr/'+c.id+'/done', cb.checked);
         /* Let the row play its exit before the list rebuilds under it.
            Only when it is actually leaving: under Everything or Ticked
            off it stays on screen, and animating it out then back in
@@ -3836,6 +3863,20 @@ document.addEventListener('change', function(e){
       timer=setTimeout(stroll, WALK + 360000 + Math.random()*180000);
     }
     timer=setTimeout(stroll, 30000);
+    /* Typing her name brings her out now rather than later. */
+    var typed='';
+    document.addEventListener('keydown', function(e){
+      var el0=e.target||{}, tag=(el0.tagName||'').toLowerCase();
+      if(tag==='input'||tag==='textarea'||el0.isContentEditable) return;
+      if(!e.key || e.key.length!==1) return;
+      typed=(typed+e.key.toLowerCase()).slice(-4);
+      if(typed!=='lumi') return;
+      typed='';
+      if(pup.classList.contains('go')) return;
+      clearTimeout(timer);
+      stroll();
+    });
+
   }catch(e){}
 })();
 
@@ -3882,6 +3923,62 @@ function flurry(ms){
   }catch(e){}
 }
 
+
+/* ---- the second batch ----
+   Additive listeners only. Every one of these can fail without the desk
+   noticing. */
+(function(){
+  try{
+    /* A page number in the search box goes straight to that page. */
+    var q=$('q');
+    if(q) q.addEventListener('keydown', function(e){
+      if(e.key!=='Enter') return;
+      var v=q.value.trim();
+      if(!/^\d{1,3}$/.test(v)) return;
+      var n=parseInt(v,10);
+      if(n<1 || n>(S.pages|0)) return;
+      e.preventDefault();
+      q.value=''; q.blur();
+      go('flatplan');
+      setTimeout(function(){ openDetail(n); }, 70);
+    });
+
+    /* Hold the countdown to see it in calendar days instead. */
+    var tc=$('topChip'), tt=$('topChipT'), hold=null, held=false, was='';
+    if(tc && tt){
+      var grab=function(){
+        clearTimeout(hold);
+        hold=setTimeout(function(){
+          var ship=parseD(S.ship), t0=today();
+          if(!ship || t0>ship) return;
+          held=true; was=tt.textContent;
+          var cal=calDays(t0, ship);
+          tt.textContent=cal+' calendar day'+(cal===1?'':'s');
+        }, 600);
+      };
+      var drop=function(){
+        clearTimeout(hold);
+        if(held){ held=false; tt.textContent=was; }
+      };
+      tc.addEventListener('pointerdown', grab);
+      ['pointerup','pointerleave','pointercancel','blur'].forEach(function(ev){
+        tc.addEventListener(ev, drop);
+      });
+    }
+
+    /* A quiet word at either end of the day, once per day. */
+    (function(){
+      var h=new Date().getHours();
+      if(h>=7 && h<22) return;
+      var k='cof-desk-hours:'+new Date().toDateString();
+      try{ if(localStorage.getItem(k)) return; localStorage.setItem(k,'1'); }catch(e){ return; }
+      setTimeout(function(){
+        toast(h<7 ? 'Early start. Everything is where you left it.'
+                  : 'Still here. Everything is saved.');
+      }, 2600);
+    })();
+  }catch(e){}
+})();
 
 /* ---- easter eggs ----
    Strictly additive: extra listeners only, no preventDefault, nothing that
@@ -4471,6 +4568,11 @@ if(bn){
   } else { txt='build '+BUILD; }
   var bd=el('div','build lu','<span class="lut">'+esc(txt)+'</span>'+(fresh?'<span class="lunew">New</span>':''));
   bd.title=fresh ? 'This desk has been updated since you last opened it' : 'Build '+BUILD+' \u00B7 when this page was last published';
+  /* Chicago, 1883. */
+  var star=el('span','chistar','<svg viewBox="0 0 24 24" aria-hidden="true">'+
+    '<path d="M12 1.6l2.1 6.6h6.9l-5.6 4 2.2 6.6-5.6-4.1-5.6 4.1 2.2-6.6-5.6-4h6.9z"/></svg>');
+  star.title='Catholic Order of Foresters, Chicago, 1883';
+  bd.appendChild(star);
   bn.parentNode.appendChild(bd);
   if(fresh) setTimeout(function(){ var n=bd.querySelector('.lunew'); if(n) n.classList.add('out'); }, 12000);
 }
