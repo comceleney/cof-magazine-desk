@@ -739,6 +739,48 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
 @media (forced-colors:active){.build.lu .lut{background:none;color:CanvasText}}
 .h2row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:6px 0 14px}
 .btn.small{font-size:13px;padding:7px 13px}
+/* ---- What changed ----
+   The flash system shows changes that land while you are watching. This
+   shows the ones that landed while you were not: the first snapshot after
+   load, which the flash code deliberately drops, diffed against a baseline
+   kept in this browser. */
+.chip.chg{position:relative;cursor:pointer;border:0;padding:0 9px;gap:0}
+.chip.chg .rv{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.1;
+  stroke-linecap:round;stroke-linejoin:round;transform-origin:50% 50%}
+.chip.chg.spin .rv{animation:rvspin .72s cubic-bezier(.3,.05,.2,1)}
+@keyframes rvspin{to{transform:rotate(360deg)}}
+.chip.chg.pop{animation:rvpop .5s ease-out}
+@keyframes rvpop{0%{transform:scale(1)}35%{transform:scale(1.14)}100%{transform:scale(1)}}
+.chip.chg.has{background:var(--brick-soft);color:var(--brick)}
+.chg-n{position:absolute;top:-4px;right:-4px;min-width:15px;height:15px;padding:0 3px;
+  border-radius:999px;background:var(--brick);color:var(--on-solid);
+  font-size:9.5px;font-weight:700;line-height:15px;text-align:center;
+  box-shadow:0 0 0 1.5px var(--card)}
+.chgwrap{position:fixed;z-index:60;top:52px;right:14px;width:min(380px,calc(100vw - 28px));
+  max-height:min(62vh,520px);display:flex;flex-direction:column;
+  background:var(--card);border:1px solid var(--hair);border-radius:var(--r2);
+  box-shadow:0 18px 44px rgba(10,16,28,.22);overflow:hidden;
+  transform-origin:top right;animation:chgin .22s cubic-bezier(.2,.8,.3,1)}
+@keyframes chgin{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+.chghead{display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid var(--hair);flex:0 0 auto}
+.chghead b{font-size:13px}
+.chghead .sp{flex:1 1 auto}
+.chglist{overflow:auto;-webkit-overflow-scrolling:touch;padding:4px 0}
+.chgrow{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;
+  padding:9px 13px;background:none;border:0;cursor:pointer;font:inherit;color:inherit}
+.chgrow:hover,.chgrow:focus-visible{background:var(--desk-soft)}
+.chgrow .wd{width:5px;height:5px;border-radius:999px;background:var(--desk);margin-top:7px;flex:0 0 auto}
+.chgrow .bd{min-width:0;flex:1 1 auto}
+.chgrow .l1{display:block;font-size:12.5px;line-height:1.35}
+.chgrow .l2{display:block;font-size:11px;color:var(--muted);margin-top:2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chgnone{padding:22px 16px;text-align:center;color:var(--muted);font-size:12.5px}
+.chgnone .tick{display:block;font-size:22px;color:var(--pg6);margin-bottom:6px}
+@media(max-width:620px){ .chgwrap{top:auto;bottom:12px;right:12px;left:12px;width:auto;max-height:58vh} }
+@media(prefers-reduced-motion:reduce){
+  .chip.chg.spin .rv,.chip.chg.pop{animation:none}
+  .chgwrap{animation:none}
+}
 .chip.save{border:0;background:none;cursor:pointer;font:inherit;display:inline-flex;align-items:center;
   gap:5px;padding:4px 8px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--muted);
   transition:color .18s,background .18s}
@@ -766,7 +808,49 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
   .top #topChip{order:9}
 }
 @media(max-width:620px){
-  .chip.save{padding:4px 6px;gap:0}
+  /* ---- What changed ----
+   The flash system shows changes that land while you are watching. This
+   shows the ones that landed while you were not: the first snapshot after
+   load, which the flash code deliberately drops, diffed against a baseline
+   kept in this browser. */
+.chip.chg{position:relative;cursor:pointer;border:0;padding:0 9px;gap:0}
+.chip.chg .rv{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.1;
+  stroke-linecap:round;stroke-linejoin:round;transform-origin:50% 50%}
+.chip.chg.spin .rv{animation:rvspin .72s cubic-bezier(.3,.05,.2,1)}
+@keyframes rvspin{to{transform:rotate(360deg)}}
+.chip.chg.pop{animation:rvpop .5s ease-out}
+@keyframes rvpop{0%{transform:scale(1)}35%{transform:scale(1.14)}100%{transform:scale(1)}}
+.chip.chg.has{background:var(--brick-soft);color:var(--brick)}
+.chg-n{position:absolute;top:-4px;right:-4px;min-width:15px;height:15px;padding:0 3px;
+  border-radius:999px;background:var(--brick);color:var(--on-solid);
+  font-size:9.5px;font-weight:700;line-height:15px;text-align:center;
+  box-shadow:0 0 0 1.5px var(--card)}
+.chgwrap{position:fixed;z-index:60;top:52px;right:14px;width:min(380px,calc(100vw - 28px));
+  max-height:min(62vh,520px);display:flex;flex-direction:column;
+  background:var(--card);border:1px solid var(--hair);border-radius:var(--r2);
+  box-shadow:0 18px 44px rgba(10,16,28,.22);overflow:hidden;
+  transform-origin:top right;animation:chgin .22s cubic-bezier(.2,.8,.3,1)}
+@keyframes chgin{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+.chghead{display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid var(--hair);flex:0 0 auto}
+.chghead b{font-size:13px}
+.chghead .sp{flex:1 1 auto}
+.chglist{overflow:auto;-webkit-overflow-scrolling:touch;padding:4px 0}
+.chgrow{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;
+  padding:9px 13px;background:none;border:0;cursor:pointer;font:inherit;color:inherit}
+.chgrow:hover,.chgrow:focus-visible{background:var(--desk-soft)}
+.chgrow .wd{width:5px;height:5px;border-radius:999px;background:var(--desk);margin-top:7px;flex:0 0 auto}
+.chgrow .bd{min-width:0;flex:1 1 auto}
+.chgrow .l1{display:block;font-size:12.5px;line-height:1.35}
+.chgrow .l2{display:block;font-size:11px;color:var(--muted);margin-top:2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chgnone{padding:22px 16px;text-align:center;color:var(--muted);font-size:12.5px}
+.chgnone .tick{display:block;font-size:22px;color:var(--pg6);margin-bottom:6px}
+@media(max-width:620px){ .chgwrap{top:auto;bottom:12px;right:12px;left:12px;width:auto;max-height:58vh} }
+@media(prefers-reduced-motion:reduce){
+  .chip.chg.spin .rv,.chip.chg.pop{animation:none}
+  .chgwrap{animation:none}
+}
+.chip.save{padding:4px 6px;gap:0}
   .chip.save #saveChipT{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .chip.save .sv{width:16px;height:16px}
 }
@@ -935,6 +1019,11 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
   </div>
   <span class="sp"></span>
   <span class="chip hide" id="syncChip" title="Shared state" role="status" aria-live="polite"><span class="dot"></span><span id="syncChipT">&nbsp;</span></span>
+  <button class="chip chg" id="chgBtn" type="button" aria-haspopup="dialog" aria-expanded="false"
+          title="Refresh, and see what changed while you were away" aria-label="Refresh and see what changed">
+    <svg class="rv" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5v5h-5"/></svg>
+    <span class="chg-n hide" id="chgN">0</span>
+  </button>
   <button class="chip save" id="saveChip" type="button" title="Everything saves as you work. Press to commit anything still typing." aria-live="polite" aria-label="All changes saved"><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.2 5.2L20 7"/></svg><span id="saveChipT">Saved</span></button>
   <button class="btn small hide" id="installBtn" type="button">Install</button>
   <button class="btn small ico" id="themeBtn" type="button" aria-label="Theme" title="Theme"></button>
@@ -1716,6 +1805,14 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
 
   </main>
 </div>
+<div class="chgwrap hide" id="chgPanel" role="dialog" aria-label="What changed">
+  <div class="chghead">
+    <b>What changed</b><span class="sp"></span>
+    <button class="btn small dim" id="chgSeen" type="button">Mark all seen</button>
+  </div>
+  <div class="chglist" id="chgList"></div>
+</div>
+
 <aside class="dock" id="dock" aria-label="Team chat">
   <button class="dockhead" id="dockHead" type="button" aria-expanded="true" aria-controls="dockBody">
     <span class="dh-t">Chat</span>
@@ -1757,7 +1854,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-15b';
+var BUILD='2026-12-15g';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -3442,6 +3539,177 @@ document.addEventListener('change', function(e){
   list.addEventListener('pointercancel', end);
 })();
 
+
+/* ---- What changed while you were away ----
+   noteFpChanges and noteCorrChanges drop their first snapshot on purpose,
+   because flashing everything on load would be noise. That first snapshot
+   is exactly the set of changes made while this tab was shut, so instead
+   of dropping it we diff it against a baseline held in this browser and
+   keep it until the reader has actually looked. */
+var SINCE=[], SEENKEY='cof-desk-seen', SINCEKEY='cof-desk-since', MAXSINCE=80;
+/* Two keys, and they mean different things. The baseline is the state we
+   have already accounted for; the pending list is what we accounted for but
+   the reader has not seen yet. Advancing one without saving the other is how
+   changes get silently lost, so they are always written together. */
+function saveSince(){
+  try{ localStorage.setItem(SINCEKEY, JSON.stringify(SINCE)); }catch(e){}
+}
+function loadSince(){
+  try{ var r=localStorage.getItem(SINCEKEY); SINCE = r ? (JSON.parse(r)||[]) : []; }
+  catch(e){ SINCE=[]; }
+  if(!Array.isArray(SINCE)) SINCE=[];
+}
+function settle(){ writeSeen(); saveSince(); }
+
+function snapFp(fp){
+  var o={}, k; for(k in fp){ if(!fp.hasOwnProperty(k)) continue;
+    var r=fp[k]||{}; o[k]={s:r.s|0,o:r.o||'',n:r.n||'',note:r.note||''}; }
+  return o;
+}
+function snapCorr(arr){
+  var o={}; (arr||[]).forEach(function(c){ o[String(c.id)]={d:!!c.done,t:c.text||'',p:c.page|0}; });
+  return o;
+}
+function seenBase(){
+  try{ var r=localStorage.getItem(SEENKEY); return r ? JSON.parse(r) : null; }catch(e){ return null; }
+}
+function writeSeen(){
+  try{ localStorage.setItem(SEENKEY, JSON.stringify(
+    {fp:snapFp(S.fp||{}), corr:snapCorr(S.corr), t:Date.now()})); }catch(e){}
+}
+function pushSince(e){
+  for(var i=0;i<SINCE.length;i++){
+    if(SINCE[i].kind===e.kind && SINCE[i].key===e.key){ SINCE[i]=e; renderChgCount(); return; }
+  }
+  SINCE.push(e);
+  if(SINCE.length>MAXSINCE) SINCE.shift();
+  renderChgCount();
+}
+function ago(t){
+  var s=Math.max(0,(Date.now()-t)/1000);
+  if(s<90) return 'just now';
+  var m=Math.round(s/60); if(m<60) return m+' min ago';
+  var h=Math.round(m/60); if(h<24) return h+(h===1?' hour ago':' hours ago');
+  var d=Math.round(h/24); return d+(d===1?' day ago':' days ago');
+}
+/* The baseline has no author, so catch-up rows say what changed, not who. */
+function catchUpFp(next){
+  var base=seenBase(); if(!base||!base.fp) return;
+  var k, prev=base.fp;
+  for(k in next){
+    if(!next.hasOwnProperty(k)) continue;
+    var a=prev[k], bq=next[k]||{};
+    if(!a) continue;
+    var what=fpWhat(a,bq); if(!what) continue;
+    pushSince({kind:'page', key:k, who:firstName(bq.bn), what:what, away:true,
+               t:base.t, page:parseInt(k,10)||0,
+               label:'Page '+k+(bq.n?', '+bq.n:'')+' → '+what});
+  }
+}
+function catchUpCorr(nextObj){
+  var base=seenBase(); if(!base||!base.corr) return;
+  var prev=base.corr, id;
+  for(id in nextObj){
+    if(!nextObj.hasOwnProperty(id)) continue;
+    var n=nextObj[id]||{}, a=prev[id], what=null;
+    if(!a) what='added';
+    else if(!!a.d !== !!n.done) what = n.done ? 'ticked off' : 'reopened';
+    else if((a.t||'')!==(n.text||'')) what='edited';
+    if(!what) continue;
+    pushSince({kind:'corr', key:String(id), who:firstName(n.bn), what:what, away:true,
+               t:base.t, page:n.page|0,
+               label:'Correction '+what+' on page '+(n.page||'?'),
+               sub:String(n.text||'').slice(0,110)});
+  }
+}
+/* Firebase is the usual source of other people's edits, but it may be slow
+   or absent. Diffing what loaded from this browser against the baseline at
+   boot costs nothing and means the list still works offline. */
+function catchUpLocal(){
+  var base=seenBase(); if(!base) return;
+  var k, prev=base.fp||{}, cur=S.fp||{};
+  for(k in cur){
+    if(!cur.hasOwnProperty(k)) continue;
+    var a=prev[k]; if(!a) continue;
+    var what=fpWhat(a, cur[k]||{}); if(!what) continue;
+    pushSince({kind:'page', key:k, who:'Someone', what:what, away:true, t:base.t,
+               page:parseInt(k,10)||0,
+               label:'Page '+k+(cur[k].n?', '+cur[k].n:'')+' \u2192 '+what});
+  }
+  var pc=base.corr||{};
+  (S.corr||[]).forEach(function(c){
+    var a=pc[String(c.id)]; if(!a) return;
+    var w=null;
+    if(!!a.d !== !!c.done) w = c.done ? 'ticked off' : 'reopened';
+    else if((a.t||'')!==(c.text||'')) w='edited';
+    if(!w) return;
+    pushSince({kind:'corr', key:String(c.id), who:'Someone', what:w, away:true, t:base.t,
+               page:c.page|0, label:'Correction '+w+' on page '+(c.page||'?'),
+               sub:String(c.text||'').slice(0,110)});
+  });
+  settle();
+}
+function renderChgCount(){
+  var n=$('chgN'), btn=$('chgBtn'); if(!n||!btn) return;
+  var c=SINCE.length;
+  n.textContent = c>99 ? '99+' : String(c);
+  n.className = c ? 'chg-n' : 'chg-n hide';
+  btn.className = 'chip chg'+(c?' has':'');
+  btn.setAttribute('aria-label', c
+    ? c+' change'+(c===1?'':'s')+' since you last looked. Refresh and review.'
+    : 'Refresh and see what changed');
+}
+function chgWhen(e){
+  /* A catch-up row knows it happened before you looked, not when. Saying
+     "just now" about something from yesterday is worse than saying nothing. */
+  var when = e.away ? 'while you were away' : ago(e.t);
+  return (e.who && e.who!=='Someone') ? e.who+' · '+when : when;
+}
+function renderChg(){
+  var box=$('chgList'); if(!box) return;
+  box.innerHTML='';
+  if(!SINCE.length){
+    box.appendChild(el('div','chgnone','<span class="tick">✓</span>Nothing new since you last looked.'));
+    return;
+  }
+  SINCE.slice().reverse().forEach(function(e){
+    var row=el('button','chgrow');
+    row.type='button';
+    row.appendChild(el('span','wd'));
+    row.appendChild(el('span','bd',
+      '<span class="l1">'+esc(e.label)+'</span>'+
+      (e.sub?'<span class="l2">'+esc(e.sub)+'</span>':'')+
+      '<span class="l2">'+esc(chgWhen(e))+'</span>'));
+    row.addEventListener('click', function(){
+      closeChg();
+      if(e.kind==='page'){ go('flatplan'); setTimeout(function(){ openDetail(e.page); }, 60); }
+      else { go('corrections'); }
+    });
+    box.appendChild(row);
+  });
+}
+function openChg(){
+  renderChg();
+  $('chgPanel').classList.remove('hide');
+  $('chgBtn').setAttribute('aria-expanded','true');
+  document.addEventListener('keydown', chgEsc);
+  setTimeout(function(){ document.addEventListener('pointerdown', chgAway); }, 0);
+}
+function closeChg(){
+  var p=$('chgPanel'); if(!p || p.classList.contains('hide')) return;
+  p.classList.add('hide');
+  $('chgBtn').setAttribute('aria-expanded','false');
+  document.removeEventListener('keydown', chgEsc);
+  document.removeEventListener('pointerdown', chgAway);
+  /* Looking at it counts as seeing it. */
+  if(SINCE.length){ SINCE=[]; settle(); renderChgCount(); }
+}
+function chgEsc(e){ if(e.key==='Escape'){ closeChg(); $('chgBtn').focus(); } }
+function chgAway(e){
+  if($('chgPanel').contains(e.target) || $('chgBtn').contains(e.target)) return;
+  closeChg();
+}
+
 /* ---- change highlights ----
    When a page or a correction changes on someone else's desk, it lights
    up here for six seconds with their name. The first snapshot after
@@ -3456,7 +3724,7 @@ function fpWhat(a, b){
   return null;
 }
 function noteFpChanges(prev, next){
-  if(!SEEN.fp){ SEEN.fp=true; return; }
+  if(!SEEN.fp){ SEEN.fp=true; catchUpFp(next); return; }
   var keys={}, k; for(k in prev) keys[k]=1; for(k in next) keys[k]=1;
   var hits=[], who=null;
   for(k in keys){
@@ -3465,13 +3733,15 @@ function noteFpChanges(prev, next){
     if(b.by && b.by===meId()) continue;
     var nm=firstName(b.bn); who=who||nm;
     FLASHP[k]={who:nm, what:what, t:Date.now()}; hits.push([k,what]);
+    pushSince({kind:'page', key:k, who:nm, what:what, t:Date.now(),
+               page:parseInt(k,10)||0, label:'Page '+k+(b.n?', '+b.n:'')+' \u2192 '+what});
   }
   if(!hits.length) return;
   toast(hits.length===1 ? who+' · page '+hits[0][0]+' → '+hits[0][1] : who+' updated '+hits.length+' pages');
   setTimeout(applyFlashes, 0);
 }
 function noteCorrChanges(prevArr, nextObj){
-  if(!SEEN.corr){ SEEN.corr=true; return; }
+  if(!SEEN.corr){ SEEN.corr=true; catchUpCorr(nextObj); return; }
   var prev={}; prevArr.forEach(function(c){ prev[String(c.id)]=c; });
   var hits=[], who=null;
   for(var id in nextObj){
@@ -3484,8 +3754,12 @@ function noteCorrChanges(prevArr, nextObj){
     if(!what) continue;
     var nm=firstName(n.bn); who=who||nm;
     FLASHC[id]={who:nm, what:what, t:Date.now()}; hits.push([id,what,n.page]);
+    pushSince({kind:'corr', key:String(id), who:nm, what:what, t:Date.now(),
+               page:n.page|0, label:'Correction '+what+' on page '+(n.page||'?'),
+               sub:String(n.text||'').slice(0,110)});
   }
   if(!hits.length) return;
+  settle();
   toast(hits.length===1 ? who+' '+hits[0][1]+' a correction on page '+(hits[0][2]||'?') : who+' changed '+hits.length+' corrections');
   setTimeout(applyFlashes, 0);
 }
@@ -3935,6 +4209,27 @@ function startSync(){
     });
 }
 booted=true;
+
+/* What changed. The button is a real refresh: it redraws from current state
+   and opens the list. With nothing waiting it still answers, because a
+   button that does nothing visible feels broken. */
+(function(){
+  var btn=$('chgBtn'); if(!btn) return;
+  if(!seenBase()){ writeSeen(); saveSince(); }   /* first run: start even, not flooded */
+  else { loadSince(); catchUpLocal(); }
+  renderChgCount();
+  btn.addEventListener('click', function(){
+    if(!$('chgPanel').classList.contains('hide')){ closeChg(); return; }
+    btn.classList.remove('spin','pop'); void btn.offsetWidth;
+    btn.classList.add(SINCE.length ? 'pop' : 'spin');
+    renderFP(); renderCorr(); renderToday();
+    openChg();
+  });
+  $('chgSeen').addEventListener('click', function(){
+    SINCE=[]; settle(); renderChgCount(); renderChg();
+  });
+  /* Leaving without opening it keeps the list waiting for next time. */
+})();
 
 /* Nothing should die inside the debounce window. */
 $('saveChip').addEventListener('click', function(){ flushPend(); save(); });
