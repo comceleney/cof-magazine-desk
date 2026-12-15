@@ -130,7 +130,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
    and two pale fills only 6 dE apart would read as the same chip. Red is
    reserved for the connection state, so the countdown escalates with motion
    rather than a third hue. */
-.chip.ship{position:relative;overflow:hidden;isolation:isolate;background:var(--lv-b2);color:#0b1530;
+.chip.ship{position:relative;flex:none;overflow:hidden;isolation:isolate;background:var(--lv-b2);color:#0b1530;
   font-weight:800;letter-spacing:.01em;
   --lv-a:#22d3ee;--lv-b:#c084fc;--lv-c:#67e8f9;--lv-b1:#38bdf8;--lv-b2:#818cf8;--lv-b3:#c084fc;
   --lv-d:rgba(240,171,252,.9);--lv-e:rgba(45,212,191,.85);--lv-f:rgba(165,180,252,.9);
@@ -263,7 +263,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 @media(max-width:700px){#syncChip{display:none!important}}
 .chip .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
-@media(max-width:700px){.top{padding:0 14px;gap:10px}.top .iss{display:none}.top .brand{font-size:15px}}
+@media(max-width:700px){.top{padding:0 14px;gap:10px}.top .search{min-width:0;flex:1 1 60px}.top .iss{display:none}.top .brand{font-size:15px}}
 
 .search{position:relative;flex:1 1 300px;max-width:420px;min-width:0}
 .search input{width:100%;font-size:14.5px;padding:8px 13px;border:1px solid var(--rule);
@@ -1936,7 +1936,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-15o';
+var BUILD='2026-12-15p';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -2332,6 +2332,16 @@ function renderDesk(){
   [].forEach.call(document.querySelectorAll('[data-dest]'), function(e){
     e.textContent=e.getAttribute('data-dest')+' '+n; });
 }
+/* One label, three lengths. The chip hides its own overflow for the lava
+   lamp, so a label too wide for it is clipped with no sign that it happened.
+   On a phone it says less rather than saying it badly. */
+function shipLabel(left){
+  if(left<=1) return 'Ship day';
+  var w=window.innerWidth||1024;
+  if(w<=360) return left+'d';
+  if(w<=470) return left+'d to ship';
+  return left+' days to ship';
+}
 function renderToday(){
   renderDesk();
   var ship=parseD(S.ship), t=today();
@@ -2352,7 +2362,7 @@ function renderToday(){
     chip.textContent='Shipped'; tc.className='chip ship'; tc.setAttribute('data-heat','done');
   }
   else if(left!==null){
-    chip.textContent = left<=1 ? 'Ship day' : left+' days to ship';
+    chip.textContent = shipLabel(left);
     tc.className='chip ship'+(left<=2?' soon':'');
     tc.setAttribute('data-heat', left>=5?'0' : left===4?'1' : left===3?'2' : left===2?'3' : '4');
   }
@@ -2449,7 +2459,7 @@ function topChipOnly(){
   if(!chip) return;
   if(ship && t<=ship){
     var left=bizBetween(t,ship);
-    chip.textContent=left+' day'+(left===1?'':'s')+' to ship';
+    chip.textContent=shipLabel(left);
     $('topChip').className='chip ship'+(left<=2?' soon':'');
   }
 }
@@ -4416,6 +4426,14 @@ function startSync(){
     });
 }
 booted=true;
+
+/* Rotating the phone changes which label fits. */
+(function(){
+  var rt=null;
+  function again(){ clearTimeout(rt); rt=setTimeout(function(){ try{ renderToday(); }catch(e){} }, 120); }
+  window.addEventListener('resize', again);
+  window.addEventListener('orientationchange', again);
+})();
 
 /* What changed. The button is a real refresh: it redraws from current state
    and opens the list. With nothing waiting it still answers, because a
