@@ -181,6 +181,26 @@ the ribbon, the labels and the tab by itself. The tokens are `--desk`,
 `--desk-ink`, `--desk-soft` and `--desk-txt`, in the last `<style>` block of
 each file. Every text pair clears 4.5:1 in both themes.
 
+## Page status colors
+
+Each color family says whose hands the page is in:
+
+| Stage | Status | Color |
+| --- | --- | --- |
+| | Empty | gray |
+| Editorial | Assigned | purple |
+| Editorial | Copy in | blue |
+| Design | Designing | yellow |
+| Design | Designed | orange |
+| Sign-off | Proofed | light green |
+| Sign-off | Approved | deep green |
+
+Red is kept out of the flat plan on purpose: it means a critical
+correction and nothing else. The legend under the flat plan groups the
+statuses the same way, the summary line counts every stage, and the page
+panel's status buttons carry the same swatches. Colors are `--pg0` to `--pg6`,
+with tile ink at 6:1 or better in light mode and 4.7:1 or better in dark.
+
 ## Reactions
 
 Small things that make the desk answer back. All of them stand still for

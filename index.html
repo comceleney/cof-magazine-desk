@@ -50,7 +50,14 @@ src:url(data:font/woff2;base64,d09GMgABAAAAALhoABYAAAABSPwAALfvAAEAAAAAAAAAAAAAA
   --band:#1d2f5d; --band-ink:#ffffff;
   --navy-soft:#e7ebf3; --blue-soft:#e4edf8; --gold-soft:#f4efe4;
   --brick-soft:#fbeae7; --green-soft:#e4edf8; --plum-soft:#e7ebf3;
-  --pg0:#eceff4; --pg0-ink:#59636f; --pg1:#f9bdb6; --pg1-ink:#511710; --pg2:#f4766f; --pg2-ink:#4a110c; --pg3:#f5922f; --pg3-ink:#3a1f04; --pg4:#f6d32b; --pg4-ink:#3c3004; --pg5:#c9e053; --pg5-ink:#2b350b; --pg6:#10b981; --pg6-ink:#0b2b20;
+  /* Page status colors follow whose hands the page is in.
+     Editorial, cool:   1 Assigned purple, 2 Copy in blue
+     Design, warm:      3 Designing yellow, 4 Designed orange
+     Sign-off, green:   5 Proofed light green, 6 Approved deep green
+     0 Empty stays gray. Red is kept out of the flat plan on purpose: it
+     means a critical correction and nothing else. Tile ink is 6:1 or
+     better in light mode and 4.7:1 or better in dark. */
+  --pg0:#eceff4; --pg0-ink:#59636f; --pg1:#b9a5fb; --pg1-ink:#24104f; --pg2:#7cb4f7; --pg2-ink:#0a2342; --pg3:#f8d23c; --pg3-ink:#3c2f04; --pg4:#fb923c; --pg4-ink:#3a1504; --pg5:#8ee6a8; --pg5-ink:#0b3b1e; --pg6:#10b981; --pg6-ink:#0b2b20;
   --r:12px; --r2:8px; --r3:6px; --r4:4px;
   --sh:0 1px 2px rgba(22,32,58,.06),0 3px 10px rgba(22,32,58,.045);
   --shup:0 2px 4px rgba(22,32,58,.09),0 8px 24px rgba(22,32,58,.07);
@@ -68,7 +75,7 @@ src:url(data:font/woff2;base64,d09GMgABAAAAALhoABYAAAABSPwAALfvAAEAAAAAAAAAAAAAA
   --band:#16233f; --band-ink:#e9eef7;
   --navy-soft:#1b2437; --blue-soft:#15263c; --gold-soft:#2c2619;
   --brick-soft:#33201c; --green-soft:#15263c; --plum-soft:#1b2437;
-  --pg0:#1b2231; --pg0-ink:#8d97a9; --pg1:#d98f87; --pg1-ink:#330f0a; --pg2:#d45f58; --pg2-ink:#2d0b07; --pg3:#d47c22; --pg3-ink:#2b1703; --pg4:#d4ae1c; --pg4-ink:#2c2303; --pg5:#aec443; --pg5-ink:#232b08; --pg6:#18a06f; --pg6-ink:#06281c;
+  --pg0:#1b2231; --pg0-ink:#8d97a9; --pg1:#9b82ea; --pg1-ink:#140833; --pg2:#5b9be6; --pg2-ink:#061a33; --pg3:#d9b417; --pg3-ink:#2c2303; --pg4:#e27b2c; --pg4-ink:#2b1302; --pg5:#62cf88; --pg5-ink:#062a17; --pg6:#18a06f; --pg6-ink:#06281c;
   --sh:0 1px 2px rgba(0,0,0,.36),0 3px 10px rgba(0,0,0,.26);
   --shup:0 2px 4px rgba(0,0,0,.44),0 8px 24px rgba(0,0,0,.34);
   color-scheme:dark;}}
@@ -83,7 +90,7 @@ src:url(data:font/woff2;base64,d09GMgABAAAAALhoABYAAAABSPwAALfvAAEAAAAAAAAAAAAAA
   --band:#16233f; --band-ink:#e9eef7;
   --navy-soft:#1b2437; --blue-soft:#15263c; --gold-soft:#2c2619;
   --brick-soft:#33201c; --green-soft:#15263c; --plum-soft:#1b2437;
-  --pg0:#1b2231; --pg0-ink:#8d97a9; --pg1:#d98f87; --pg1-ink:#330f0a; --pg2:#d45f58; --pg2-ink:#2d0b07; --pg3:#d47c22; --pg3-ink:#2b1703; --pg4:#d4ae1c; --pg4-ink:#2c2303; --pg5:#aec443; --pg5-ink:#232b08; --pg6:#18a06f; --pg6-ink:#06281c;
+  --pg0:#1b2231; --pg0-ink:#8d97a9; --pg1:#9b82ea; --pg1-ink:#140833; --pg2:#5b9be6; --pg2-ink:#061a33; --pg3:#d9b417; --pg3-ink:#2c2303; --pg4:#e27b2c; --pg4-ink:#2b1302; --pg5:#62cf88; --pg5-ink:#062a17; --pg6:#18a06f; --pg6-ink:#06281c;
   --sh:0 1px 2px rgba(0,0,0,.36),0 3px 10px rgba(0,0,0,.26);
   --shup:0 2px 4px rgba(0,0,0,.44),0 8px 24px rgba(0,0,0,.34);
   color-scheme:dark;}
@@ -126,8 +133,8 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
      3  the day before: hot pink, fast
      4  ship day: every color at once, fastest
      done  files marked approved: mint and gold, slow again
-   Every color in every mix keeps the dark ink at 6:1 or better. The
-   colors sit outside the page-status hues and away from the red Live chip. */
+   Every color in every mix keeps the dark ink at 6:1 or better. It moves,
+   which no page status does, so it never reads as one. */
 .chip.ship::before,.chip.ship::after{content:"";position:absolute;inset:-120% -40%;z-index:-1;pointer-events:none}
 .chip.ship::before{
   background:
@@ -481,6 +488,10 @@ textarea.inp{resize:vertical;min-height:72px;line-height:1.55}
 .legend{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 0}
 .lg{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);padding:4px 11px;border-radius:999px;background:var(--sunk)}
 .lg i{width:11px;height:11px;border-radius:var(--r4);display:block;border:1px solid rgba(23,41,58,.22)}
+.lgg{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.lgg+.lgg{padding-left:10px;border-left:1px solid var(--hair)}
+.lgk{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-right:3px}
+#fpdStatus .sw{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(23,41,58,.22)}
 .pgdetail{margin-top:16px;padding:16px 18px;background:var(--sunk);border-radius:var(--r);border:1px solid var(--rule)}
 .pgdetail .ttl{font-weight:700;font-size:16px;margin-bottom:11px;letter-spacing:-.02em}
 .seg{display:inline-flex;flex-wrap:wrap;gap:5px}
@@ -2420,11 +2431,16 @@ function renderFP(){
 
   $('fpBar').style.width = total? Math.round(done/total*100)+'%' : '0%';
   $('fpSum').textContent = done+' of '+total+' pages approved. '+
-    sum[0]+' not started, '+sum[3]+' in design, '+sum[4]+' designed, '+sum[5]+' proofed.';
+    'Editorial: '+sum[1]+' assigned, '+sum[2]+' copy in. '+
+    'Design: '+sum[3]+' designing, '+sum[4]+' designed. '+
+    'Sign-off: '+sum[5]+' proofed. '+sum[0]+' empty.';
+  /* The legend groups the stages the way the colors do. */
   var lg=$('fpLegend'); lg.innerHTML='';
-  STATUS.forEach(function(s,i){ lg.appendChild(el('span','lg','<i data-sw="'+i+'"></i>'+esc(s))); });
-  var cols=['var(--pg0)','var(--pg1)','var(--pg2)','var(--pg3)','var(--pg4)','var(--pg5)','var(--pg6)'];
-  [].forEach.call(lg.querySelectorAll('i[data-sw]'), function(n){ n.style.background=cols[+n.getAttribute('data-sw')]; });
+  var sw=function(i){ return '<span class="lg"><i style="background:var(--pg'+i+')"></i>'+esc(STATUS[i])+'</span>'; };
+  lg.appendChild(el('span','lgg', sw(0)));
+  [['Editorial',[1,2]],['Design',[3,4]],['Sign-off',[5,6]]].forEach(function(g){
+    lg.appendChild(el('span','lgg','<span class="lgk">'+g[0]+'</span>'+g[1].map(sw).join('')));
+  });
 }
 function openDetail(p){
   var rec=S.fp[p]||{s:0,o:'—',n:''};
@@ -2432,7 +2448,7 @@ function openDetail(p){
   $('fpdTitle').textContent='Page '+p+(rec.n?' — '+rec.n:'');
   var st=$('fpdStatus'); st.innerHTML='';
   STATUS.forEach(function(s,i){
-    var b=el('button',(rec.s|0)===i?'on':'',esc(s)); b.type='button';
+    var b=el('button',(rec.s|0)===i?'on':'','<i class="sw" style="background:var(--pg'+i+')" aria-hidden="true"></i>'+esc(s)); b.type='button';
     b.addEventListener('click', function(){ setFP(p,{s:i}); });
     st.appendChild(b);
   });
