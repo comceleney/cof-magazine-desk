@@ -1836,7 +1836,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-15i';
+var BUILD='2026-12-15j';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -3530,7 +3530,7 @@ document.addEventListener('change', function(e){
    keep it until the reader has actually looked. */
 /* Own keys. 'cof-desk-seen' is already the chat's unread marker and
    'cof-desk-since' is close enough to invite the same mistake. */
-var SINCE=[], SEENKEY='cof-desk-chgbase', SINCEKEY='cof-desk-chglist', MAXSINCE=80;
+var SINCE=[], SEENKEY=KEY+':chgbase', SINCEKEY=KEY+':chglist', MAXSINCE=80;
 /* Two keys, and they mean different things. The baseline is the state we
    have already accounted for; the pending list is what we accounted for but
    the reader has not seen yet. Advancing one without saving the other is how
