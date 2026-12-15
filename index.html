@@ -612,6 +612,20 @@ textarea.inp{resize:vertical;min-height:72px;line-height:1.55}
 .lgg+.lgg{padding-left:10px;border-left:1px solid var(--hair)}
 .lgk{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-right:3px}
 #fpdStatus .sw{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(23,41,58,.22)}
+.pgdetail{position:relative}
+/* A second tap on the tile closes this, but the way out should be visible
+   as well as guessable. */
+.pgdx{position:absolute;top:8px;right:8px;width:28px;height:28px;display:grid;
+  place-items:center;border:1px solid transparent;border-radius:999px;background:none;
+  color:var(--muted);font-size:19px;line-height:1;cursor:pointer;padding:0;
+  transition:background .14s ease,color .14s ease,border-color .14s ease}
+.pgdx:hover,.pgdx:focus-visible{background:var(--desk-soft);color:var(--ink);border-color:var(--hair)}
+/* Fingers need more than a mouse does. */
+@media(max-width:700px){
+  .pgdx{top:6px;right:6px;width:36px;height:36px;font-size:22px}
+  .pgdetail .ttl{padding-right:42px}
+}
+.pgdetail .ttl{padding-right:34px}
 .pgdetail{margin-top:16px;padding:16px 18px;background:var(--sunk);border-radius:var(--r);border:1px solid var(--rule)}
 .pgdetail .ttl{font-weight:700;font-size:16px;margin-bottom:11px;letter-spacing:-.02em}
 .seg{display:inline-flex;flex-wrap:wrap;gap:5px}
@@ -1266,6 +1280,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
     <div class="grid24" id="fp"></div>
     <div class="legend" id="fpLegend"></div>
     <div class="pgdetail hide" id="fpDetail">
+      <button class="pgdx" id="fpdX" type="button" aria-label="Close this page">&#215;</button>
       <div class="ttl" id="fpdTitle">Page</div>
       <div class="dest" data-dest="Editing"></div>
       <div class="sublab">Status</div>
@@ -2000,7 +2015,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-15s';
+var BUILD='2026-12-15u';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -2701,6 +2716,8 @@ function renderFP(){
           if(arrange || tile.getAttribute('data-dragged')){
             tile.removeAttribute('data-dragged'); ev.preventDefault(); return;
           }
+          /* Same tile again means put it away. */
+          if(selPage===q && detailOpen()){ closeDetail(); return; }
           selPage=q; renderFP(); openDetail(q);
         });
         tile.addEventListener('pointerdown', function(ev){ fpPointerDown(tile, ev); });
@@ -2724,9 +2741,38 @@ function renderFP(){
     lg.appendChild(el('span','lgg','<span class="lgk">'+g[0]+'</span>'+g[1].map(sw).join('')));
   });
 }
+function detailOpen(){
+  var d=$('fpDetail'); return !!(d && !d.classList.contains('hide'));
+}
+function closeDetail(){
+  if(!detailOpen()) return;
+  $('fpDetail').classList.add('hide');
+  selPage=null; renderFP();
+  document.removeEventListener('keydown', fpdEsc);
+  document.removeEventListener('pointerdown', fpdAway);
+}
+function fpdEsc(e){
+  if(e.key!=='Escape' || arrange) return;
+  /* the What changed panel owns Escape while it is up */
+  if(!$('chgPanel').classList.contains('hide')) return;
+  closeDetail();
+}
+function fpdAway(e){
+  var d=$('fpDetail');
+  if(d && d.contains(e.target)) return;
+  /* only the tiles themselves are exempt, because they toggle. Empty grid
+     counts as outside. */
+  if(e.target.closest && e.target.closest('#fp .pg')) return;
+  closeDetail();
+}
 function openDetail(p){
   var rec=S.fp[p]||{s:0,o:'—',n:''};
+  var wasShut=!detailOpen();
   $('fpDetail').classList.remove('hide');
+  if(wasShut){
+    document.addEventListener('keydown', fpdEsc);
+    setTimeout(function(){ document.addEventListener('pointerdown', fpdAway); }, 0);
+  }
   $('fpdTitle').textContent='Page '+p+(rec.n?' — '+rec.n:'');
   var st=$('fpdStatus'); st.innerHTML='';
   STATUS.forEach(function(s,i){
@@ -4232,7 +4278,8 @@ $('weekRebuild').addEventListener('click', function(){
 });
 
 /* flat plan */
-$('fpdClose').addEventListener('click', function(){ $('fpDetail').classList.add('hide'); selPage=null; renderFP(); });
+$('fpdClose').addEventListener('click', closeDetail);
+$('fpdX').addEventListener('click', closeDetail);
 $('fpCopy').addEventListener('click', function(){
   var out=S.title+'\nFlat plan\n\n';
   for(var i=1;i<=(S.pages|0);i++){
