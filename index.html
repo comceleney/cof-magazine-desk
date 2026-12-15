@@ -427,6 +427,9 @@ textarea.inp{resize:vertical;min-height:72px;line-height:1.55}
 .arrange .pg{animation:jiggle .42s ease-in-out infinite alternate}
 .arrange .pg:nth-child(even){animation-delay:-.21s}
 @keyframes jiggle{from{transform:rotate(-.65deg)}to{transform:rotate(.65deg)}}
+/* Easter egg: the same jiggle, without entering arrange mode. */
+.wiggleall .pg{animation:jiggle .42s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){ .wiggleall .pg{animation:none} }
 .pg.shift{transition:transform .19s cubic-bezier(.2,.7,.3,1);animation:none}
 .pg.lifted{animation:none;opacity:.28;transition:opacity .12s}
 .pgghost{position:fixed;z-index:200;pointer-events:none;margin:0;
@@ -1836,7 +1839,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-15j';
+var BUILD='2026-12-15k';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -3521,6 +3524,60 @@ document.addEventListener('change', function(e){
   list.addEventListener('pointercancel', end);
 })();
 
+
+
+/* ---- easter eggs ----
+   Strictly additive: extra listeners only, no preventDefault, nothing that
+   can swallow a click or fire while someone is doing real work. If every
+   one of these failed silently the desk would behave exactly as it does. */
+(function(){
+  try{
+    /* The whole plan gets the jitters, then pulls itself together. */
+    var KON=[38,38,40,40,37,39,37,39,66,65], ki=0;
+    document.addEventListener('keydown', function(e){
+      var el0=e.target||{}, tag=(el0.tagName||'').toLowerCase();
+      if(tag==='input'||tag==='textarea'||el0.isContentEditable) return;
+      ki = (e.keyCode===KON[ki]) ? ki+1 : (e.keyCode===KON[0] ? 1 : 0);
+      if(ki<KON.length) return;
+      ki=0;
+      var fp=$('fp'); if(!fp) return;
+      fp.classList.add('wiggleall');
+      toast('Nothing moved. Everything is fine.');
+      setTimeout(function(){ fp.classList.remove('wiggleall'); }, 3200);
+    });
+
+    /* For the person who does not believe the Saved chip. */
+    var sc=$('saveChip'), taps=[];
+    if(sc) sc.addEventListener('click', function(){
+      var now=Date.now();
+      taps.push(now);
+      taps=taps.filter(function(x){ return now-x < 6000; });
+      if(taps.length===8)  toast('It is saved. It was saved the first time.');
+      if(taps.length===13) toast('Still saved.');
+      if(taps.length>=18){ toast('We can do this all day.'); taps=[]; }
+    });
+
+    /* House style, enforced gently, once per session. */
+    var dashed=false;
+    document.addEventListener('input', function(e){
+      if(dashed) return;
+      var v=(e.target||{}).value;
+      if(typeof v!=='string' || v.indexOf('—')<0) return;
+      dashed=true;
+      toast('That is an em dash. House style says comma.');
+    });
+
+    /* Two words in the search box. */
+    var q=$('q'), fired='';
+    if(q) q.addEventListener('input', function(){
+      var v=q.value.trim().toLowerCase();
+      if(v===fired) return;
+      if(v==='ship it'){ fired=v; confetti(); toast('Not yet. Friday.'); }
+      else if(v==='1883'){ fired=v; toast('Founded 1883. Still going to press.'); }
+      else if(v!=='ship it' && v!=='1883') fired='';
+    });
+  }catch(e){}
+})();
 
 /* ---- What changed while you were away ----
    noteFpChanges and noteCorrChanges drop their first snapshot on purpose,
