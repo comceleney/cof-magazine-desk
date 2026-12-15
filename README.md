@@ -198,6 +198,12 @@ anyone whose system asks for reduced motion.
 - **Satisfying checks.** Ticking a correction (in the list or the flat plan
   page panel) or a checklist item draws a small burst at the box, fades the
   strike in, and shows an Undo toast for about five seconds.
+- **Last updated.** The foot of the sidebar shows when the page was last
+  published, read from the Last-Modified time GitHub Pages sends, so every
+  push updates it with nothing to edit. A sweep of the lava lamp's colors
+  crosses it once on load and again on hover. If the desk was published since
+  this browser last opened it, a **New** pill pops in beside it for about 12
+  seconds.
 - **View changes** slide in from the side the view sits on in the sidebar.
 - **Swipe to tick.** On a touch screen, swipe a correction right past about
   90px to tick it off, or reopen it under Ticked off. A shorter swipe springs
