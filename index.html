@@ -2120,7 +2120,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-16l';
+var BUILD='2026-12-16m';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -5287,14 +5287,50 @@ function rxRow(kind, id, store, compact){
     var add=el('button','rx rxadd'); add.type='button';
     add.appendChild(document.createTextNode('+'));
     add.setAttribute('aria-label','Add a reaction');
-    add.addEventListener('click', function(ev){
-      ev.stopPropagation();
-      wrap.classList.toggle('open');
-      /* The same button closes the row again, so it stops saying "add". */
-      var shown = wrap.classList.contains('open');
+    add.setAttribute('aria-expanded','false');
+    /* One place to set the state, because the class, the glyph and the
+       label have to agree however the row came open. */
+    var hoverOpen=false, openT=null, shutT=null;
+    function setOpen(shown, viaHover){
+      clearTimeout(openT); clearTimeout(shutT);
+      wrap.classList.toggle('open', !!shown);
+      hoverOpen = shown ? !!viaHover : false;
       add.setAttribute('aria-expanded', shown ? 'true' : 'false');
       add.firstChild.nodeValue = shown ? '\u2212' : '+';
       add.setAttribute('aria-label', shown ? 'Hide the other reactions' : 'Add a reaction');
+    }
+    add.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      /* A click pins it, open or shut, so the row cannot then close
+         itself when the pointer wanders off. */
+      setOpen(!wrap.classList.contains('open'), false);
+    });
+    /* Hovering the plus opens the row. Mouse only: a touch has no hover,
+       and a pen reports its own type, so on a phone this stays a tap.
+       Short delay, so a pointer crossing the row on its way elsewhere
+       does not fling nine buttons open behind it. */
+    add.addEventListener('pointerenter', function(ev){
+      if(ev.pointerType!=='mouse') return;
+      clearTimeout(shutT);
+      if(wrap.classList.contains('open')) return;
+      clearTimeout(openT);
+      openT=setTimeout(function(){ setOpen(true, true); }, 120);
+    });
+    add.addEventListener('pointerleave', function(ev){
+      if(ev.pointerType!=='mouse') return;
+      clearTimeout(openT);
+    });
+    /* Closing again is watched on the whole row, not the plus: opening it
+       shifts the plus out from under the pointer, and the emoji you came
+       for are the things you move onto next. Only a row that hover opened
+       closes this way, and only after a pause, so a wobble is forgiven. */
+    wrap.addEventListener('pointerenter', function(ev){
+      if(ev.pointerType==='mouse') clearTimeout(shutT);
+    });
+    wrap.addEventListener('pointerleave', function(ev){
+      if(ev.pointerType!=='mouse' || !hoverOpen) return;
+      clearTimeout(shutT);
+      shutT=setTimeout(function(){ if(hoverOpen) setOpen(false, false); }, 420);
     });
     wrap.appendChild(add);
   }
