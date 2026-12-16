@@ -5813,6 +5813,17 @@ function sendMsg(){
 }
 
 $('dockHead').addEventListener('click', function(){ setDock(!dockOpen()); });
+/* Clicking anywhere outside puts the dock away. The head needs no exemption
+   of its own: it lives inside #dock, so this handler ignores it and its own
+   click listener does the toggling. Nothing is lost on the way down, since
+   minimising only hides the body: the draft, the reply bar and the GIF
+   panel are all still there when it comes back up. */
+document.addEventListener('pointerdown', function(e){
+  if(!dockOpen()) return;
+  var t=e.target;
+  if(!t || !t.closest || t.closest('#dock')) return;
+  setDock(false);
+});
 (function(){
   var saved=null;
   try{ saved=localStorage.getItem('cof-desk-dock'); }catch(e){}
