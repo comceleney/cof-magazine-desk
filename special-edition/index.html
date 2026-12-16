@@ -605,7 +605,13 @@ body.isShipped .pup.go .pupscarf{animation:pupflop .52s ease-in-out infinite alt
 .pg:hover{transform:translateY(-2px);box-shadow:var(--shup)}
 .pg.sel{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
 .pg .n{font-size:15px;font-weight:700;letter-spacing:-.03em;line-height:1;opacity:.75}
-.pg .nm{font-size:10.5px;font-weight:600;line-height:1.26;margin:auto 0;overflow-wrap:anywhere;
+/* Centred on the tile, not on the leftover gap between the page number and
+   the status word. Those two differ in height (15px against 11px, over 9px
+   and 7px of padding), so letting flex share the slack put every label about
+   3px low. Taking it out of flow pins it to the tile's own centre, whatever
+   sits above or below it. */
+.pg .nm{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
+  padding:0 7px;font-size:10.5px;font-weight:600;line-height:1.26;overflow-wrap:anywhere;
   display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 /* The run counter on a tile, on its own centred line under the title. */
 .pg .nm .nmc{display:block}
