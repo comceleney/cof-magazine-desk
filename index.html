@@ -2208,7 +2208,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-16z';
+var BUILD='2026-12-16aa';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -5099,18 +5099,27 @@ function dshort(d){ return d ? d.toLocaleDateString('en-US',{weekday:'short',mon
 /* One sample a day of the work still outstanding, shared, so everyone's
    forecast is built on the same series rather than on whatever this
    browser happened to be open for. Thirty days is plenty. */
-function noteProgress(left){
+var PROGT=0;
+/* Sampling is deliberately kept out of the render path. Rendering happens on
+   every sync message, and writing shared state from a render is how you get a
+   feedback loop: our write echoes back, the echo re-renders, the re-render
+   writes again. With ten people connected and each computing a total a
+   fraction apart, they overwrite one another all afternoon and light the
+   Saved chip on every screen each time.
+   So: at most one sample every ten minutes per browser, and only when the
+   day's figure has actually moved by a whole unit. The dead band is what
+   stops two clients disagreeing by a rounding error from fighting. */
+function sampleProgress(force){
+  if(!booted) return;
+  var now=Date.now();
+  if(!force && now-PROGT < 600000) return;
   if(!S.prog) S.prog={};
-  var k=ymd(today()), v=Math.round(left*10)/10;
-  if(S.prog[k]!==undefined && Math.abs(S.prog[k]-v)<0.05) return;
+  var k=ymd(today()), v=Math.round(workSplit().left*10)/10, had=S.prog[k];
+  if(had!==undefined && Math.abs(had-v)<1) return;
+  PROGT=now;
   S.prog[k]=v;
   var keys=Object.keys(S.prog).sort();
   while(keys.length>30){ delete S.prog[keys.shift()]; }
-  /* Today renders once during boot, before the sync object and the debounce
-     tables further down this file have been assigned. Hold the sample in
-     memory until the app is up; the render fired right after boot writes
-     and pushes it. */
-  if(!booted) return;
   save();
   pushDeb('prog','prog',function(){ return S.prog; });
 }
@@ -5139,11 +5148,9 @@ function forecast(w){
 
 function renderProgress(){
   var box=$('progCard'); if(!box) return;
-  /* Record today's sample before forecasting, not after: on the day a
-     second sample first exists, forecasting first would read one-day-old
-     history and report that it cannot forecast yet. */
+  /* Paint only. Nothing in here writes or pushes; sampleProgress does that
+     on its own clock. */
   var w=workSplit();
-  noteProgress(w.left);
   var f=forecast(w), pct=w.pct*100;
   var shown = w.left<=0.05 ? 100 : Math.min(99.9, pct);
   $('progPct').textContent=(Math.round(shown*10)/10)+'%';
@@ -5352,7 +5359,11 @@ function startSync(){
              field mid-word; the header still updates either way. */
           if(typingNow()) retStats(); else renderReturns();
           renderToday(); });
-        sub('prog', function(v){ if(!v) return; S.prog=v; save(); renderProgress(); });
+        /* A remote burndown sample is not this person's edit, so it is
+           written straight to storage without lighting the Saved chip. */
+        sub('prog', function(v){ if(!v) return; S.prog=v;
+          try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+          renderProgress(); });
         sub('week',    function(v){
           if(weekEdit && typingNow()) return;      /* someone is mid-sentence */
           S.week=v||[]; save(); renderWeek(); });
@@ -5369,8 +5380,11 @@ function startSync(){
     });
 }
 booted=true;
-/* now that save, push and the debounce tables exist, bank the day's sample */
+/* now that save, push and the debounce tables exist, bank the day's sample,
+   then leave it to its own slow clock */
+sampleProgress(true);
 renderProgress();
+setInterval(function(){ sampleProgress(false); }, 300000);
 
 /* Rotating the phone changes which label fits. */
 (function(){
