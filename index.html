@@ -612,6 +612,12 @@ body.isShipped .pup.go .pupscarf{animation:pupflop .52s ease-in-out infinite alt
 .pg .n{font-size:15px;font-weight:700;letter-spacing:-.03em;line-height:1;opacity:.75}
 .pg .nm{font-size:10.5px;font-weight:600;line-height:1.26;margin:auto 0;overflow-wrap:anywhere;
   display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+/* The run counter on a tile, on its own centred line under the title. */
+.pg .nm .nmc{display:block}
+/* With stacked owners the title is clamped to three lines; a tile that also
+   carries a counter gets the fourth back, so the counter is never the line
+   that gets cut. */
+.pg:has(.owm) .nm:has(.nmc){-webkit-line-clamp:4}
 .pg .st{margin-top:0}
 .pg .nt{position:absolute;top:5px;left:6px;width:13px;height:13px;border-radius:3px;
   display:grid;place-items:center;font-size:9px;font-weight:700;line-height:1;
@@ -2080,7 +2086,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-16e';
+var BUILD='2026-12-16f';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -2732,6 +2738,16 @@ function corrOn(p){
     .sort(function(a,b){ return (a.page||999)-(b.page||999) || a.id-b.id; })
     .filter(function(c){ return (c.page|0)===(p|0); });
 }
+/* A page in a run is named "Scholarship vignettes 4 of 12". Left to wrap on
+   its own the break lands mid-phrase and the counter rides along on the wider
+   second line, which reads lopsided down a row of twelve. Split the counter
+   off so it holds its own centred line. The stored name is untouched: the
+   tooltip, the panel and search still see one string. */
+function tileName(s){
+  var m = /^(.*\S)\s+(\d+\s+of\s+\d+)$/i.exec(s || '');
+  if(!m) return esc(s);
+  return esc(m[1]) + '<span class="nmc">' + esc(m[2]) + '</span>';
+}
 function corrCount(p){
   var open=0, crit=0;
   corrOn(p).forEach(function(c){ if(!c.done){ open++; if(c.sev==='crit') crit++; } });
@@ -2765,7 +2781,7 @@ function renderFP(){
       var b=el('button','pg'+(selPage===n?' sel':'')+(cc.open?' hasc':''),
         (note?'<span class="nt" aria-hidden="true">\u270E</span>':'')+
         own+'<span class="n">'+n+'</span>'+
-        (rec.n ? '<span class="nm">'+esc(rec.n)+'</span>' : '')+
+        (rec.n ? '<span class="nm">'+tileName(rec.n)+'</span>' : '')+
         '<span class="st">'+esc(STATUS[rec.s|0])+'</span>'+
         (cc.open?'<span class="cnt'+(cc.crit?' crit':'')+'">'+cc.open+'</span>':''));
       b.setAttribute('data-s', rec.s|0); b.setAttribute('data-p', n); b.type='button';
