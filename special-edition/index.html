@@ -3883,9 +3883,10 @@ document.addEventListener('change', function(e){
   try{
     if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var pup=$('pup'); if(!pup) return;
-    /* She is a surprise, not a metronome. Roughly 35 to 70 minutes apart,
-       which is about ten laps in a working day rather than sixty. */
-    var WALK=34000, GAP=2100000, JITTER=2100000, timer=null;
+    /* She is a surprise, not a metronome. Roughly two to four hours
+       apart, so two or three laps in a working day. Rare enough that
+       catching one still feels like catching one. */
+    var WALK=34000, GAP=7200000, JITTER=7200000, timer=null;
     var strip=$('pupRun');
     var PAW='<svg viewBox="0 0 11 12" aria-hidden="true">'+
       '<ellipse cx="5.5" cy="8.6" rx="3.5" ry="2.9"/>'+
@@ -3919,7 +3920,7 @@ document.addEventListener('change', function(e){
       setTimeout(function(){ if(strip) strip.classList.remove('snowy'); }, WALK+2600);
       timer=setTimeout(stroll, WALK + GAP + Math.random()*JITTER);
     }
-    timer=setTimeout(stroll, 30000);
+    timer=setTimeout(stroll, 720000);
     /* Typing her name brings her out now rather than later. */
     var typed='';
     document.addEventListener('keydown', function(e){
