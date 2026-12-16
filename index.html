@@ -444,6 +444,44 @@ textarea.inp{resize:vertical;min-height:72px;line-height:1.55}
 
 
 
+
+/* ---- Lumi, with a tip ----
+   Bottom left, because the chat dock owns the other corner. The photograph
+   is used exactly as supplied; everything here is layout around it. */
+.lclip{position:fixed;left:16px;bottom:16px;z-index:49;display:flex;align-items:flex-end;
+  gap:8px;pointer-events:none;animation:lclipin .42s cubic-bezier(.2,1.1,.3,1)}
+.lclip.hide{display:none}
+.lclip.out{animation:lclipout .3s ease-in forwards}
+@keyframes lclipin{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes lclipout{to{opacity:0;transform:translateY(12px) scale(.96)}}
+.lpic{order:1;flex:none;width:92px;height:92px;padding:0;border:0;background:none;
+  cursor:pointer;pointer-events:auto;border-radius:50%;transition:transform .16s ease}
+.lpic:hover{transform:translateY(-2px) scale(1.03)}
+.lpic:active{transform:scale(.97)}
+.lpic img{width:100%;height:100%;display:block;object-fit:contain;
+  filter:drop-shadow(0 4px 10px rgba(16,26,45,.28))}
+.lbub{order:2;position:relative;max-width:300px;pointer-events:auto;
+  background:var(--card);color:var(--ink);border:1px solid var(--hair);
+  border-radius:14px;padding:11px 13px;font-size:12.5px;line-height:1.45;
+  box-shadow:0 10px 28px rgba(12,20,36,.16);margin-bottom:14px}
+.lbub::after{content:"";position:absolute;left:-7px;bottom:13px;width:12px;height:12px;
+  background:var(--card);border-left:1px solid var(--hair);border-bottom:1px solid var(--hair);
+  transform:rotate(45deg)}
+.lbub b{color:var(--desk);display:block;font-size:11px;letter-spacing:.06em;
+  text-transform:uppercase;margin-bottom:3px}
+.lclose{order:3;align-self:flex-start;width:24px;height:24px;flex:none;
+  display:grid;place-items:center;pointer-events:auto;cursor:pointer;
+  border:1px solid var(--hair);border-radius:999px;background:var(--card);
+  color:var(--muted);font-size:15px;line-height:1;padding:0}
+.lclose:hover,.lclose:focus-visible{background:var(--desk-soft);color:var(--ink)}
+@media(max-width:700px){
+  .lclip{left:12px;right:12px;bottom:12px}
+  .lpic{width:70px;height:70px}
+  .lbub{max-width:none;flex:1 1 auto;font-size:12px}
+  .lclose{width:30px;height:30px;font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){ .lclip,.lclip.out{animation:none} .lpic{transition:none} }
+@media print{ .lclip{display:none} }
 /* ---- the drift ----
    Builds while Lumi is out so the prints have somewhere to be, then melts.
    Tinted and edged rather than plain white, or it reads as a hole in the
@@ -1947,6 +1985,15 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
      here takes a pointer event. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="frostsym" viewBox="0 0 110 110"><path d="M0 0 72 11 M18 3 40 -13 M18 3 36 22 M36 6 55 -10 M36 6 55 22 M54 9 77 -2 M54 9 71 24 M0 0 58 26 M15 6 38 2 M15 6 25 23 M29 13 53 9 M29 13 42 35 M44 19 65 11 M44 19 59 40 M0 0 57 49 M14 12 44 15 M14 12 22 44 M28 25 59 22 M28 25 29 50 M43 37 73 38 M43 37 45 64 M0 0 31 50 M8 12 25 18 M8 12 4 30 M16 25 36 32 M16 25 16 46 M23 37 43 44 M23 37 17 61 M0 0 20 76 M5 19 23 35 M5 19 -4 42 M10 38 33 52 M10 38 3 64 M15 57 40 77 M15 57 5 82" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></symbol></svg>
 <div class="frostbox" aria-hidden="true"><span class="f1"><svg class="frost" viewBox="0 0 110 110"><use href="#frostsym"/></svg></span><span class="f2"><svg class="frost" viewBox="0 0 110 110"><use href="#frostsym"/></svg></span><span class="f3"><svg class="frost" viewBox="0 0 110 110"><use href="#frostsym"/></svg></span><span class="f4"><svg class="frost" viewBox="0 0 110 110"><use href="#frostsym"/></svg></span></div>
+<!-- Lumi, with a tip. The photograph is hers, used as it came. -->
+<div class="lclip hide" id="lclip" role="status" aria-live="polite">
+  <div class="lbub" id="lbub"></div>
+  <button class="lclose" id="lclipX" type="button" aria-label="Dismiss Lumi for now">&#215;</button>
+  <button class="lpic" id="lclipPic" type="button" aria-label="Another fact from Lumi">
+    <img alt="Lumi" id="lclipImg" width="320" height="320" decoding="async">
+  </button>
+</div>
+
 <div class="puprun" id="pupRun" aria-hidden="true">
  <svg class="drift" aria-hidden="true" viewBox="0 0 1200 26" preserveAspectRatio="none"><path d="M0 14 Q40 6 85 11 Q130 3 180 10 Q235 2 290 11 Q345 4 400 10 Q455 2 512 12 Q570 4 628 10 Q686 3 742 11 Q800 5 858 10 Q916 2 974 11 Q1032 4 1090 10 Q1146 3 1200 12 L1200 26 L0 26 Z"/></svg>
  <div class="pup" id="pup">
@@ -2033,7 +2080,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-16c';
+var BUILD='2026-12-16d';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -3899,6 +3946,59 @@ function flurry(ms){
   }catch(e){}
 }
 
+
+
+/* ---- Lumi, with a tip ----
+   Her photograph is 179KB, so the src is only set the first time she is
+   actually needed. Dismissing her retires her for the session. */
+(function(){
+  try{
+    var box=$('lclip'), bub=$('lbub'), img=$('lclipImg'),
+        pic=$('lclipPic'), x=$('lclipX');
+    if(!box||!bub||!img) return;
+    var FACTS=["Type a page number in the search box and press Enter. It jumps straight to that page.", "Hold the countdown chip for a second to see calendar days instead of working days.", "Escape closes almost everything here. Page panels, the What changed list, arrange mode.", "Tap a page tile a second time to close it again.", "The number on a page tile is how many corrections are still open on it. Red means at least one is critical.", "Nothing on this desk touches COF systems. It is a web page and a shared notebook, and that is all.", "A saddle-stitched book is printed on folded sheets, which is why the page count has to be a multiple of four.", "A widow is a short line stranded at the top of a column. An orphan is a lone line left at the bottom.", "Leading is named for the strips of lead that typesetters slid between lines of metal type.", "Twelve points to a pica, six picas to an inch. The pica has outlived nearly everything else in the shop.", "Bleed is the extra eighth of an inch you print past the trim, so a wandering blade never leaves a white edge.", "A proof is called a proof because it proves the type was set correctly.", "Kerning is the space between two letters. Tracking is the space across a whole run of them.", "On a saddle-stitch the inner pages creep outward as the fold thickens, so the trim eats a little more of them.", "CMYK cannot reach every colour a screen can show, which is why a vivid blue can go flat in print.", "Printed page numbers showed up around 1470, roughly twenty years after Gutenberg.", "Comail is several mailers sharing one mailstream to reach a lower postal rate.", "An em dash is as wide as a capital M. An en dash is narrower, and a hyphen is narrower still.", "Catholic Order of Foresters was founded in Chicago in 1883.", "About twenty percent of American adults describe themselves as Catholic.", "Only Brazil, Mexico and the Philippines have more Catholics than the United States.", "A fraternal benefit society is owned by its members, which is why COF has members rather than customers.", "A dog's nose print is as individual as a fingerprint.", "Poodles were bred as water retrievers. The clip was practical: warmth over the joints, less drag everywhere else.", "Merle is a pattern rather than a colour. It lightens random patches of whatever colour is underneath.", "I can smell roughly ten thousand times better than you can. You are welcome for not mentioning lunch."];
+    var bag=[], done=false, hideT=null, nextT=null;
+    /* Shuffled bag, so you do not get the same tip twice in a row. */
+    function draw(){
+      if(!bag.length){
+        bag=FACTS.slice();
+        for(var i=bag.length-1;i>0;i--){
+          var j=Math.floor(Math.random()*(i+1)), s=bag[i]; bag[i]=bag[j]; bag[j]=s;
+        }
+      }
+      return bag.pop();
+    }
+    function say(){ bub.innerHTML='<b>Lumi</b>'+esc(draw()); }
+    function show(){
+      if(done) return;
+      if(document.visibilityState!=='visible'){ schedule(90000); return; }
+      if(!img.getAttribute('src')) img.src='lumi.png';
+      say();
+      box.classList.remove('hide','out');
+      clearTimeout(hideT);
+      hideT=setTimeout(hide, 15000);
+    }
+    function hide(){
+      clearTimeout(hideT);
+      if(box.classList.contains('hide')) return;
+      box.classList.add('out');
+      setTimeout(function(){ box.classList.add('hide'); box.classList.remove('out'); }, 320);
+      schedule();
+    }
+    function schedule(ms){
+      clearTimeout(nextT);
+      if(done) return;
+      nextT=setTimeout(show, ms || (1200000 + Math.random()*900000));
+    }
+    if(pic) pic.addEventListener('click', function(){
+      say(); clearTimeout(hideT); hideT=setTimeout(hide, 15000);
+    });
+    if(x) x.addEventListener('click', function(){
+      done=true; clearTimeout(nextT); hide(); toast('Lumi will sit this one out.');
+    });
+    schedule(180000);
+  }catch(e){}
+})();
 
 /* ---- the second batch ----
    Additive listeners only. Every one of these can fail without the desk
