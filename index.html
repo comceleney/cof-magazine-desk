@@ -1144,6 +1144,11 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
 #retBody tr[data-s="3"] td{background:var(--navy-soft)}
 #retBody tr[data-s="3"] td:first-child{box-shadow:inset 3px 0 0 var(--navy)}
 #retBody tr[data-s="3"] td:first-child strong{color:var(--muted)}
+/* Skipped: deliberately the quietest row on the table. Nothing is wrong
+   here and nothing is owed, so it recedes rather than colouring. */
+#retBody tr[data-s="4"] td{background:transparent;opacity:.62}
+#retBody tr[data-s="4"] td:first-child{box-shadow:inset 3px 0 0 var(--sunk2)}
+#retBody tr[data-s="4"] td:first-child strong{color:var(--muted);font-style:italic}
 #retCount.wait{color:var(--gold)}
 #retCount.done{color:var(--blue)}
 @media (forced-colors:active){
@@ -2203,7 +2208,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-16w';
+var BUILD='2026-12-16y';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -2460,7 +2465,8 @@ var REVIEWERS = [
 ];
 var RET_STATES = [
   ['0','Not out yet','pg'], ['1','Out, waiting','warn'],
-  ['2','Back, changes','crit'], ['3','Back, clean','note']
+  ['2','Back, changes','crit'], ['3','Back, clean','note'],
+  ['4','Skipped','pg']
 ];
 function load(){
   var raw=null;
@@ -2659,6 +2665,7 @@ function renderToday(){
   var crit=0; S.corr.forEach(function(c){ if(!c.done && c.sev==='crit') crit++; });
 
   var rback=0; REVIEWERS.forEach(function(p){ if(retBack(p[0])) rback++; });
+  var rtot=retExpected();
 
   var cstuck=0;
   S.corr.forEach(function(c){ if(!c.done && corrAge(c)>=2) cstuck++; });
@@ -2675,7 +2682,7 @@ function renderToday(){
     stat('Corrections open', String(copen), '', copen>0) +
     (tkLeft ? stat('TK still in copy', String(tkLeft), '', true) : '') +
     stat('Carried 2+ rounds', String(cstuck), '', cstuck>0) +
-    stat('Proof books back', rback+' / '+REVIEWERS.length, '', rback<REVIEWERS.length) +
+    stat('Proof books back', rtot ? rback+' / '+rtot : 'All skipped', '', rback<rtot) +
     stat('Checklist, round '+S.round, cdone+' / '+ctot, '', cdone<ctot);
 
   renderProgress();
@@ -2961,8 +2968,30 @@ function renderFP(){
 function detailOpen(){
   var d=$('fpDetail'); return !!(d && !d.classList.contains('hide'));
 }
+/* Which page the panel has already been scrolled into view for. */
+var fpdShown=null;
+/* Opening a page drops its panel below the grid, which on a 32-page plan can
+   be most of a screen away. Bring it up, but only the first time a given page
+   is opened: setFP reopens the panel on every status change, and yanking the
+   page about each time someone sets a status would be worse than never
+   scrolling at all. A panel already fully in view is left where it is. */
+function scrollToDetail(p){
+  var d=$('fpDetail'); if(!d || fpdShown===p) return;
+  fpdShown=p;
+  setTimeout(function(){
+    var r=d.getBoundingClientRect();
+    /* the sticky bar's own bottom edge, so this follows it across breakpoints */
+    var head=document.querySelector('.top');
+    var top=head ? head.getBoundingClientRect().bottom : 0;
+    if(r.top>=top+8 && r.bottom<=window.innerHeight-8) return;
+    var want=Math.max(0, (window.pageYOffset||0) + r.top - top - 12);
+    try{ window.scrollTo({top:want, behavior: reduceMotion() ? 'auto' : 'smooth'}); }
+    catch(e){ window.scrollTo(0, want); }
+  }, 0);
+}
 function closeDetail(){
   if(!detailOpen()) return;
+  fpdShown=null;
   $('fpDetail').classList.add('hide');
   selPage=null; renderFP();
   document.removeEventListener('keydown', fpdEsc);
@@ -3029,6 +3058,7 @@ function openDetail(p){
     clearTimeout(DEB['fpr'+p]);
     DEB['fpr'+p]=setTimeout(function(){ if(!isFocused(nt)){ renderFP(); renderToday(); } }, 700);
   };
+  scrollToDetail(p);
 }
 /* The page's own corrections, so a designer works one page at a time with
    the proof book open, instead of filtering a 57-item list in their head. */
@@ -3560,23 +3590,32 @@ function retRound(){ return String(S.round||'1'); }
 function retAll(){ if(!S.ret) S.ret={}; var r=retRound(); if(!S.ret[r]) S.ret[r]={}; return S.ret[r]; }
 function retOne(k){ var a=retAll(); if(!a[k]) a[k]={s:'0',d:'',n:''}; return a[k]; }
 function retBack(k){ var s=retOne(k).s; return s==='2'||s==='3'; }
+/* Skipped is not a kind of outstanding. Someone sitting a round out is not
+   late, is not chased, and does not hold the round at 7 of 8 forever, so
+   they come out of the total rather than counting against it. */
+function retSkip(k){ return retOne(k).s==='4'; }
+function retExpected(){
+  var n=0; REVIEWERS.forEach(function(p){ if(!retSkip(p[0])) n++; }); return n;
+}
 
 /* Header only. Called after a local edit so the row the cursor is in
    is never rebuilt underneath it. */
 function retStats(){
-  var back=0, waiting=0;
+  var back=0, waiting=0, skipped=0;
   REVIEWERS.forEach(function(p){
+    if(retSkip(p[0])){ skipped++; return; }
     if(retBack(p[0])) back++;
     else if(retOne(p[0]).s==='1') waiting++;
   });
-  var tot=REVIEWERS.length;
+  var tot=retExpected(), all=(tot>0 && back===tot);
   $('retRound').textContent=retRound();
-  $('retBar').style.width=Math.round(back/tot*100)+'%';
-  var c=$('retCount');
-  c.textContent = back===tot ? 'All '+tot+' back'
-                : waiting ? back+'/'+tot+' back, '+waiting+' out'
-                : back+'/'+tot+' back';
-  c.className='c'+(back===tot ? ' done' : waiting ? ' wait' : '');
+  $('retBar').style.width=(tot>0 ? Math.round(back/tot*100) : 100)+'%';
+  var c=$('retCount'), tail=skipped ? ', '+skipped+' skipped' : '';
+  c.textContent = tot===0 ? 'Everyone skipped this round'
+                : all ? 'All '+tot+' back'+tail
+                : waiting ? back+'/'+tot+' back, '+waiting+' out'+tail
+                : back+'/'+tot+' back'+tail;
+  c.className='c'+((all||tot===0) ? ' done' : waiting ? ' wait' : '');
 }
 
 function renderReturns(){
@@ -3601,7 +3640,7 @@ function renderReturns(){
       /* Coming back stamps today unless a date is already set; going back
          to waiting clears it, so a stale date never reads as a return. */
       if((o.s==='2'||o.s==='3') && !o.d) o.d=isoToday();
-      if(o.s==='0'||o.s==='1') o.d='';
+      if(o.s==='0'||o.s==='1'||o.s==='4') o.d='';
       save(); push('returns', S.ret); retStats(); renderReturns(); renderToday();
     });
     sd.appendChild(sel); tr.appendChild(sd);
@@ -3630,7 +3669,7 @@ function renderReturns(){
 function retOutstanding(){
   var out=[];
   REVIEWERS.forEach(function(p){
-    if(retBack(p[0])) return;
+    if(retBack(p[0]) || retSkip(p[0])) return;
     var s=retOne(p[0]).s;
     out.push(p[1]+(s==='0' ? ' (book not out yet)' : ''));
   });
@@ -5047,7 +5086,10 @@ function workSplit(){
   (S.corr||[]).forEach(function(c){ P.corr[c.done?0:1]+=corrWeight(c); });
   CHECKS.forEach(function(g,gi){ g[1].forEach(function(_,ii){
     P.checks[S.checks[gi+'.'+ii]?0:1]+=CHECK_W; }); });
-  REVIEWERS.forEach(function(p){ P.proofs[retBack(p[0])?0:1]+=RET_W; });
+  REVIEWERS.forEach(function(p){
+    if(retSkip(p[0])) return;            /* neither done nor outstanding */
+    P.proofs[retBack(p[0])?0:1]+=RET_W;
+  });
   var done=0, left=0;
   for(k in P){ if(P.hasOwnProperty(k)){ done+=P[k][0]; left+=P[k][1]; } }
   return {parts:P, done:done, left:left, pct:(done+left)>0 ? done/(done+left) : 0};
