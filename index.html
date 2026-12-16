@@ -44,7 +44,7 @@ src:url(data:font/woff2;base64,d09GMgABAAAAALhoABYAAAABSPwAALfvAAEAAAAAAAAAAAAAA
   --ink:#16203a; --ink2:#46536b; --muted:#65718a;
   --rule:#d8dee9; --hair:#eef1f6;
   --cof-navy:#1d2f5d; --cof-blue:#235dab; --cof-gold:#a18958;
-  --navy:#1d2f5d; --blue:#235dab; --gold:#8a7244; --gold-br:#a18958; --on-solid:#ffffff; --paw:rgba(96,110,136,.34); --drift:#eef3fb; --drift-edge:rgba(120,140,170,.42); --frost-op:.13; --flake:#eaf1fb; --flake-edge:rgba(72,98,140,.48);
+  --navy:#1d2f5d; --blue:#235dab; --gold:#8a7244; --gold-br:#a18958; --on-solid:#ffffff; --paw:rgba(96,110,136,.34); --drift:#eef3fb; --drift-edge:rgba(120,140,170,.42); --frost-op:.13; --flake:#eaf1fb; --flake-edge:rgba(72,98,140,.48); --wto:#0a7a57;
   --brick:#a8372a; --green:#235dab; --plum:#1d2f5d;
   --acc:#235dab; --acc-ink:#ffffff;
   --band:#1d2f5d; --band-ink:#ffffff;
@@ -69,7 +69,7 @@ src:url(data:font/woff2;base64,d09GMgABAAAAALhoABYAAAABSPwAALfvAAEAAAAAAAAAAAAAA
   --ink:#e7ebf2; --ink2:#aeb8ca; --muted:#8d97a9;
   --rule:#2f3950; --hair:#232c3e;
   --cof-navy:#1d2f5d; --cof-blue:#235dab; --cof-gold:#a18958;
-  --navy:#9db4e0; --blue:#6ea8ea; --gold:#c9ab76; --gold-br:#c9ab76; --on-solid:#1b2231; --paw:rgba(214,226,244,.26); --drift:rgba(206,221,242,.80); --drift-edge:rgba(255,255,255,.30); --frost-op:.10; --flake:#ffffff; --flake-edge:rgba(255,255,255,.42);
+  --navy:#9db4e0; --blue:#6ea8ea; --gold:#c9ab76; --gold-br:#c9ab76; --on-solid:#1b2231; --paw:rgba(214,226,244,.26); --drift:rgba(206,221,242,.80); --drift-edge:rgba(255,255,255,.30); --frost-op:.10; --flake:#ffffff; --flake-edge:rgba(255,255,255,.42); --wto:#3fc795;
   --brick:#e8836b; --green:#6ea8ea; --plum:#9db4e0;
   --acc:#6ea8ea; --acc-ink:#0b1017;
   --band:#16233f; --band-ink:#e9eef7;
@@ -84,7 +84,7 @@ src:url(data:font/woff2;base64,d09GMgABAAAAALhoABYAAAABSPwAALfvAAEAAAAAAAAAAAAAA
   --ink:#e7ebf2; --ink2:#aeb8ca; --muted:#8d97a9;
   --rule:#2f3950; --hair:#232c3e;
   --cof-navy:#1d2f5d; --cof-blue:#235dab; --cof-gold:#a18958;
-  --navy:#9db4e0; --blue:#6ea8ea; --gold:#c9ab76; --gold-br:#c9ab76; --on-solid:#1b2231; --paw:rgba(214,226,244,.26); --drift:rgba(206,221,242,.80); --drift-edge:rgba(255,255,255,.30); --frost-op:.10; --flake:#ffffff; --flake-edge:rgba(255,255,255,.42);
+  --navy:#9db4e0; --blue:#6ea8ea; --gold:#c9ab76; --gold-br:#c9ab76; --on-solid:#1b2231; --paw:rgba(214,226,244,.26); --drift:rgba(206,221,242,.80); --drift-edge:rgba(255,255,255,.30); --frost-op:.10; --flake:#ffffff; --flake-edge:rgba(255,255,255,.42); --wto:#3fc795;
   --brick:#e8836b; --green:#6ea8ea; --plum:#9db4e0;
   --acc:#6ea8ea; --acc-ink:#0b1017;
   --band:#16233f; --band-ink:#e9eef7;
@@ -928,6 +928,15 @@ table.tb td:first-child.lab{font-weight:600;width:196px;color:var(--ink)}
 .chgrow .wd{width:5px;height:5px;border-radius:999px;background:var(--desk);margin-top:7px;flex:0 0 auto}
 .chgrow .bd{min-width:0;flex:1 1 auto}
 .chgrow .l1{display:block;font-size:12.5px;line-height:1.35}
+/* Old value then new. Colour says which is which, but so do the order,
+   the arrow and the strike, because colour on its own is not a signal
+   everyone can read. --pg6 fails contrast on a white card, so the green
+   here is its own token. */
+.chgrow .wpair{display:block;margin-top:3px;font-size:12px;line-height:1.4}
+.chgrow .wfrom{color:var(--brick);text-decoration:line-through;
+  text-decoration-thickness:1px;opacity:.95}
+.chgrow .warr{color:var(--muted);margin:0 5px}
+.chgrow .wto{color:var(--wto);font-weight:700}
 .chgrow .l2{display:block;font-size:11px;color:var(--muted);margin-top:2px;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chgnone{padding:22px 16px;text-align:center;color:var(--muted);font-size:12.5px}
@@ -2024,7 +2033,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-16a';
+var BUILD='2026-12-16c';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -4066,7 +4075,7 @@ function noteRetChanges(next){
     if(String(a)===String(b2)) continue;
     n++;
     pushSince({kind:'ret', key:k, who:'Someone', what:retLabel(b2), away:true, t:base.t,
-               page:0, label:revName(k)+' \u2192 '+retLabel(b2)});
+               page:0, from:retLabel(a), to:retLabel(b2), label:revName(k)});
   }
   if(n) settle();
 }
@@ -4094,9 +4103,10 @@ function catchUpFp(next){
     var a=prev[k], bq=next[k]||{};
     if(!a) continue;
     var what=fpWhat(a,bq); if(!what) continue;
+    var pr=fpPair(a,bq)||{to:what};
     pushSince({kind:'page', key:k, who:firstName(bq.bn), what:what, away:true,
-               t:base.t, page:parseInt(k,10)||0,
-               label:'Page '+k+(bq.n?', '+bq.n:'')+' → '+what});
+               t:base.t, page:parseInt(k,10)||0, from:pr.from, to:pr.to,
+               label:'Page '+k+(bq.n?', '+bq.n:'')});
   }
 }
 function catchUpCorr(nextObj){
@@ -4109,9 +4119,10 @@ function catchUpCorr(nextObj){
     else if(!!a.d !== !!n.done) what = n.done ? 'ticked off' : 'reopened';
     else if((a.t||'')!==(n.text||'')) what='edited';
     if(!what) continue;
+    var cp=corrPair(what);
     pushSince({kind:'corr', key:String(id), who:firstName(n.bn), what:what, away:true,
-               t:base.t, page:n.page|0,
-               label:'Correction '+what+' on page '+(n.page||'?'),
+               t:base.t, page:n.page|0, from:cp.from, to:cp.to,
+               label:'Correction on page '+(n.page||'?'),
                sub:String(n.text||'').slice(0,110)});
   }
 }
@@ -4125,9 +4136,10 @@ function catchUpLocal(){
     if(!cur.hasOwnProperty(k)) continue;
     var a=prev[k]; if(!a) continue;
     var what=fpWhat(a, cur[k]||{}); if(!what) continue;
+    var lp=fpPair(a, cur[k]||{})||{to:what};
     pushSince({kind:'page', key:k, who:'Someone', what:what, away:true, t:base.t,
-               page:parseInt(k,10)||0,
-               label:'Page '+k+(cur[k].n?', '+cur[k].n:'')+' \u2192 '+what});
+               page:parseInt(k,10)||0, from:lp.from, to:lp.to,
+               label:'Page '+k+(cur[k].n?', '+cur[k].n:'')});
   }
   var pc=base.corr||{};
   (S.corr||[]).forEach(function(c){
@@ -4136,8 +4148,10 @@ function catchUpLocal(){
     if(!!a.d !== !!c.done) w = c.done ? 'ticked off' : 'reopened';
     else if((a.t||'')!==(c.text||'')) w='edited';
     if(!w) return;
+    var cq=corrPair(w);
     pushSince({kind:'corr', key:String(c.id), who:'Someone', what:w, away:true, t:base.t,
-               page:c.page|0, label:'Correction '+w+' on page '+(c.page||'?'),
+               page:c.page|0, from:cq.from, to:cq.to,
+               label:'Correction on page '+(c.page||'?'),
                sub:String(c.text||'').slice(0,110)});
   });
   var pr=base.ret||{}, rk, cur=S.ret||{};
@@ -4146,9 +4160,15 @@ function catchUpLocal(){
     var ra=(pr[rk]===undefined) ? '0' : pr[rk], rb=(cur[rk]||{}).s||'0';
     if(String(ra)===String(rb)) continue;
     pushSince({kind:'ret', key:rk, who:'Someone', what:retLabel(rb), away:true, t:base.t,
-               page:0, label:revName(rk)+' \u2192 '+retLabel(rb)});
+               page:0, from:retLabel(ra), to:retLabel(rb), label:revName(rk)});
   }
   settle();
+}
+function corrPair(what){
+  if(what==='ticked off') return {from:'Open', to:'Ticked off'};
+  if(what==='reopened')   return {from:'Ticked off', to:'Open'};
+  if(what==='added')      return {to:'Added'};
+  return {to:'Edited'};
 }
 function renderChgCount(){
   var n=$('chgN'), btn=$('chgBtn'); if(!n||!btn) return;
@@ -4159,6 +4179,17 @@ function renderChgCount(){
   btn.setAttribute('aria-label', c
     ? c+' change'+(c===1?'':'s')+' since you last looked. Refresh and review.'
     : 'Refresh and see what changed');
+}
+/* Entries saved before this existed carry only a label, so fall back
+   quietly rather than showing an empty line. */
+function pairHtml(e){
+  if(!e.to) return '';
+  /* Two different values that read the same say nothing twice. */
+  if(e.from && e.from===e.to) return '<span class="wpair">'+
+    '<span class="wto">'+esc(e.to)+'</span></span>';
+  return '<span class="wpair">'+
+    (e.from ? '<span class="wfrom">'+esc(e.from)+'</span><span class="warr">\u2192</span>' : '')+
+    '<span class="wto">'+esc(e.to)+'</span></span>';
 }
 function chgWhen(e){
   /* A catch-up row knows it happened before you looked, not when. Saying
@@ -4178,7 +4209,7 @@ function renderChg(){
     row.type='button';
     row.appendChild(el('span','wd'));
     row.appendChild(el('span','bd',
-      '<span class="l1">'+esc(e.label)+'</span>'+
+      '<span class="l1">'+esc(e.label)+'</span>'+ pairHtml(e) +
       (e.sub?'<span class="l2">'+esc(e.sub)+'</span>':'')+
       '<span class="l2">'+esc(chgWhen(e))+'</span>'));
     row.addEventListener('click', function(){
@@ -4225,6 +4256,16 @@ function fpWhat(a, b){
   if((a.note||'')!==(b.note||'')) return 'note';
   return null;
 }
+/* fpWhat gives the new value only. The panel wants both ends. */
+function fpPair(a, b){
+  if((a.s|0)!==(b.s|0)) return {from:STATUS[a.s|0], to:STATUS[b.s|0]};
+  if((a.o||'')!==(b.o||'')) return {
+    from: ownList(a.o).length ? ownNames(a.o) : 'unassigned',
+    to:   ownList(b.o).length ? ownNames(b.o) : 'unassigned'};
+  if((a.n||'')!==(b.n||'')) return {from:(a.n||'untitled'), to:(b.n||'untitled')};
+  if((a.note||'')!==(b.note||'')) return {to:(b.note ? 'note changed' : 'note cleared')};
+  return null;
+}
 function noteFpChanges(prev, next){
   if(!SEEN.fp){ SEEN.fp=true; catchUpFp(next); return; }
   var keys={}, k; for(k in prev) keys[k]=1; for(k in next) keys[k]=1;
@@ -4235,8 +4276,10 @@ function noteFpChanges(prev, next){
     if(b.by && b.by===meId()) continue;
     var nm=firstName(b.bn); who=who||nm;
     FLASHP[k]={who:nm, what:what, t:Date.now()}; hits.push([k,what]);
+    var lv=fpPair(a,b)||{to:what};
     pushSince({kind:'page', key:k, who:nm, what:what, t:Date.now(),
-               page:parseInt(k,10)||0, label:'Page '+k+(b.n?', '+b.n:'')+' \u2192 '+what});
+               page:parseInt(k,10)||0, from:lv.from, to:lv.to,
+               label:'Page '+k+(b.n?', '+b.n:'')});
   }
   if(!hits.length) return;
   toast(hits.length===1 ? who+' · page '+hits[0][0]+' → '+hits[0][1] : who+' updated '+hits.length+' pages');
@@ -4256,8 +4299,10 @@ function noteCorrChanges(prevArr, nextObj){
     if(!what) continue;
     var nm=firstName(n.bn); who=who||nm;
     FLASHC[id]={who:nm, what:what, t:Date.now()}; hits.push([id,what,n.page]);
+    var cl=corrPair(what);
     pushSince({kind:'corr', key:String(id), who:nm, what:what, t:Date.now(),
-               page:n.page|0, label:'Correction '+what+' on page '+(n.page||'?'),
+               page:n.page|0, from:cl.from, to:cl.to,
+               label:'Correction on page '+(n.page||'?'),
                sub:String(n.text||'').slice(0,110)});
   }
   if(!hits.length) return;
