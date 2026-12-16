@@ -2086,7 +2086,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-16f';
+var BUILD='2026-12-16g';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -4541,6 +4541,17 @@ $('weekRebuild').addEventListener('click', function(){
 /* flat plan */
 $('fpdClose').addEventListener('click', closeDetail);
 $('fpdX').addEventListener('click', closeDetail);
+/* Clicking the panel itself closes it, which is the gesture most people try
+   first. Only its own background: every control inside keeps doing its own
+   job, the correction rows are left alone so a near-miss on a checkbox does
+   not shut the panel, and a drag that selected text is not a dismissal. */
+$('fpDetail').addEventListener('click', function(e){
+  if(!e.target || !e.target.closest) return;
+  if(e.target.closest('button, input, textarea, select, a, label, .pc')) return;
+  var sel = window.getSelection && window.getSelection();
+  if(sel && String(sel).length) return;
+  closeDetail();
+});
 $('fpCopy').addEventListener('click', function(){
   var out=S.title+'\nFlat plan\n\n';
   for(var i=1;i<=(S.pages|0);i++){
@@ -5095,7 +5106,11 @@ function rxRow(kind, id, store, compact){
     add.addEventListener('click', function(ev){
       ev.stopPropagation();
       wrap.classList.toggle('open');
-      add.setAttribute('aria-expanded', wrap.classList.contains('open') ? 'true' : 'false');
+      /* The same button closes the row again, so it stops saying "add". */
+      var shown = wrap.classList.contains('open');
+      add.setAttribute('aria-expanded', shown ? 'true' : 'false');
+      add.firstChild.nodeValue = shown ? '\u2212' : '+';
+      add.setAttribute('aria-label', shown ? 'Hide the other reactions' : 'Add a reaction');
     });
     wrap.appendChild(add);
   }
