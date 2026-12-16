@@ -610,6 +610,27 @@ body.isShipped .pup.go .pupscarf{animation:pupflop .52s ease-in-out infinite alt
    are now the same place. Both line-heights are explicit, so this holds
    whatever font loads. */
 .pg:hover{transform:translateY(-2px);box-shadow:var(--shup)}
+/* The last open correction on a page just came off. */
+@keyframes pgclean{
+  0%{box-shadow:0 0 0 0 rgba(16,185,129,.55)}
+  45%{box-shadow:0 0 0 5px rgba(16,185,129,.38)}
+  100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}
+}
+.pg.clean{animation:pgclean 1.4s ease-out}
+@media(prefers-reduced-motion:reduce){ .pg.clean{animation:none} }
+/* Oak and acorn. Decoration only, and it never takes a click. */
+.oakfall{position:fixed;inset:0;pointer-events:none;z-index:47;overflow:hidden}
+.oakleaf{position:absolute;top:-30px;width:15px;height:15px;opacity:0;
+  animation:oakdrop linear forwards}
+.oakleaf svg{width:100%;height:100%;display:block;fill:#b06a2c}
+.oakleaf.b svg{fill:#8a6d3b}
+.oakleaf.c svg{fill:#c98a3a}
+@keyframes oakdrop{
+  0%{opacity:0;transform:translate3d(0,-10px,0) rotate(0)}
+  9%{opacity:.88}
+  100%{opacity:0;transform:translate3d(26px,102vh,0) rotate(var(--spin,320deg))}
+}
+@media(prefers-reduced-motion:reduce){ .oakfall{display:none} }
 .pg.sel{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
 .pg .n{font-size:15px;font-weight:700;letter-spacing:-.03em;line-height:1;opacity:.75}
 /* Centred on the tile, not on the leftover gap between the page number and
@@ -2590,9 +2611,18 @@ function renderToday(){
 
   var cstuck=0;
   S.corr.forEach(function(c){ if(!c.done && corrAge(c)>=2) cstuck++; });
+  /* TK is the newsroom's placeholder for copy still to come. One sitting
+     in a page name or note this close to press is worth counting out loud.
+     Case-sensitive, so "tk" inside an ordinary word is not a false alarm. */
+  var tkLeft=0;
+  for(var tkI=1; tkI<=total; tkI++){
+    var tkR=S.fp[tkI]; if(!tkR) continue;
+    if(/\bTK\b/.test(String(tkR.n||'')) || /\bTK\b/.test(String(tkR.note||''))) tkLeft++;
+  }
   $('stats').innerHTML=
     stat('Pages approved', done+' / '+total, '', done<total) +
     stat('Corrections open', String(copen), '', copen>0) +
+    (tkLeft ? stat('TK still in copy', String(tkLeft), '', true) : '') +
     stat('Carried 2+ rounds', String(cstuck), '', cstuck>0) +
     stat('Proof books back', rback+' / '+REVIEWERS.length, '', rback<REVIEWERS.length) +
     stat('Checklist, round '+S.round, cdone+' / '+ctot, '', cdone<ctot);
@@ -2934,7 +2964,8 @@ function openDetail(p){
     r.note=nn.value; S.fp[p]=r; save();
     pushDeb('fpN'+p,'fp/'+p,function(){ return S.fp[p]; });
     clearTimeout(DEB['fpR'+p]);
-    DEB['fpR'+p]=setTimeout(function(){ if(!isFocused(nn)) renderFP(); }, 700);
+    /* Today carries the TK count, so it has to hear about this too. */
+    DEB['fpR'+p]=setTimeout(function(){ if(!isFocused(nn)){ renderFP(); renderToday(); } }, 700);
   };
   renderPgCorr(p);
   var nt=$('fpdNote'); nt.value=rec.n||'';
@@ -2943,7 +2974,7 @@ function openDetail(p){
     rec.n=nt.value; S.fp[p]=rec; save();
     pushDeb('fpn'+p,'fp/'+p,function(){ return S.fp[p]; });
     clearTimeout(DEB['fpr'+p]);
-    DEB['fpr'+p]=setTimeout(function(){ if(!isFocused(nt)) renderFP(); }, 700);
+    DEB['fpr'+p]=setTimeout(function(){ if(!isFocused(nt)){ renderFP(); renderToday(); } }, 700);
   };
 }
 /* The page's own corrections, so a designer works one page at a time with
@@ -3828,6 +3859,34 @@ function applyJust(){
   if(n){ n.classList.remove('just'); void n.offsetWidth; n.classList.add('just');
     setTimeout(function(){ n.classList.remove('just'); }, 700); }
 }
+/* Everything that wants to know a correction just came off the list, in
+   one place rather than scattered through the two checkbox handlers:
+   stet's undo target, the page-is-clean pulse and the empty-list salute.
+   It waits 2.2s so the row's own Undo toast gets most of its run first;
+   stet is the backstop if this one cuts the undo short. */
+var STET=null;
+function afterTick(id){
+  var c=null; S.corr.forEach(function(o){ if(String(o.id)===String(id)) c=o; });
+  if(!c) return;
+  STET=c.id;
+  var pg=c.page|0;
+  setTimeout(function(){
+    var open=0, pgOpen=0;
+    S.corr.forEach(function(o){ if(!o.done){ open++; if((o.page|0)===pg) pgOpen++; } });
+    if(open===0){
+      if(typeof confetti==='function') confetti();
+      toast('Nothing is open. The whole list is clear.');
+      return;
+    }
+    if(!pg || pgOpen) return;
+    toast('Page '+pg+' is clean.');
+    var tile=document.querySelector('#fp .pg[data-p="'+pg+'"]');
+    if(tile && !reduceMotion()){
+      tile.classList.remove('clean'); void tile.offsetWidth; tile.classList.add('clean');
+      setTimeout(function(){ tile.classList.remove('clean'); }, 1500);
+    }
+  }, 2200);
+}
 function untickCorr(id){
   var c=null; S.corr.forEach(function(o){ if(String(o.id)===String(id)) c=o; });
   if(!c || !c.done) return;
@@ -3850,6 +3909,7 @@ document.addEventListener('change', function(e){
   }
   if(!ctx) return;
   burstAt(cb);
+  if(ctx.kind==='corr') afterTick(ctx.id);
   JUST={kind:ctx.kind, id:ctx.id, t:Date.now()};
   setTimeout(function(){ applyJust(); toast(ctx.msg, {label:'Undo', fn:ctx.undo}); }, 0);
 }, true);
@@ -4160,15 +4220,126 @@ function flurry(ms){
       toast('That is an em dash. House style says comma.');
     });
 
-    /* Two words in the search box. */
+    /* ---- the search box ----
+       Everything here is additive. The ordinary search still runs on the
+       same keystroke; these just listen in. Each fires once and will not
+       fire again until what you typed changes. */
+
+    /* Twelve points to a pica, six picas to an inch. Accepts 6p3, 18pt,
+       3pc, 0.5in and 0.5" and answers in all three. */
+    function tidy(n){ return String(Math.round(n*1000)/1000); }
+    function unitEgg(v){
+      var m, pts=null;
+      if((m=/^(\d+)p(\d+(?:\.\d+)?)$/.exec(v)))                     pts=(+m[1])*12+(+m[2]);
+      else if((m=/^(\d+(?:\.\d+)?)\s*(?:pt|points?)$/.exec(v)))       pts=+m[1];
+      else if((m=/^(\d+(?:\.\d+)?)\s*(?:pc|picas?|p)$/.exec(v)))      pts=(+m[1])*12;
+      else if((m=/^(\d+(?:\.\d+)?)\s*(?:in|inch|inches|")$/.exec(v))) pts=(+m[1])*72;
+      if(pts===null || !isFinite(pts) || pts<=0 || pts>1000000) return null;
+      var pc=Math.floor(pts/12);
+      return tidy(pts)+' pt \u00B7 '+pc+'p'+tidy(pts-pc*12)+' \u00B7 '+tidy(pts/72)+' in';
+    }
+
+    function roman(n){
+      if(!(n>0) || n>3999) return String(n);
+      var T=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],
+             [50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']], out='';
+      T.forEach(function(p){ while(n>=p[0]){ out+=p[1]; n-=p[0]; } });
+      return out;
+    }
+
+    /* Oak and acorn, for a society of Foresters. */
+    function dropLeaves(){
+      toast('Foresters. Chicago, 1883.');
+      if(reduceMotion()) return;
+      var wrap=el('div','oakfall'); wrap.setAttribute('aria-hidden','true');
+      var LEAF='<svg viewBox="0 0 24 24"><path d="M12 3c4 3 6 6 6 9a6 6 0 0 1-5 5.9V22h-2v-4.1'+
+               'A6 6 0 0 1 6 12c0-3 2-6 6-9z"/></svg>';
+      for(var i=0;i<18;i++){
+        var s=el('span','oakleaf'+(i%3===1?' b':i%3===2?' c':''), LEAF);
+        s.style.left=(Math.random()*100)+'%';
+        s.style.animationDelay=(Math.random()*2.2)+'s';
+        s.style.animationDuration=(5+Math.random()*4)+'s';
+        s.style.setProperty('--spin', ((Math.random()<.5?-1:1)*(220+Math.random()*260))+'deg');
+        wrap.appendChild(s);
+      }
+      document.body.appendChild(wrap);
+      setTimeout(function(){ if(wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 11000);
+    }
+
+    /* A proofreader's stet means "leave it as it was". Here it puts back
+       the last correction you ticked off. */
+    function doStet(){
+      if(STET==null){ toast('Nothing to stand. Tick something off first.'); return; }
+      var c=null; S.corr.forEach(function(o){ if(String(o.id)===String(STET)) c=o; });
+      if(!c){ toast('Nothing to stand.'); return; }
+      if(!c.done){ toast('Nothing to stand. That one is open already.'); return; }
+      untickCorr(STET);
+      setTimeout(function(){ toast('Stet. Let it stand.'); }, 0);
+    }
+
+    /* Front matter is numbered in roman. Briefly, so is everything. */
+    function goRoman(){
+      var fp=$('fp'); if(!fp) return;
+      var ns=fp.querySelectorAll('.pg .n');
+      if(!ns.length){ toast('Open the flat plan first.'); return; }
+      var keep=[], i;
+      for(i=0;i<ns.length;i++){
+        keep.push([ns[i], ns[i].textContent]);
+        ns[i].textContent=roman(parseInt(ns[i].textContent,10)||0);
+      }
+      toast('Front matter mode.');
+      setTimeout(function(){
+        keep.forEach(function(p){ if(p[0].isConnected) p[0].textContent=p[1]; });
+      }, 3200);
+    }
+
+    var WORDS={
+      'ship it': function(){ confetti(); toast('Not yet. Friday.'); },
+      '1883':    function(){ toast('Founded 1883. Still going to press.'); },
+      '-30-':    function(){ toast('\u201330\u2013 is how a reporter says the copy ends here.'); },
+      'lorem':   function(){ toast('Not in a real book, it is not.'); },
+      'lorem ipsum': function(){ toast('Not in a real book, it is not.'); },
+      'widow':   function(){ toast('A widow is stranded at the top of a column, an orphan at the foot. Half the trade has it the other way round, so say which you mean.'); },
+      'orphan':  function(){ toast('An orphan is a lone line at the foot of a column, a widow at the top. Nobody agrees, so say which you mean.'); },
+      'stet':    doStet,
+      'roman':   goRoman,
+      'oak':     dropLeaves,
+      'acorn':   dropLeaves
+    };
+
     var q=$('q'), fired='';
     if(q) q.addEventListener('input', function(){
       var v=q.value.trim().toLowerCase();
       if(v===fired) return;
-      if(v==='ship it'){ fired=v; confetti(); toast('Not yet. Friday.'); }
-      else if(v==='1883'){ fired=v; toast('Founded 1883. Still going to press.'); }
-      else if(v!=='ship it' && v!=='1883') fired='';
+      var fn=WORDS.hasOwnProperty(v) ? WORDS[v] : null;
+      var u=fn ? null : unitEgg(v);
+      if(fn){ fired=v; fn(); }
+      else if(u){ fired=v; toast(u); }
+      else fired='';
     });
+
+    /* House style again, once per session. Not in the search box and not
+       in chat, where a straight quote is nobody's problem. */
+    var straight=false;
+    document.addEventListener('input', function(e){
+      if(straight) return;
+      var t=e.target||{};
+      if(t.id==='q' || t.id==='chatMsg') return;
+      if(typeof t.value!=='string' || !/['\"]/.test(t.value)) return;
+      straight=true;
+      toast('Straight quotes. The book is set with curly ones.');
+    });
+
+    /* Saturday and Sunday, once each. */
+    (function(){
+      var d=new Date(), wd=d.getDay();
+      if(wd!==0 && wd!==6) return;
+      var k=KEY+':wknd:'+d.toDateString();
+      try{ if(localStorage.getItem(k)) return; localStorage.setItem(k,'1'); }catch(e){ return; }
+      setTimeout(function(){
+        toast('It is '+(wd===6?'Saturday':'Sunday')+'. The printer is not reading this either.');
+      }, 3400);
+    })();
   }catch(e){}
 })();
 
