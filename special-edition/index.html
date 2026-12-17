@@ -5211,13 +5211,12 @@ function renderProgress(){
   } else {
     var ratio=f.need>0 ? f.pace/f.need : 99;
     state = ratio>=1.1 ? 'good' : ratio>=0.9 ? 'tight' : 'late';
-    msg='Clearing '+u(f.pace)+' a day, needs '+u(f.need)+'. ';
-    if(state==='late' && f.eta){
-      msg+='At this pace it lands '+dshort(f.eta.date)+', '+
-           Math.max(1,bizBetween(f.ship,f.eta.date)-1)+' working days past the files date.';
-    } else {
-      msg+=(state==='good'?'On pace for ':'Tight for ')+dshort(f.ship)+'.';
-    }
+    /* Behind says nothing. A projected landing date two weeks past the files
+       date is not news anyone needs on the last morning, and the bar is
+       already red. On pace and tight still report the arithmetic. */
+    msg = state==='late' ? ''
+        : 'Clearing '+u(f.pace)+' a day, needs '+u(f.need)+'. '+
+          (state==='good' ? 'On pace for ' : 'Tight for ')+dshort(f.ship)+'.';
   }
   box.setAttribute('data-state', state);
   $('progSub').textContent=msg;
