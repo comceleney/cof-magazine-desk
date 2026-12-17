@@ -5171,8 +5171,10 @@ function renderProgress(){
        takes the gap with it. */
     state='unknown'; msg='';
   } else if(f.pace<=0){
-    state='late';
-    msg='Nothing has come off since '+dshort(parseD(f.from))+'. Needs '+u(f.need)+' a day from here.';
+    /* Stalled says nothing either, for the same reason as behind below: the
+       bar is already red, and a required daily rate is not news to anyone
+       looking at it. */
+    state='late'; msg='';
   } else {
     var ratio=f.need>0 ? f.pace/f.need : 99;
     state = ratio>=1.1 ? 'good' : ratio>=0.9 ? 'tight' : 'late';
