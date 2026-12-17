@@ -4096,15 +4096,29 @@ document.addEventListener('change', function(e){
   }catch(e){}
 })();
 
-/* She turns up half a minute in, then wanders back every so often. Paused
+/* One Lumi a day. The walk and the tip share a single daily allowance per
+   browser, kept in localStorage and shared by both desks, so whichever
+   turns up first is the only one that day. Typing her name skips the line. */
+function lumiClaim(){
+  try{
+    var now=new Date(), hr=now.getHours();
+    if(hr<8 || hr>=18) return false;     /* working hours only, so nobody's Lumi lands at 4 AM */
+    var k='cof-desk-lumi-day', d=now.toDateString();
+    if(localStorage.getItem(k)===d) return false;
+    localStorage.setItem(k, d); return true;
+  }catch(e){ return true; }
+}
+var LUMI_RETRY=2*3600000;   /* a refused chance (taken already, or out of hours) tries again later */
+
+/* She turns up now and then (see lumiClaim). Paused
    while the tab is hidden, so nobody returns to a puppy mid-stride. */
 (function(){
   try{
     if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var pup=$('pup'); if(!pup) return;
-    /* She is a surprise, not a metronome. Roughly two to four hours
-       apart, so two or three laps in a working day. Rare enough that
-       catching one still feels like catching one. */
+    /* She is a surprise, not a metronome. At most one Lumi a day across the
+       walk and the tip together, and the walk's chance comes one to three
+       hours in. Rare enough that catching one still feels like catching one. */
     var WALK=34000, GAP=7200000, JITTER=7200000, timer=null;
     var strip=$('pupRun');
     var PAW='<svg viewBox="0 0 11 12" aria-hidden="true">'+
@@ -4137,9 +4151,10 @@ document.addEventListener('change', function(e){
       tracks();
       setTimeout(function(){ pup.classList.remove('go'); }, WALK+200);
       setTimeout(function(){ if(strip) strip.classList.remove('snowy'); }, WALK+2600);
-      timer=setTimeout(stroll, WALK + GAP + Math.random()*JITTER);
+      timer=setTimeout(auto, WALK + LUMI_RETRY + Math.random()*JITTER);
     }
-    timer=setTimeout(stroll, 720000);
+    function auto(){ if(lumiClaim()) stroll(); else timer=setTimeout(auto, LUMI_RETRY); }
+    timer=setTimeout(auto, 3600000 + Math.random()*7200000);
     /* Typing her name brings her out now rather than later. */
     var typed='';
     document.addEventListener('keydown', function(e){
@@ -4234,6 +4249,7 @@ function flurry(ms){
     function show(){
       if(done) return;
       if(document.visibilityState!=='visible'){ schedule(90000); return; }
+      if(!lumiClaim()){ schedule(LUMI_RETRY); return; }
       if(!img.getAttribute('src')) img.src='../lumi.png';
       say();
       box.classList.remove('hide','out');
@@ -4250,7 +4266,7 @@ function flurry(ms){
     function schedule(ms){
       clearTimeout(nextT);
       if(done) return;
-      nextT=setTimeout(show, ms || (1200000 + Math.random()*900000));
+      nextT=setTimeout(show, ms || (LUMI_RETRY + Math.random()*3600000));
     }
     if(pic) pic.addEventListener('click', function(){
       say(); clearTimeout(hideT); hideT=setTimeout(hide, 15000);
@@ -4258,7 +4274,7 @@ function flurry(ms){
     if(x) x.addEventListener('click', function(){
       done=true; clearTimeout(nextT); hide(); toast('Lumi will sit this one out.');
     });
-    schedule(180000);
+    schedule(2700000 + Math.random()*4500000);
   }catch(e){}
 })();
 
