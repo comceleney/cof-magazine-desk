@@ -2208,7 +2208,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-18a';
+var BUILD='2026-12-18b';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
@@ -4647,10 +4647,26 @@ function pairHtml(e){
     (e.from ? '<span class="wfrom">'+esc(e.from)+'</span><span class="warr">\u2192</span>' : '')+
     '<span class="wto">'+esc(e.to)+'</span></span>';
 }
+/* Written out by hand rather than through toLocaleTimeString, so the format
+   is the same on every machine that opens the desk. */
+function clock(t){
+  if(!t) return '';
+  var d=new Date(t), h=d.getHours(), m=d.getMinutes(), ap=h<12?'am':'pm';
+  h=h%12; if(!h) h=12;
+  var hhmm=h+':'+(m<10?'0':'')+m+' '+ap, now=new Date();
+  if(d.toDateString()===now.toDateString()) return hhmm;
+  if(d.toDateString()===new Date(now.getTime()-864e5).toDateString()) return 'yesterday '+hhmm;
+  return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+' '+hhmm;
+}
 function chgWhen(e){
   /* A catch-up row knows it happened before you looked, not when. Saying
-     "just now" about something from yesterday is worse than saying nothing. */
-  var when = e.away ? 'while you were away' : ago(e.t);
+     "just now" about something from yesterday is worse than saying nothing.
+     Its stamp is the baseline, the moment you last looked, so the honest
+     form is a window rather than a time: it happened at some point after
+     that. A live row's stamp is the change itself, so it gets the clock. */
+  var when = e.away
+    ? (e.t ? 'while you were away, since '+clock(e.t) : 'while you were away')
+    : (e.t ? clock(e.t)+' ('+ago(e.t)+')' : ago(e.t));
   return (e.who && e.who!=='Someone') ? e.who+' · '+when : when;
 }
 function renderChg(){
