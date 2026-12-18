@@ -306,7 +306,8 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
    much lands its cap band on the pill's centre and puts the two back on one
    line. Scoped to a label that follows a dot, which is the pair with the
    problem: the Saved chip leads with an icon and already sits true. */
-.chip > .dot + span{position:relative;top:.1em}
+.chip > .dot + span,
+.cta > .cta-dot + .cta-t{position:relative;top:.1em}
 @media(max-width:700px){.top{padding:0 14px;gap:10px}.top .search{min-width:0;flex:1 1 60px}.top .iss{display:none}.top .brand{font-size:15px}}
 
 .search{position:relative;flex:1 1 300px;max-width:420px;min-width:0}
@@ -2215,7 +2216,7 @@ textarea.task{font-size:14px;line-height:1.5;padding:7px 9px;min-height:0;resize
    blank page tells whoever is looking at it absolutely nothing. */
 (function(){
 "use strict";
-var BUILD='2026-12-18c';
+var BUILD='2026-12-18d';
 function boot(msg){
   try{
     var el=document.getElementById('boot'); if(!el) return;
