@@ -299,6 +299,13 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 @media(max-width:700px){#syncChip{display:none!important}}
 .chip .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+/* A line box carries its descent below the baseline, so a label centred as a
+   box rides about 1.3px high as letters and stops agreeing with the dot beside
+   it, which is centred on the pill exactly. Nudging the label down by that
+   much lands its cap band on the pill's centre and puts the two back on one
+   line. Scoped to a label that follows a dot, which is the pair with the
+   problem: the Saved chip leads with an icon and already sits true. */
+.chip > .dot + span{position:relative;top:.1em}
 @media(max-width:700px){.top{padding:0 14px;gap:10px}.top .search{min-width:0;flex:1 1 60px}.top .iss{display:none}.top .brand{font-size:15px}}
 
 .search{position:relative;flex:1 1 300px;max-width:420px;min-width:0}
